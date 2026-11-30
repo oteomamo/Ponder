@@ -1,0 +1,569 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2fdc53a0fdcb89f6324d59c1b6a3bac6a5742cc5.001.1",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2fdc53a0fdcb89f6324d59c1b6a3bac6a5742cc5.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.2fdc53a0fdcb89f6324d59c1b6a3bac6a5742cc5.001.1",
+                "areaDesc": "Gadsden; Liberty; Leon; Inland Jefferson; Inland Franklin; Inland Wakulla; Coastal Gulf; Coastal Franklin; Coastal Wakulla; Coastal Jefferson; Coastal Taylor",
+                "geocode": {
+                    "SAME": [
+                        "012039",
+                        "012077",
+                        "012073",
+                        "012065",
+                        "012037",
+                        "012129",
+                        "012045",
+                        "012123"
+                    ],
+                    "UGC": [
+                        "FLZ015",
+                        "FLZ016",
+                        "FLZ017",
+                        "FLZ018",
+                        "FLZ026",
+                        "FLZ027",
+                        "FLZ114",
+                        "FLZ115",
+                        "FLZ118",
+                        "FLZ127",
+                        "FLZ128"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ015",
+                    "https://api.weather.gov/zones/forecast/FLZ016",
+                    "https://api.weather.gov/zones/forecast/FLZ017",
+                    "https://api.weather.gov/zones/forecast/FLZ018",
+                    "https://api.weather.gov/zones/forecast/FLZ026",
+                    "https://api.weather.gov/zones/forecast/FLZ027",
+                    "https://api.weather.gov/zones/forecast/FLZ114",
+                    "https://api.weather.gov/zones/forecast/FLZ115",
+                    "https://api.weather.gov/zones/forecast/FLZ118",
+                    "https://api.weather.gov/zones/forecast/FLZ127",
+                    "https://api.weather.gov/zones/forecast/FLZ128"
+                ],
+                "references": [
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e8301bab9474886284a2edd17dac47bf4924be40.001.1",
+                        "identifier": "urn:oid:2.49.0.1.840.0.e8301bab9474886284a2edd17dac47bf4924be40.001.1",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-09-21T10:58:00-04:00"
+                    }
+                ],
+                "sent": "2026-09-22T10:52:00-04:00",
+                "effective": "2026-09-22T10:52:00-04:00",
+                "onset": "2026-09-22T10:52:00-04:00",
+                "expires": "2026-09-22T16:52:00-04:00",
+                "ends": null,
+                "status": "Exercise",
+                "messageType": "Update",
+                "category": "Met",
+                "severity": "Extreme",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Hurricane Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Hurricane Warning issued September 22 at 10:52AM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: The eyewall of Hurricane Kestrel (a fictional storm) is moving over Tallahassee.\n\n* WIND:\n- LATEST LOCAL FORECAST: Equivalent Category 3 Hurricane force wind\n- Peak Wind Forecast: 100-115 mph with gusts to 125 mph\n\n* FLOODING RAIN:\n- LATEST LOCAL FORECAST: Flash Flood Warnings are in effect\n- Peak Rainfall Amounts: 8-12 inches, with locally higher amounts",
+                "instruction": "SIMULATED EXERCISE: Remain sheltered in a sturdy building until the eyewall has passed. Do\nnot go outside during the calm of the eye.",
+                "response": "Shelter",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "TCVTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WTUS82 KTAE 221452"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.CON.KTAE.HU.W.1012.000000T0000Z-000000T0000Z/"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "HUW"
+                    ],
+                    "NationalWeatherService": [
+                        "HUW"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.acab5ee6cf20c785bb2f93460dd37cff87ac0fb0.001.1",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.acab5ee6cf20c785bb2f93460dd37cff87ac0fb0.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.acab5ee6cf20c785bb2f93460dd37cff87ac0fb0.001.1",
+                "areaDesc": "Gadsden; Liberty; Leon; Inland Jefferson; Inland Franklin; Inland Wakulla",
+                "geocode": {
+                    "SAME": [
+                        "012039",
+                        "012077",
+                        "012073",
+                        "012065",
+                        "012037",
+                        "012129"
+                    ],
+                    "UGC": [
+                        "FLZ015",
+                        "FLZ016",
+                        "FLZ017",
+                        "FLZ018",
+                        "FLZ026",
+                        "FLZ027"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ015",
+                    "https://api.weather.gov/zones/forecast/FLZ016",
+                    "https://api.weather.gov/zones/forecast/FLZ017",
+                    "https://api.weather.gov/zones/forecast/FLZ018",
+                    "https://api.weather.gov/zones/forecast/FLZ026",
+                    "https://api.weather.gov/zones/forecast/FLZ027"
+                ],
+                "references": [],
+                "sent": "2026-09-21T10:58:00-04:00",
+                "effective": "2026-09-21T10:58:00-04:00",
+                "onset": "2026-09-21T10:58:00-04:00",
+                "expires": "2026-09-21T11:14:00-04:00",
+                "ends": null,
+                "status": "Exercise",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Observed",
+                "urgency": "Past",
+                "event": "Hurricane Watch",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: The Hurricane Watch has been replaced. Please see the latest information from NWS Tallahassee FL on this developing situation.",
+                "description": "SIMULATED EXERCISE: The Hurricane Watch has been replaced. Please see the latest information from NWS Tallahassee FL on this developing situation.",
+                "instruction": null,
+                "response": "Monitor",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "TCVTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WTUS82 KTAE 211458"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.UPG.KTAE.HU.A.1012.000000T0000Z-000000T0000Z/"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "HUA"
+                    ],
+                    "NationalWeatherService": [
+                        "HUA"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.95666eeb2074e3e193dcf36dfb494b08d60a0ce1.001.1",
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            -84.34,
+                            30.4
+                        ],
+                        [
+                            -84.29,
+                            30.4
+                        ],
+                        [
+                            -84.29,
+                            30.43
+                        ],
+                        [
+                            -84.3,
+                            30.45
+                        ],
+                        [
+                            -84.34,
+                            30.45
+                        ],
+                        [
+                            -84.34,
+                            30.4
+                        ]
+                    ]
+                ]
+            },
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.95666eeb2074e3e193dcf36dfb494b08d60a0ce1.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.95666eeb2074e3e193dcf36dfb494b08d60a0ce1.001.1",
+                "areaDesc": "Leon, FL",
+                "geocode": {
+                    "SAME": [
+                        "012073"
+                    ],
+                    "UGC": [
+                        "FLC073"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/county/FLC073"
+                ],
+                "references": [
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9240dda2d24d3655695e604428b1fd81e1f7d1c4.001.1",
+                        "identifier": "urn:oid:2.49.0.1.840.0.9240dda2d24d3655695e604428b1fd81e1f7d1c4.001.1",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-09-22T07:15:00-04:00"
+                    }
+                ],
+                "sent": "2026-09-22T10:41:00-04:00",
+                "effective": "2026-09-22T10:41:00-04:00",
+                "onset": "2026-09-22T10:41:00-04:00",
+                "expires": "2026-09-22T14:15:00-04:00",
+                "ends": "2026-09-22T14:15:00-04:00",
+                "status": "Exercise",
+                "messageType": "Update",
+                "category": "Met",
+                "severity": "Extreme",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Flash Flood Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Flash Flood Warning issued September 22 at 10:41AM EDT until September 22 at 2:15PM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: FFSTAE\n\nThe National Weather Service in Tallahassee has issued a\n\n* FLASH FLOOD EMERGENCY for...\nSouthwestern Leon County in the Big Bend of Florida...\n\n* Until 215 PM EDT.\n\n* At 1041 AM EDT, Doppler radar and stream gauges indicated catastrophic\nflash flooding along the Central Drainage Ditch and Lake Bradford\nRoad in southwest Tallahassee. Between 6 and 9 inches of rain have\nfallen in the eyewall of Hurricane Kestrel.\n\nThis is a FLASH FLOOD EMERGENCY for southwest Tallahassee. This is a\nPARTICULARLY DANGEROUS SITUATION. SEEK HIGHER GROUND NOW!\n\nHAZARD...Life threatening flash flooding.\n\nSOURCE...Radar and gauge indicated.\n\n* Some locations that will experience flash flooding include...\nLake Bradford Road, Orange Avenue and the Central Drainage Ditch.",
+                "instruction": "SIMULATED EXERCISE: Move to higher ground now! Do not attempt to travel unless you are\nfleeing an area subject to flooding or under an evacuation order.",
+                "response": "Avoid",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "FFSTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WGUS72 KTAE 221441"
+                    ],
+                    "NWSheadline": [
+                        "SIMULATED EXERCISE: FLASH FLOOD EMERGENCY FOR SOUTHWEST TALLAHASSEE"
+                    ],
+                    "flashFloodDetection": [
+                        "OBSERVED"
+                    ],
+                    "flashFloodDamageThreat": [
+                        "CATASTROPHIC"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.CON.KTAE.FF.W.0031.000000T0000Z-260922T1815Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-09-22T14:15:00-04:00"
+                    ],
+                    "WEAHandling": [
+                        "Imminent Threat"
+                    ],
+                    "CMAMtext": [
+                        "SIMULATED EXERCISE: NWS: FLASH FLOOD EMERGENCY this area til 2:15PM EDT. Seek higher ground now."
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "FFS"
+                    ],
+                    "NationalWeatherService": [
+                        "FFW"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.732b161ea1e80c28822bbfb4f3551cdacb6cf81a.001.1",
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            -84.3,
+                            30.45
+                        ],
+                        [
+                            -84.28,
+                            30.45
+                        ],
+                        [
+                            -84.33,
+                            30.62
+                        ],
+                        [
+                            -84.37,
+                            30.62
+                        ],
+                        [
+                            -84.3,
+                            30.45
+                        ]
+                    ]
+                ]
+            },
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.732b161ea1e80c28822bbfb4f3551cdacb6cf81a.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.732b161ea1e80c28822bbfb4f3551cdacb6cf81a.001.1",
+                "areaDesc": "Leon, FL",
+                "geocode": {
+                    "SAME": [
+                        "012073"
+                    ],
+                    "UGC": [
+                        "FLC073"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/county/FLC073"
+                ],
+                "references": [],
+                "sent": "2026-09-22T10:52:00-04:00",
+                "effective": "2026-09-22T10:52:00-04:00",
+                "onset": "2026-09-22T10:52:00-04:00",
+                "expires": "2026-09-22T11:30:00-04:00",
+                "ends": "2026-09-22T11:30:00-04:00",
+                "status": "Exercise",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Extreme",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Tornado Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Tornado Warning issued September 22 at 10:52AM EDT until September 22 at 11:30AM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: TORTAE\n\nThe National Weather Service in Tallahassee has issued a\n\n* Tornado Warning for...\nNorth central Leon County in the Big Bend of Florida...\n\n* Until 1130 AM EDT.\n\n* At 1052 AM EDT, a severe thunderstorm capable of producing a tornado was\nlocated over northern Tallahassee, moving north at 40 mph. The storm is embedded\nin the eyewall of Hurricane Kestrel.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage to roofs,\nwindows, and vehicles will occur. Tree damage is likely.",
+                "instruction": "SIMULATED EXERCISE: TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows.",
+                "response": "Shelter",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "TORTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WFUS52 KTAE 221452"
+                    ],
+                    "eventMotionDescription": [
+                        "2026-09-22T14:52:00-00:00...storm...170DEG...35KT...30.45,-84.29"
+                    ],
+                    "maxHailSize": [
+                        "0.00"
+                    ],
+                    "tornadoDetection": [
+                        "RADAR INDICATED"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.NEW.KTAE.TO.W.0042.260922T1452Z-260922T1530Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-09-22T11:30:00-04:00"
+                    ],
+                    "WEAHandling": [
+                        "Imminent Threat"
+                    ],
+                    "CMAMtext": [
+                        "SIMULATED EXERCISE: NWS: TORNADO WARNING in this area til 11:30AM EDT. Take shelter now."
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "TOR"
+                    ],
+                    "NationalWeatherService": [
+                        "TOW"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.590209018efdfcfe359c96f26a8d2e9663b03530.001.1",
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            -84.28,
+                            30.4
+                        ],
+                        [
+                            -84.25,
+                            30.4
+                        ],
+                        [
+                            -84.25,
+                            30.44
+                        ],
+                        [
+                            -84.28,
+                            30.44
+                        ],
+                        [
+                            -84.28,
+                            30.4
+                        ]
+                    ]
+                ]
+            },
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.590209018efdfcfe359c96f26a8d2e9663b03530.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.590209018efdfcfe359c96f26a8d2e9663b03530.001.1",
+                "areaDesc": "Leon, FL",
+                "geocode": {
+                    "SAME": [
+                        "012073"
+                    ],
+                    "UGC": [
+                        "FLC073"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/county/FLC073"
+                ],
+                "references": [],
+                "sent": "2026-09-22T09:28:00-04:00",
+                "effective": "2026-09-22T09:28:00-04:00",
+                "onset": "2026-09-22T09:28:00-04:00",
+                "expires": "2026-09-22T10:00:00-04:00",
+                "ends": "2026-09-22T10:00:00-04:00",
+                "status": "Exercise",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Extreme",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Tornado Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Tornado Warning issued September 22 at 9:28AM EDT until September 22 at 10:00AM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: TORTAE\n\nThe National Weather Service in Tallahassee has issued a\n\n* Tornado Warning for...\nSoutheastern Leon County in the Big Bend of Florida...\n\n* Until 1000 AM EDT.\n\n* At 928 AM EDT, a severe thunderstorm capable of producing a tornado was\nlocated over Capital Circle Southeast, moving north at 40 mph. The storm is embedded\nin the eyewall of Hurricane Kestrel.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage to roofs,\nwindows, and vehicles will occur. Tree damage is likely.",
+                "instruction": "SIMULATED EXERCISE: TAKE COVER NOW! Move to a basement or an interior room on the lowest\nfloor of a sturdy building. Avoid windows.",
+                "response": "Shelter",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "TORTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WFUS52 KTAE 221328"
+                    ],
+                    "eventMotionDescription": [
+                        "2026-09-22T13:28:00-00:00...storm...175DEG...35KT...30.42,-84.26"
+                    ],
+                    "maxHailSize": [
+                        "0.00"
+                    ],
+                    "tornadoDetection": [
+                        "RADAR INDICATED"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.NEW.KTAE.TO.W.0040.260922T1328Z-260922T1400Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-09-22T10:00:00-04:00"
+                    ],
+                    "WEAHandling": [
+                        "Imminent Threat"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "TOR"
+                    ],
+                    "NationalWeatherService": [
+                        "TOW"
+                    ]
+                }
+            }
+        }
+    ],
+    "title": "Current watches, warnings, and advisories for Florida",
+    "updated": "2026-09-22T14:57:12+00:00"
+}

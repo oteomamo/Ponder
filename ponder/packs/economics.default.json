@@ -1,0 +1,20 @@
+{
+  "_about": "Unit costs that assess_efficiency uses to turn error rates into money. EVERY NUMBER HERE IS AN UNVERIFIED PLACEHOLDER: confirm each one with the utility before quoting a money figure. Edit freely, copy to economics.<name>.json for another utility, or pass economics={...} with only the keys to change. How they are used: one false dispatch costs truck_roll_cost + truck_roll_hours x crew_hour_cost; one missed real item costs missed_hazard_cost + customers_per_incident x call_cost (each affected customer is assumed to call once); crew hours returned = truck rolls avoided x truck_roll_hours. Stage labour is not priced here: give each stage its own cost_per_hour.",
+  "verified": false,
+  "currency": "USD",
+  "truck_roll_cost": 300,
+  "truck_roll_hours": 1.5,
+  "crew_hour_cost": 150,
+  "call_cost": 6,
+  "missed_hazard_cost": 5000,
+  "customers_per_incident": 10,
+  "_notes": {
+    "truck_roll_cost": "UNVERIFIED placeholder. Vehicle, fuel and overhead for sending one truck, excluding crew time.",
+    "truck_roll_hours": "UNVERIFIED placeholder. Crew hours one truck roll consumes, travel included.",
+    "crew_hour_cost": "UNVERIFIED placeholder. Loaded cost of one crew hour.",
+    "call_cost": "UNVERIFIED placeholder. Cost of handling one customer call.",
+    "missed_hazard_cost": "UNVERIFIED placeholder. Expected cost of one real hazard or incident that the process misses. It is not a value placed on safety: life-safety items are never traded against money.",
+    "customers_per_incident": "UNVERIFIED placeholder. Customers affected by a typical incident.",
+    "verified": "Set to true once the utility has confirmed every number; the tool then stops labelling them as placeholders."
+  }
+}

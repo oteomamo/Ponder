@@ -1,0 +1,44 @@
+{
+  "_about": "Plausible operating limits per measurement kind, used by detect_anomalies for its OUT_OF_RANGE and RATE checks. Keys are values of the table's kind column (kind_field, else auto-detected; matched case-insensitively), or the name of the value column when the table has no kind column; '*' applies to any kind not listed. A call whose own limits match no kind value fails with both lists, unless exactly one other text column holds the keys (then that column is used, with a warning). EVERY NUMBER HERE IS AN ASSUMED DEFAULT for a 13.2 kV distribution system at 60 Hz, not the rating of any real equipment: replace them with your own. min / max = allowed range. allowed = the only legal values. max_rate = largest plausible change per minute, in the reading's units (for samples closer than a minute apart, the step between two samples is compared with it); when a fixed max_rate hides changes the statistical test would flag, the result counts them (rate_flags_suppressed_by_limit). Leave a field out to switch that test off for the kind; a kind with no max_rate gets a statistical rate test instead, and so does any entity whose ordinary sample-to-sample changes already reach its max_rate (a limit inside the noise is the wrong limit for that data; the result says when this happened).",
+
+  "kv":        {"min": 12.5, "max": 13.9, "max_rate": 0.5, "note": "assumed: 13.2 kV class, about -5% to +5%"},
+  "amps":      {"min": 0,    "max": 600,                    "note": "assumed: 600 A feeder rating; no max_rate because switching moves load in one step"},
+  "hz":        {"min": 59.9, "max": 60.1, "max_rate": 0.1, "note": "assumed: 60 Hz system, normal operating band"},
+  "status":    {"allowed": [0, 1],                          "note": "1 closed, 0 open"},
+  "voltage_v": {"min": 110,  "max": 127,  "max_rate": 6,   "note": "assumed: 120 V service, 110 to 127 V"},
+
+  "_checks": {
+    "_about": "Cut-offs for the checks that do not use the threshold argument. stuck_min_samples = identical consecutive readings before a value can be called stuck. stuck_ignore_values = flat values never called stuck (0 is what a de-energised circuit reads). gap_cadences = a silence longer than this many normal sampling intervals is a gap. peer_min_group = fewest entities in a peer group for a peer comparison (peers are entities of one kind; inside a zone column such as zone, pressure_zone, dma or feeder_id, entities of one kind and zone when that group is this big). peer_min_run = consecutive samples a peer disagreement must last to be flagged. shared_fraction = share of peers (or of the entity's zone subgroup) that must show the same change at the same time for it to count as a real physical event. threshold_calibrated_n = number of readings the threshold argument is meant for (the textbook 3.5 was derived for a few dozen); on larger tables the cut-off is raised so the number of flags expected by chance stays the same. Two things are fixed and not settings: a sensor that reads in coarse steps, or that habitually holds its value longer than its peers, is not called stuck just for holding a value (a coarse sensor only where its peers also disagree with it); and series with few readings get a wider cut-off (Student's t with half as many degrees of freedom as readings), because a spread estimated from a dozen readings is itself uncertain.",
+    "stuck_min_samples": 10,
+    "stuck_ignore_values": [0],
+    "gap_cadences": 3,
+    "peer_min_group": 3,
+    "peer_min_run": 3,
+    "shared_fraction": 0.5,
+    "threshold_calibrated_n": 30
+  },
+
+  "_rules": {
+    "_about": "Consistency rules applied when a call passes no rules of its own. Each is an expression that must hold, optionally followed by '-> NAME'. A rule may use the table's columns (checked row by row) or kind names such as status, amps, kv (checked across the points of one asset at the same time; every reading the rule names is flagged, because the rule shows they contradict each other, not which one is wrong). A rule naming a kind or column the table does not have is skipped. The 5 A tolerance is an assumed default.",
+    "rules": ["status == 1 or amps < 5 -> OPEN_BREAKER_CARRIES_CURRENT"]
+  },
+
+  "_quality": {
+    "_about": "How to read the quality column. online = the source vouches for the reading. missing = the source itself says it has no live reading; these rows are treated as missing samples and show up as a gap. Any other label (FORCED, OVER_RANGE) is kept as a reading but never counts as online.",
+    "online": ["ONLINE", "GOOD", "OK", "VALID"],
+    "missing": ["COMM_LOST", "OFFLINE", "NO_DATA", "BAD"]
+  },
+
+  "_causes": {
+    "_about": "Candidate causes suggested for each reason code, most likely first. These are judgement calls used only to rank what to check; they are not findings. Only these four causes are ever reported: comm loss, sensor fault, real event or switching, manipulated or replayed data. SHARED is used in place of SPIKE, RATE and OUT_OF_RANGE when most peers show the same change at the same time.",
+    "GAP": ["comm loss", "real event or switching", "sensor fault"],
+    "STUCK": ["sensor fault", "comm loss", "manipulated or replayed data"],
+    "REPLAY": ["manipulated or replayed data"],
+    "RULE": ["manipulated or replayed data", "sensor fault"],
+    "SPIKE": ["sensor fault", "real event or switching"],
+    "RATE": ["real event or switching", "sensor fault"],
+    "OUT_OF_RANGE": ["sensor fault", "real event or switching"],
+    "PEER_DISAGREE": ["sensor fault", "manipulated or replayed data"],
+    "SHARED": ["real event or switching"]
+  }
+}

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="t">
+  <title id="t">A dark street with unlit houses (illustration, simulated)</title>
+  <metadata>Demo illustration (simulated). Digital source type: http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture</metadata>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1424"/>
+      <stop offset="1" stop-color="#26324a"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2027"/>
+      <stop offset="1" stop-color="#0e1014"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e9ecf2"/>
+      <stop offset=".6" stop-color="#c7cfdc"/>
+      <stop offset="1" stop-color="#c7cfdc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#sky)"/>
+  <circle cx="262" cy="34" r="22" fill="url(#moon)" opacity=".55"/>
+  <circle cx="262" cy="34" r="11" fill="#dfe4ec" opacity=".8"/>
+  <g fill="#3a4660" opacity=".75">
+    <ellipse cx="248" cy="40" rx="46" ry="7"/>
+    <ellipse cx="80" cy="26" rx="60" ry="8"/>
+  </g>
+  <g fill="#c9d2e3" opacity=".7">
+    <circle cx="30" cy="14" r="1"/><circle cx="120" cy="44" r="1"/><circle cx="170" cy="18" r="1.2"/>
+    <circle cx="206" cy="58" r=".9"/><circle cx="300" cy="74" r="1"/><circle cx="58" cy="60" r=".9"/>
+  </g>
+  <g>
+    <rect x="6" y="100" width="70" height="46" fill="#1d2433"/>
+    <polygon points="0,102 41,72 82,102" fill="#141a26"/>
+    <rect x="18" y="112" width="13" height="12" fill="#0a0d13" stroke="#2c3547"/>
+    <rect x="50" y="112" width="13" height="12" fill="#0a0d13" stroke="#2c3547"/>
+    <rect x="35" y="126" width="11" height="20" fill="#0f131b"/>
+
+    <rect x="96" y="108" width="62" height="38" fill="#1a2130"/>
+    <polygon points="90,110 127,84 164,110" fill="#121824"/>
+    <rect x="106" y="118" width="12" height="11" fill="#0a0d13" stroke="#2c3547"/>
+    <rect x="136" y="118" width="12" height="11" fill="#0a0d13" stroke="#2c3547"/>
+
+    <rect x="178" y="96" width="78" height="50" fill="#1e2534"/>
+    <polygon points="172,98 217,66 262,98" fill="#151b28"/>
+    <rect x="190" y="108" width="14" height="13" fill="#0a0d13" stroke="#2c3547"/>
+    <rect x="230" y="108" width="14" height="13" fill="#0a0d13" stroke="#2c3547"/>
+    <rect x="211" y="122" width="12" height="24" fill="#0f131b"/>
+
+    <rect x="270" y="110" width="50" height="36" fill="#1a2130"/>
+    <polygon points="266,112 296,90 324,112" fill="#121824"/>
+    <rect x="282" y="120" width="12" height="11" fill="#0a0d13" stroke="#2c3547"/>
+  </g>
+  <g fill="#2b3240">
+    <rect x="166" y="70" width="4" height="78"/>
+    <path d="M168,72 Q168,62 184,62 L190,62 L190,66 L184,66 Q172,66 172,72 Z"/>
+    <rect x="184" y="64" width="12" height="5" rx="2" fill="#3a4252"/>
+  </g>
+  <rect x="84" y="56" width="5" height="92" fill="#2a2522"/>
+  <rect x="74" y="62" width="25" height="3" fill="#2a2522"/>
+  <g fill="none" stroke="#0a0c10" stroke-width="1.3">
+    <path d="M0,70 Q40,78 76,63"/>
+    <path d="M97,63 Q200,84 320,66"/>
+  </g>
+  <rect x="0" y="146" width="320" height="6" fill="#1b2a1f"/>
+  <rect x="0" y="152" width="320" height="3" fill="#2f343c"/>
+  <rect x="0" y="155" width="320" height="45" fill="url(#road)"/>
+  <g fill="#3d3a2a" opacity=".8">
+    <rect x="20" y="178" width="30" height="3"/><rect x="100" y="178" width="30" height="3"/>
+    <rect x="180" y="178" width="30" height="3"/><rect x="260" y="178" width="30" height="3"/>
+  </g>
+  <ellipse cx="250" cy="170" rx="70" ry="8" fill="#9aa7bf" opacity=".06"/>
+</svg>

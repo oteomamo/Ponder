@@ -1,0 +1,195 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2587e53d9fcf33966b7f071fe7cc6509468e7ff3.001.1",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2587e53d9fcf33966b7f071fe7cc6509468e7ff3.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.2587e53d9fcf33966b7f071fe7cc6509468e7ff3.001.1",
+                "areaDesc": "Gadsden; Liberty; Leon; Inland Jefferson; Inland Franklin; Inland Wakulla",
+                "geocode": {
+                    "SAME": [
+                        "012039",
+                        "012077",
+                        "012073",
+                        "012065",
+                        "012037",
+                        "012129"
+                    ],
+                    "UGC": [
+                        "FLZ015",
+                        "FLZ016",
+                        "FLZ017",
+                        "FLZ018",
+                        "FLZ026",
+                        "FLZ027"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ015",
+                    "https://api.weather.gov/zones/forecast/FLZ016",
+                    "https://api.weather.gov/zones/forecast/FLZ017",
+                    "https://api.weather.gov/zones/forecast/FLZ018",
+                    "https://api.weather.gov/zones/forecast/FLZ026",
+                    "https://api.weather.gov/zones/forecast/FLZ027"
+                ],
+                "references": [
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.31093afd362d8c085998677386679722ee507cf7.001.1",
+                        "identifier": "urn:oid:2.49.0.1.840.0.31093afd362d8c085998677386679722ee507cf7.001.1",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-09-21T16:58:00-04:00"
+                    }
+                ],
+                "sent": "2026-09-21T22:43:00-04:00",
+                "effective": "2026-09-21T22:43:00-04:00",
+                "onset": "2026-09-21T22:43:00-04:00",
+                "expires": "2026-09-22T04:43:00-04:00",
+                "ends": null,
+                "status": "Exercise",
+                "messageType": "Update",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Possible",
+                "urgency": "Future",
+                "event": "Hurricane Watch",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Hurricane Watch issued September 21 at 10:43PM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: Hurricane Kestrel (a fictional storm) is about 240 km south-southwest of Tallahassee, moving north-northeast.\n\n* WIND:\n- LATEST LOCAL FORECAST: Equivalent Category 2 Hurricane force wind\n- Window for Hurricane force winds: Tuesday morning until Tuesday afternoon\n\n* FLOODING RAIN:\n- LATEST LOCAL FORECAST: Heavy rain arrives with the storm\n- Peak Rainfall Amounts: 8-12 inches, with locally higher amounts",
+                "instruction": "SIMULATED EXERCISE: Now is the time to complete preparations for Hurricane Kestrel and to\nknow your evacuation zone.",
+                "response": "Prepare",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "TCVTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WTUS82 KTAE 220243"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.CON.KTAE.HU.A.1012.000000T0000Z-000000T0000Z/"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "HUA"
+                    ],
+                    "NationalWeatherService": [
+                        "HUA"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.86553d459d313a7d611b3c15bc3037dbea73e9bf.001.1",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.86553d459d313a7d611b3c15bc3037dbea73e9bf.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.86553d459d313a7d611b3c15bc3037dbea73e9bf.001.1",
+                "areaDesc": "Coastal Gulf; Coastal Franklin; Coastal Wakulla; Coastal Jefferson; Coastal Taylor",
+                "geocode": {
+                    "SAME": [
+                        "012045",
+                        "012037",
+                        "012129",
+                        "012065",
+                        "012123"
+                    ],
+                    "UGC": [
+                        "FLZ114",
+                        "FLZ115",
+                        "FLZ118",
+                        "FLZ127",
+                        "FLZ128"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ114",
+                    "https://api.weather.gov/zones/forecast/FLZ115",
+                    "https://api.weather.gov/zones/forecast/FLZ118",
+                    "https://api.weather.gov/zones/forecast/FLZ127",
+                    "https://api.weather.gov/zones/forecast/FLZ128"
+                ],
+                "references": [],
+                "sent": "2026-09-21T22:43:00-04:00",
+                "effective": "2026-09-21T22:43:00-04:00",
+                "onset": "2026-09-21T22:43:00-04:00",
+                "expires": "2026-09-22T04:43:00-04:00",
+                "ends": null,
+                "status": "Exercise",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Likely",
+                "urgency": "Expected",
+                "event": "Tropical Storm Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Tropical Storm Warning issued September 21 at 10:43PM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: Hurricane Kestrel (a fictional storm) is about 240 km south-southwest of Tallahassee, moving north-northeast.\n\n* WIND:\n- LATEST LOCAL FORECAST: Equivalent Category 2 Tropical Storm force wind\n- Window for Tropical Storm force winds: Tuesday morning until Tuesday afternoon\n\n* FLOODING RAIN:\n- LATEST LOCAL FORECAST: Heavy rain arrives with the storm\n- Peak Rainfall Amounts: 8-12 inches, with locally higher amounts",
+                "instruction": "SIMULATED EXERCISE: Complete preparations along the coast now.",
+                "response": "Prepare",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "TCVTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WTUS82 KTAE 220243"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.NEW.KTAE.TR.W.1012.260922T0243Z-000000T0000Z/"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "TRW"
+                    ],
+                    "NationalWeatherService": [
+                        "TRW"
+                    ]
+                }
+            }
+        }
+    ],
+    "title": "Current watches, warnings, and advisories for Florida",
+    "updated": "2026-09-22T02:57:12+00:00"
+}

@@ -1,0 +1,371 @@
+{
+ "title": "Evacuation and safety signal overload",
+ "problem": "Hundreds of hazard reports arrive in minutes: downed lines, fires, flooding. Most repeat the same few incidents and some are false. Find every distinct hazard, never lose the one real life-safety report inside a burst of duplicates, and put crews on the most dangerous sites first.",
+ "keywords": [
+  "hazard",
+  "flood",
+  "evacuation",
+  "life safety",
+  "downed line",
+  "fire",
+  "duplicates",
+  "overload",
+  "911",
+  "crews"
+ ],
+ "generate": "hazard_flood",
+ "data": [
+  "reports",
+  "assets",
+  "facilities",
+  "meters",
+  "weather",
+  "track",
+  "history",
+  "crews",
+  "truth (only for scoring)"
+ ],
+ "params": {
+  "prefix": {
+   "default": "hazard",
+   "meaning": "handle prefix of the tables ('<prefix>.reports', ...)"
+  },
+  "needle": {
+   "default": "power line fell on a car with people inside",
+   "meaning": "the one report to look for among the noise"
+  },
+  "arrival_per_hour": {
+   "default": "{prefix}.reports",
+   "meaning": "queue-model arrivals per hour: a table (rows / span) or a number"
+  },
+  "area": {
+   "default": "Brightwater",
+   "meaning": "place named in the public text",
+   "synthetic_only": true
+  },
+  "next_update": {
+   "default": "6 PM",
+   "meaning": "next update time, quoted as given",
+   "synthetic_only": true
+  },
+  "sender": {
+   "default": "Sunshine Power",
+   "meaning": "official source named in the public text",
+   "synthetic_only": true
+  }
+ },
+ "steps": [
+  {
+   "tool": "forecast_trend",
+   "as": "volume",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "data": "{prefix}.reports",
+    "bucket": "10min",
+    "horizon": 6
+   },
+   "why": "How fast reports are arriving and where the volume is heading."
+  },
+  {
+   "tool": "extract_signals",
+   "as": "sig",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "data": "{prefix}.reports",
+    "gazetteer": "{prefix}.assets",
+    "save_as": "{prefix}.signals"
+   },
+   "why": "Read each report: hazard, life-safety flag, urgency, asset ids and street names."
+  },
+  {
+   "tool": "retrieve",
+   "as": "needle",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "corpus": "$sig.handle",
+    "query": "{needle}",
+    "mode": "hybrid",
+    "top_k": 3,
+    "save_as": "{prefix}.needle"
+   },
+   "why": "Search the flood for one specific danger in plain words, typos and Spanish included."
+  },
+  {
+   "tool": "cluster_reports",
+   "as": "inc",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "reports": "$sig.handle",
+    "save_as": "{prefix}.claims"
+   },
+   "why": "Collapse the duplicates: one claim per distinct hazard, life-safety incidents always kept."
+  },
+  {
+   "tool": "resolve_assets",
+   "as": "loc",
+   "passes": "reports",
+   "needs": [
+    "reports",
+    "assets"
+   ],
+   "args": {
+    "reports": "$inc.handle",
+    "assets": "{prefix}.assets",
+    "facilities": "{prefix}.facilities",
+    "save_as": "{prefix}.located"
+   },
+   "why": "Tie each hazard to a grid asset: customers and critical facilities downstream."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "meters",
+   "needs": [
+    "reports",
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.meters",
+    "layer": "meters",
+    "assets": "{prefix}.assets",
+    "save_as": "{prefix}.evidence"
+   },
+   "why": "Physical evidence: meters under the asset stopped answering. Power still on never rules out a hazard."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "weather",
+   "needs": [
+    "reports",
+    "weather"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.weather",
+    "layer": "weather",
+    "append_to": "$meters.handle"
+   },
+   "why": "Was the wind there strong enough to make the damage plausible?"
+  },
+  {
+   "tool": "assess_stance",
+   "as": "said",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "claims": "$loc.handle",
+    "evidence": "$sig.handle",
+    "append_to": "$meters.handle"
+   },
+   "why": "What other reports say about each hazard: support or contradiction."
+  },
+  {
+   "tool": "score_sources",
+   "as": "rel",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "history": "{prefix}.history",
+    "sources": "{prefix}.reports",
+    "save_as": "{prefix}.reliability"
+   },
+   "why": "Weight each source by its track record."
+  },
+  {
+   "tool": "verify_claims",
+   "as": "ver",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "evidence": "$meters.handle",
+    "claims": "$loc.handle",
+    "reliability": "$rel.handle",
+    "decay": false,
+    "save_as": "{prefix}.verified"
+   },
+   "why": "One evidence score and verdict per hazard; a life-safety hazard is never auto-dismissed."
+  },
+  {
+   "tool": "triage",
+   "as": "tri",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "items": "$ver.handle",
+    "save_as": "{prefix}.tasks"
+   },
+   "why": "Order the queue: life safety first, then public hazards, critical facilities, customers."
+  },
+  {
+   "tool": "decide",
+   "as": "actions",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "items": "$ver.handle",
+    "save_as": "{prefix}.actions"
+   },
+   "why": "For each hazard: dispatch now, hold for one cheap check, or monitor, by expected loss."
+  },
+  {
+   "tool": "storm_context",
+   "as": "wind",
+   "needs": [
+    "reports",
+    "track"
+   ],
+   "args": {
+    "points": "$tri.handle",
+    "track": "{prefix}.track",
+    "save_as": "{prefix}.tasks_wind"
+   },
+   "why": "Wind and damage plausibility at each site when it was reported (allocate checks the wind again at each crew's work time)."
+  },
+  {
+   "tool": "allocate",
+   "as": "plan",
+   "needs": [
+    "reports",
+    "crews"
+   ],
+   "args": {
+    "tasks": "$wind.handle",
+    "crews": "{prefix}.crews",
+    "save_as": "{prefix}.plan",
+    "track": "{prefix}.track"
+   },
+   "why": "Propose which crew goes where and compare it with first-come dispatch; the track sets the wind at each crew's work time."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "dedup",
+   "needs": [
+    "reports",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$inc.members_handle",
+    "truth": "{prefix}.truth",
+    "id_field": "report_id",
+    "task": "clustering",
+    "cluster_field": "claim_id"
+   },
+   "why": "Score the de-duplication against the true incidents, and check no life-safety incident was merged away."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "rank",
+   "needs": [
+    "reports",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$tri.handle",
+    "truth": "{prefix}.truth",
+    "task": "ranking",
+    "k": 10
+   },
+   "why": "Score the queue: how many of the first ten tasks are real life-safety hazards."
+  },
+  {
+   "tool": "assess_efficiency",
+   "as": "eff",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "baseline": [
+     {
+      "name": "call intake",
+      "servers": 30,
+      "minutes": 1.5
+     },
+     {
+      "name": "hazard assessment",
+      "servers": 10,
+      "minutes": 4
+     },
+     {
+      "name": "dispatch decision",
+      "servers": 4,
+      "minutes": 2,
+      "pass_rate": 1
+     }
+    ],
+    "proposed": [
+     {
+      "name": "de-duplicate and rank",
+      "servers": 0,
+      "minutes": 0,
+      "after": "call intake",
+      "pass_rate": "=$inc.total / $sig.total"
+     }
+    ],
+    "arrival_per_hour": "{arrival_per_hour}",
+    "horizon_hours": 6
+   },
+   "why": "Model the hazard desk as a queue: every report assessed one by one, against one assessment per distinct incident (compression measured above). Staffing numbers are placeholders to replace."
+  },
+  {
+   "tool": "compose_brief",
+   "as": "brief",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "findings": "$ver.handle",
+    "audience": "public",
+    "channel": "wea",
+    "kind": "update",
+    "area": "{area}",
+    "next_update": "{next_update}",
+    "sender": "{sender}"
+   },
+   "why": "Draft the public safety alert from verified hazards, in the template's hazard words; a person approves it before it is sent."
+  }
+ ],
+ "gates": [
+  "Every life-safety report reaches a person, whatever its evidence score.",
+  "A dispatcher approves the crew plan; allocate returns a proposal, never an order.",
+  "Only the emergency manager issues evacuation or shelter instructions; the brief is a draft."
+ ],
+ "kpis": {
+  "reports in": "$sig.total",
+  "distinct hazards": "$inc.total",
+  "reports per hazard": "=round($sig.total / $inc.total, 2)",
+  "needle found (top hit)": "$needle.hits.0.id",
+  "life-safety incidents merged away": "$dedup.life_safety.missed",
+  "life-safety share of first 10 tasks": "$rank.metrics.precision_at_k",
+  "same, first-come order": "$rank.baseline.precision_at_k",
+  "tasks assigned to crews": "$plan.totals.served",
+  "assessment cycle min, one by one": "$eff.baseline.cycle_min",
+  "assessment cycle min, de-duplicated": "$eff.proposed.cycle_min"
+ },
+ "headline": [
+  "distinct hazards",
+  "life-safety incidents merged away",
+  "life-safety share of first 10 tasks",
+  "tasks assigned to crews"
+ ],
+ "board": {
+  "claims": "$ver",
+  "assets": "{prefix}.assets",
+  "tasks": "$tri",
+  "plan": "$plan",
+  "crews": "{prefix}.crews"
+ }
+}

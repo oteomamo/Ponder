@@ -1,0 +1,1254 @@
+{
+ "note": "SIMULATED EXERCISE: Hurricane Kestrel (fictional storm) replay fixture. Observed stages, times and flood categories are invented; gauge ids, names, positions and flood thresholds are real NWPS metadata. Not a real observation.",
+ "list": {
+  "gauges": [
+   {
+    "lid": "CAPF1",
+    "name": "Munson Slough at Capital Circle SW (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.38724,
+    "longitude": -84.31333,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 26.34,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "no_flooding",
+      "validTime": "2026-09-22T02:00:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "CTVF1",
+    "name": "Northeast Drainage at Centerville and Blairstone (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.47311,
+    "longitude": -84.24404,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 64.18,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "not_defined",
+      "validTime": "2026-09-22T02:20:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "LBFF1",
+    "name": "Lake Bradford at Camp Flastacowo (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.40142,
+    "longitude": -84.33806,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 24.47,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "low_threshold",
+      "validTime": "2026-09-22T02:15:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "LEPF1",
+    "name": "Central Drainage Ditch at Lake Bradford Road (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.42985,
+    "longitude": -84.3026,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 51.06,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "no_flooding",
+      "validTime": "2026-09-22T02:20:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "LNTF1",
+    "name": "Leon High School Drainage Inlet (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.44513,
+    "longitude": -84.272222,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 105.41,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "no_flooding",
+      "validTime": "2026-09-22T02:20:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "MHNF1",
+    "name": "Northeast Drainage at Mahan Drive (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.45853,
+    "longitude": -84.23152,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 46.85,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "not_defined",
+      "validTime": "2026-09-22T02:20:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "MNRF1",
+    "name": "Munson Slough at Roberts Avenue (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.42982,
+    "longitude": -84.32922,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 37.72,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "no_flooding",
+      "validTime": "2026-09-22T02:15:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "ORAF1",
+    "name": "Central Drainage Ditch at Orange Avenue",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.41276,
+    "longitude": -84.30484,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 31.17,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "no_flooding",
+      "validTime": "2026-09-22T02:20:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   },
+   {
+    "lid": "PKVF1",
+    "name": "Park Avenue Drainage at Violet Street (in NAVD88)",
+    "rfc": {
+     "abbreviation": "SERFC",
+     "name": "Southeast River Forecast Center"
+    },
+    "wfo": {
+     "abbreviation": "TAE",
+     "name": "Tallahassee"
+    },
+    "state": {
+     "abbreviation": "FL",
+     "name": "Florida"
+    },
+    "latitude": 30.45055,
+    "longitude": -84.23209,
+    "pedts": {
+     "observed": "HGIRP",
+     "forecast": ""
+    },
+    "status": {
+     "observed": {
+      "primary": 60.42,
+      "primaryUnit": "ft",
+      "secondary": -999,
+      "secondaryUnit": "kcfs",
+      "floodCategory": "not_defined",
+      "validTime": "2026-09-22T02:20:00Z"
+     },
+     "forecast": {
+      "primary": -999,
+      "primaryUnit": "",
+      "secondary": -999,
+      "secondaryUnit": "",
+      "floodCategory": "fcst_not_current",
+      "validTime": "0001-01-01T00:00:00Z"
+     }
+    }
+   }
+  ]
+ },
+ "details": {
+  "LEPF1": {
+   "lid": "LEPF1",
+   "usgsId": "",
+   "reachId": "",
+   "name": "Central Drainage Ditch at Lake Bradford Road (in NAVD88)",
+   "description": "",
+   "rfc": {
+    "abbreviation": "SERFC",
+    "name": "Southeast River Forecast Center"
+   },
+   "wfo": {
+    "abbreviation": "TAE",
+    "name": "Tallahassee"
+   },
+   "state": {
+    "abbreviation": "FL",
+    "name": "Florida"
+   },
+   "county": "Leon",
+   "timeZone": "EST5EDT",
+   "latitude": 30.42985,
+   "longitude": -84.3026,
+   "pedts": {
+    "observed": "HGIRP",
+    "forecast": ""
+   },
+   "status": {
+    "observed": {
+     "primary": 51.06,
+     "primaryUnit": "ft",
+     "secondary": -999,
+     "secondaryUnit": "kcfs",
+     "floodCategory": "no_flooding",
+     "validTime": "2026-09-22T02:20:00Z"
+    },
+    "forecast": {
+     "primary": -999,
+     "primaryUnit": "",
+     "secondary": -999,
+     "secondaryUnit": "",
+     "floodCategory": "fcst_not_current",
+     "validTime": "0001-01-01T00:00:00Z"
+    }
+   },
+   "flood": {
+    "stageUnits": "ft",
+    "flowUnits": "cfs",
+    "categories": {
+     "major": {
+      "stage": 58.5,
+      "flow": -9999
+     },
+     "moderate": {
+      "stage": 57,
+      "flow": -9999
+     },
+     "minor": {
+      "stage": 55.5,
+      "flow": -9999
+     },
+     "action": {
+      "stage": 54,
+      "flow": -9999
+     }
+    },
+    "lro": null,
+    "crests": {
+     "historic": [],
+     "recent": []
+    },
+    "lowWaters": {
+     "historic": []
+    },
+    "impacts": []
+   },
+   "images": {
+    "probability": {
+     "weekint": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "entperiod": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "shortrange": ""
+    },
+    "hydrograph": {
+     "default": "https://water.noaa.gov/resources/hydrographs/lepf1_hg.png",
+     "floodcat": "https://water.noaa.gov/resources/hydrographs/lepf1_record.png"
+    },
+    "photos": []
+   },
+   "dataAttribution": [
+    {
+     "abbrev": "NWFWMD",
+     "text": "Courtesy of NWFWMD",
+     "title": "",
+     "url": "https://nwfwmd.aquaticinformatics.net/Data/Map/Parameter/Stage/Statistic/LATEST/Interval/Latest"
+    }
+   ],
+   "impactsLowWaters": [
+    {
+     "value": "5 ft",
+     "impact": "Stage needed to inundate designated Gulf Sturgeon critical habitat below Jim Woodruff Lock and Dam."
+    },
+    {
+     "value": "3 ft",
+     "impact": "Temporary (not sustainable) operating level for of Scholz Power Plant"
+    }
+   ],
+   "normalThreshold": null,
+   "hydronotes": [],
+   "datums": {
+    "vertical": {
+     "value": [
+      {
+       "label": "North American Vertical Datum of 1988",
+       "abbrev": "NAVD88",
+       "description": "A fixed reference for elevations determined by geodetic leveling. The datum was derived from a general adjustment of the first-order terrestrial leveling nets of the United States, Canada, and Mexico. In the adjustment, only the height of the primary tidal bench mark, referenced to the International Great Lakes Datum of 1985 (IGLD 85) local mean sea level height value, at Father Point, Rimouski, Quebec, Canada was held fixed, thus providing minimum constraint. NAVD 88 and IGLD 85 are identical. However, NAVD 88 bench mark values are given in Helmert orthometric height units while IGLD 85 values are in dynamic heights. See International Great Lakes Datum of 1985, National Geodetic Vertical Datum of 1929, and geopotential difference. NAVD 88 should not be used as Mean Sea Level.",
+       "value": 0
+      }
+     ]
+    },
+    "horizontal": {
+     "value": []
+    },
+    "notes": {
+     "value": []
+    }
+   },
+   "inundation": {
+    "enabled": false,
+    "url": "",
+    "zeroDatum": null,
+    "downloads": null,
+    "siteSpecificInfo": "",
+    "dataAttribution": []
+   },
+   "upstreamLid": "",
+   "downstreamLid": "",
+   "inService": {
+    "enabled": true,
+    "message": ""
+   },
+   "lowThreshold": null,
+   "forecastReliability": "Forecasts are not available. Only observed stages are available for this point.",
+   "TruncateObs": "-1",
+   "TruncateFcst": "-1",
+   "ObservedFloodCategory": "no_flooding",
+   "ForecastFloodCategory": "fcst_not_current"
+  },
+  "LNTF1": {
+   "lid": "LNTF1",
+   "usgsId": "",
+   "reachId": "",
+   "name": "Leon High School Drainage Inlet (in NAVD88)",
+   "description": "",
+   "rfc": {
+    "abbreviation": "SERFC",
+    "name": "Southeast River Forecast Center"
+   },
+   "wfo": {
+    "abbreviation": "TAE",
+    "name": "Tallahassee"
+   },
+   "state": {
+    "abbreviation": "FL",
+    "name": "Florida"
+   },
+   "county": "Leon",
+   "timeZone": "EST5CDT",
+   "latitude": 30.44513,
+   "longitude": -84.272222,
+   "pedts": {
+    "observed": "HGIRP",
+    "forecast": ""
+   },
+   "status": {
+    "observed": {
+     "primary": 105.41,
+     "primaryUnit": "ft",
+     "secondary": -999,
+     "secondaryUnit": "kcfs",
+     "floodCategory": "no_flooding",
+     "validTime": "2026-09-22T02:20:00Z"
+    },
+    "forecast": {
+     "primary": -999,
+     "primaryUnit": "",
+     "secondary": -999,
+     "secondaryUnit": "",
+     "floodCategory": "fcst_not_current",
+     "validTime": "0001-01-01T00:00:00Z"
+    }
+   },
+   "flood": {
+    "stageUnits": "ft",
+    "flowUnits": "cfs",
+    "categories": {
+     "major": {
+      "stage": 112.5,
+      "flow": -9999
+     },
+     "moderate": {
+      "stage": 111.5,
+      "flow": -9999
+     },
+     "minor": {
+      "stage": 109,
+      "flow": -9999
+     },
+     "action": {
+      "stage": 108.5,
+      "flow": -9999
+     }
+    },
+    "lro": null,
+    "crests": {
+     "historic": [
+      {
+       "occurredTime": "2024-04-11T04:05:00Z",
+       "stage": 112.71,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-07-24T18:35:00Z",
+       "stage": 112.23,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-07-14T16:20:00Z",
+       "stage": 111.56,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2023-08-28T19:25:00Z",
+       "stage": 111.24,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-05-17T22:15:00Z",
+       "stage": 111.2,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2021-01-27T12:10:00Z",
+       "stage": 110.38,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-09-18T18:20:00Z",
+       "stage": 110.17,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-08-13T14:05:00Z",
+       "stage": 110.09,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-09-17T14:05:00Z",
+       "stage": 110.02,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-03-18T20:20:00Z",
+       "stage": 109.89,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2023-06-21T10:30:00Z",
+       "stage": 109.84,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-11-06T18:25:00Z",
+       "stage": 109.76,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-01-09T12:25:00Z",
+       "stage": 109.74,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2025-07-11T13:45:00Z",
+       "stage": 109.62,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-12-03T00:55:00Z",
+       "stage": 109.55,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2023-05-15T15:35:00Z",
+       "stage": 109.34,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2017-06-07T15:45:00Z",
+       "stage": 109.11,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      }
+     ],
+     "recent": [
+      {
+       "occurredTime": "2025-07-11T13:45:00Z",
+       "stage": 109.62,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-09-18T18:20:00Z",
+       "stage": 110.17,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-05-17T22:15:00Z",
+       "stage": 111.2,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-04-11T04:05:00Z",
+       "stage": 112.71,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2024-01-09T12:25:00Z",
+       "stage": 109.74,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2023-08-28T19:25:00Z",
+       "stage": 111.24,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2023-06-21T10:30:00Z",
+       "stage": 109.84,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2023-05-15T15:35:00Z",
+       "stage": 109.34,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2021-01-27T12:10:00Z",
+       "stage": 110.38,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-12-03T00:55:00Z",
+       "stage": 109.55,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-11-06T18:25:00Z",
+       "stage": 109.76,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-09-17T14:05:00Z",
+       "stage": 110.02,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-08-13T14:05:00Z",
+       "stage": 110.09,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-07-24T18:35:00Z",
+       "stage": 112.23,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-07-14T16:20:00Z",
+       "stage": 111.56,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2018-03-18T20:20:00Z",
+       "stage": 109.89,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      },
+      {
+       "occurredTime": "2017-06-07T15:45:00Z",
+       "stage": 109.11,
+       "flow": 0,
+       "preliminary": "O",
+       "olddatum": false
+      }
+     ]
+    },
+    "lowWaters": {
+     "historic": []
+    },
+    "impacts": []
+   },
+   "images": {
+    "probability": {
+     "weekint": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "entperiod": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "shortrange": ""
+    },
+    "hydrograph": {
+     "default": "https://water.noaa.gov/resources/hydrographs/lntf1_hg.png",
+     "floodcat": "https://water.noaa.gov/resources/hydrographs/lntf1_record.png"
+    },
+    "photos": []
+   },
+   "dataAttribution": [
+    {
+     "abbrev": "NWFWMD",
+     "text": "Courtesy of NWFWMD",
+     "title": "",
+     "url": "https://nwfwmd.aquaticinformatics.net/Data/Map/Parameter/Stage/Statistic/LATEST/Interval/Latest"
+    }
+   ],
+   "impactsLowWaters": [
+    {
+     "value": "5 ft",
+     "impact": "Stage needed to inundate designated Gulf Sturgeon critical habitat below Jim Woodruff Lock and Dam."
+    },
+    {
+     "value": "3 ft",
+     "impact": "Temporary (not sustainable) operating level for of Scholz Power Plant"
+    }
+   ],
+   "normalThreshold": null,
+   "hydronotes": [],
+   "datums": {
+    "vertical": {
+     "value": [
+      {
+       "label": "North American Vertical Datum of 1988",
+       "abbrev": "NAVD88",
+       "description": "A fixed reference for elevations determined by geodetic leveling. The datum was derived from a general adjustment of the first-order terrestrial leveling nets of the United States, Canada, and Mexico. In the adjustment, only the height of the primary tidal bench mark, referenced to the International Great Lakes Datum of 1985 (IGLD 85) local mean sea level height value, at Father Point, Rimouski, Quebec, Canada was held fixed, thus providing minimum constraint. NAVD 88 and IGLD 85 are identical. However, NAVD 88 bench mark values are given in Helmert orthometric height units while IGLD 85 values are in dynamic heights. See International Great Lakes Datum of 1985, National Geodetic Vertical Datum of 1929, and geopotential difference. NAVD 88 should not be used as Mean Sea Level.",
+       "value": 0
+      }
+     ]
+    },
+    "horizontal": {
+     "value": []
+    },
+    "notes": {
+     "value": []
+    }
+   },
+   "inundation": {
+    "enabled": false,
+    "url": "",
+    "zeroDatum": null,
+    "downloads": null,
+    "siteSpecificInfo": "",
+    "dataAttribution": []
+   },
+   "upstreamLid": "",
+   "downstreamLid": "",
+   "inService": {
+    "enabled": true,
+    "message": ""
+   },
+   "lowThreshold": null,
+   "forecastReliability": "Forecasts are not available. Only observed stages are available for this point.",
+   "TruncateObs": "-1",
+   "TruncateFcst": "-1",
+   "ObservedFloodCategory": "no_flooding",
+   "ForecastFloodCategory": "fcst_not_current"
+  },
+  "ORAF1": {
+   "lid": "ORAF1",
+   "usgsId": "",
+   "reachId": "",
+   "name": "Central Drainage Ditch at Orange Avenue",
+   "description": "",
+   "rfc": {
+    "abbreviation": "SERFC",
+    "name": "Southeast River Forecast Center"
+   },
+   "wfo": {
+    "abbreviation": "TAE",
+    "name": "Tallahassee"
+   },
+   "state": {
+    "abbreviation": "FL",
+    "name": "Florida"
+   },
+   "county": "Leon",
+   "timeZone": "EST5EDT",
+   "latitude": 30.41276,
+   "longitude": -84.30484,
+   "pedts": {
+    "observed": "HGIRP",
+    "forecast": ""
+   },
+   "status": {
+    "observed": {
+     "primary": 31.17,
+     "primaryUnit": "ft",
+     "secondary": -999,
+     "secondaryUnit": "kcfs",
+     "floodCategory": "no_flooding",
+     "validTime": "2026-09-22T02:20:00Z"
+    },
+    "forecast": {
+     "primary": -999,
+     "primaryUnit": "",
+     "secondary": -999,
+     "secondaryUnit": "",
+     "floodCategory": "fcst_not_current",
+     "validTime": "0001-01-01T00:00:00Z"
+    }
+   },
+   "flood": {
+    "stageUnits": "ft",
+    "flowUnits": "cfs",
+    "categories": {
+     "major": {
+      "stage": 42.5,
+      "flow": -9999
+     },
+     "moderate": {
+      "stage": 41,
+      "flow": -9999
+     },
+     "minor": {
+      "stage": 39.5,
+      "flow": -9999
+     },
+     "action": {
+      "stage": 37,
+      "flow": -9999
+     }
+    },
+    "lro": null,
+    "crests": {
+     "historic": [],
+     "recent": []
+    },
+    "lowWaters": {
+     "historic": []
+    },
+    "impacts": []
+   },
+   "images": {
+    "probability": {
+     "weekint": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "entperiod": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "shortrange": ""
+    },
+    "hydrograph": {
+     "default": "https://water.noaa.gov/resources/hydrographs/oraf1_hg.png",
+     "floodcat": "https://water.noaa.gov/resources/hydrographs/oraf1_record.png"
+    },
+    "photos": []
+   },
+   "dataAttribution": [
+    {
+     "abbrev": "NWFWMD",
+     "text": "Courtesy of NWFWMD",
+     "title": "",
+     "url": "https://nwfwmd.aquaticinformatics.net/Data/Map/Parameter/Stage/Statistic/LATEST/Interval/Latest"
+    }
+   ],
+   "impactsLowWaters": [
+    {
+     "value": "5 ft",
+     "impact": "Stage needed to inundate designated Gulf Sturgeon critical habitat below Jim Woodruff Lock and Dam."
+    },
+    {
+     "value": "3 ft",
+     "impact": "Temporary (not sustainable) operating level for of Scholz Power Plant"
+    }
+   ],
+   "normalThreshold": null,
+   "hydronotes": [],
+   "datums": {
+    "vertical": {
+     "value": [
+      {
+       "label": "North American Vertical Datum of 1988",
+       "abbrev": "NAVD88",
+       "description": "A fixed reference for elevations determined by geodetic leveling. The datum was derived from a general adjustment of the first-order terrestrial leveling nets of the United States, Canada, and Mexico. In the adjustment, only the height of the primary tidal bench mark, referenced to the International Great Lakes Datum of 1985 (IGLD 85) local mean sea level height value, at Father Point, Rimouski, Quebec, Canada was held fixed, thus providing minimum constraint. NAVD 88 and IGLD 85 are identical. However, NAVD 88 bench mark values are given in Helmert orthometric height units while IGLD 85 values are in dynamic heights. See International Great Lakes Datum of 1985, National Geodetic Vertical Datum of 1929, and geopotential difference. NAVD 88 should not be used as Mean Sea Level.",
+       "value": 0
+      }
+     ]
+    },
+    "horizontal": {
+     "value": []
+    },
+    "notes": {
+     "value": []
+    }
+   },
+   "inundation": {
+    "enabled": false,
+    "url": "",
+    "zeroDatum": null,
+    "downloads": null,
+    "siteSpecificInfo": "",
+    "dataAttribution": []
+   },
+   "upstreamLid": "",
+   "downstreamLid": "",
+   "inService": {
+    "enabled": true,
+    "message": ""
+   },
+   "lowThreshold": null,
+   "forecastReliability": "Forecasts are not available. Only observed stages are available for this point.",
+   "TruncateObs": "-1",
+   "TruncateFcst": "-1",
+   "ObservedFloodCategory": "no_flooding",
+   "ForecastFloodCategory": "fcst_not_current"
+  },
+  "MNRF1": {
+   "lid": "MNRF1",
+   "usgsId": "",
+   "reachId": "",
+   "name": "Munson Slough at Roberts Avenue (in NAVD88)",
+   "description": "",
+   "rfc": {
+    "abbreviation": "SERFC",
+    "name": "Southeast River Forecast Center"
+   },
+   "wfo": {
+    "abbreviation": "TAE",
+    "name": "Tallahassee"
+   },
+   "state": {
+    "abbreviation": "FL",
+    "name": "Florida"
+   },
+   "county": "Leon",
+   "timeZone": "EST5EDT",
+   "latitude": 30.42982,
+   "longitude": -84.32922,
+   "pedts": {
+    "observed": "HGIRP",
+    "forecast": ""
+   },
+   "status": {
+    "observed": {
+     "primary": 37.72,
+     "primaryUnit": "ft",
+     "secondary": -999,
+     "secondaryUnit": "kcfs",
+     "floodCategory": "no_flooding",
+     "validTime": "2026-09-22T02:15:00Z"
+    },
+    "forecast": {
+     "primary": -999,
+     "primaryUnit": "",
+     "secondary": -999,
+     "secondaryUnit": "",
+     "floodCategory": "fcst_not_current",
+     "validTime": "0001-01-01T00:00:00Z"
+    }
+   },
+   "flood": {
+    "stageUnits": "ft",
+    "flowUnits": "cfs",
+    "categories": {
+     "major": {
+      "stage": 49.5,
+      "flow": -9999
+     },
+     "moderate": {
+      "stage": 48,
+      "flow": -9999
+     },
+     "minor": {
+      "stage": 46,
+      "flow": -9999
+     },
+     "action": {
+      "stage": 44.5,
+      "flow": -9999
+     }
+    },
+    "lro": null,
+    "crests": {
+     "historic": [],
+     "recent": []
+    },
+    "lowWaters": {
+     "historic": []
+    },
+    "impacts": [
+     {
+      "stage": 52,
+      "statement": "Much of the area throughout Munson Slough from Roberts Avenue southward experiences catastrophic flooding. Flooding expands an impacts non-elevated homes along Kennedy Drive and Catherine Ross Lane. "
+     },
+     {
+      "stage": 50.5,
+      "statement": "Much of Orange Avenue West from near the intersection with South Lake Bradford Road eastward past the Seminole Golf Course Maintenance Shack is impassible. Water continues to flood into southern portions of Seminole Golf Course. Water floods non-elevated homes along Kennedy Drive. "
+     },
+     {
+      "stage": 49.5,
+      "statement": "Water floods Orange Avenue West near South Lake Bradford Road eastward past the Seminole Golf Course Maintenance Shack. Water begins to flood across Orange Avenue West into portions of the Seminole Golf Course Property. Water expands under all elevated homes on McPherson Drive and Weaver Drive. Access into this area is impossible. Water floods onto Kennedy Drive and approaches non-elevated homes. "
+     },
+     {
+      "stage": 49,
+      "statement": "Roberts Avenue east of Mabry Street is impassible. Much of Mabry Park is flooded. Water approaches the shoulder of South Lake Bradford Road and Orange Avenue West. Flooding expands under elevated homes throughout all of McPherson Drive and Weaver Drive. Both roads are impassible above this level. "
+     },
+     {
+      "stage": 48,
+      "statement": "Roberts Avenue east of Mabry Street begins to flood. Extensive flooding continues in Mabry Park. A lengthy stretch of Paul Dirac Drive about one half mile north of Orange Avenue West is impassible. Water floods up to 1 ft deep under several elevated homes on McPherson Drive. Flooding extends onto Weaver Drive. "
+     },
+     {
+      "stage": 47,
+      "statement": "Flood expands in Mabry Park. Portions of Paul Dirac Drive between one half mile and one mile north of Orange Avenue West continue to flood. Water begins to move under elevated homes at the end of McPherson Drive as well as flood the roadway to near the intersection with Weaver Drive. "
+     },
+     {
+      "stage": 46,
+      "statement": "Flooding begins near Mabry Park. Further south of Mabry Park, water begins to flood only Paul Dirac Drive about one half mile north of Orange Avenue West. Water begins to flood into the backyards of residences at the end of McPherson Drive. "
+     }
+    ]
+   },
+   "images": {
+    "probability": {
+     "weekint": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "entperiod": {
+      "stage": "",
+      "flow": "",
+      "volume": ""
+     },
+     "shortrange": ""
+    },
+    "hydrograph": {
+     "default": "https://water.noaa.gov/resources/hydrographs/mnrf1_hg.png",
+     "floodcat": "https://water.noaa.gov/resources/hydrographs/mnrf1_record.png"
+    },
+    "photos": []
+   },
+   "dataAttribution": [
+    {
+     "abbrev": "NWFWMD",
+     "text": "Courtesy of NWFWMD",
+     "title": "",
+     "url": "https://nwfwmd.aquaticinformatics.net/Data/Map/Parameter/Stage/Statistic/LATEST/Interval/Latest"
+    }
+   ],
+   "impactsLowWaters": [
+    {
+     "value": "5 ft",
+     "impact": "Stage needed to inundate designated Gulf Sturgeon critical habitat below Jim Woodruff Lock and Dam."
+    },
+    {
+     "value": "3 ft",
+     "impact": "Temporary (not sustainable) operating level for of Scholz Power Plant"
+    }
+   ],
+   "normalThreshold": null,
+   "hydronotes": [],
+   "datums": {
+    "vertical": {
+     "value": [
+      {
+       "label": "North American Vertical Datum of 1988",
+       "abbrev": "NAVD88",
+       "description": "A fixed reference for elevations determined by geodetic leveling. The datum was derived from a general adjustment of the first-order terrestrial leveling nets of the United States, Canada, and Mexico. In the adjustment, only the height of the primary tidal bench mark, referenced to the International Great Lakes Datum of 1985 (IGLD 85) local mean sea level height value, at Father Point, Rimouski, Quebec, Canada was held fixed, thus providing minimum constraint. NAVD 88 and IGLD 85 are identical. However, NAVD 88 bench mark values are given in Helmert orthometric height units while IGLD 85 values are in dynamic heights. See International Great Lakes Datum of 1985, National Geodetic Vertical Datum of 1929, and geopotential difference. NAVD 88 should not be used as Mean Sea Level.",
+       "value": 0
+      }
+     ]
+    },
+    "horizontal": {
+     "value": []
+    },
+    "notes": {
+     "value": []
+    }
+   },
+   "inundation": {
+    "enabled": false,
+    "url": "",
+    "zeroDatum": null,
+    "downloads": null,
+    "siteSpecificInfo": "",
+    "dataAttribution": []
+   },
+   "upstreamLid": "",
+   "downstreamLid": "",
+   "inService": {
+    "enabled": true,
+    "message": ""
+   },
+   "lowThreshold": null,
+   "forecastReliability": "Forecasts are not available. Only observed stages are available for this point.",
+   "TruncateObs": "-1",
+   "TruncateFcst": "-1",
+   "ObservedFloodCategory": "no_flooding",
+   "ForecastFloodCategory": "fcst_not_current"
+  }
+ }
+}

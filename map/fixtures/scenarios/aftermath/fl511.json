@@ -1,0 +1,744 @@
+{
+ "list": [
+  {
+   "draw": 0,
+   "recordsTotal": 241,
+   "recordsFiltered": 8,
+   "data": [
+    {
+     "DT_RowId": "970125",
+     "tooltipUrl": "/tooltip/Closures/970125?lang=%7Blang%7D&noCss=true",
+     "id": 970125,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "S Macomb St",
+     "description": "SIMULATED EXERCISE: Emergency vehicles in Leon County on S Macomb St Both Directions, at W Madison St. Power lines down across the road. All lanes blocked. Last updated at 10:43 AM.",
+     "sourceId": "1970125",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "1706",
+     "startDate": "9/22/26, 9:02 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 10:43 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "All lanes blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970127",
+     "tooltipUrl": "/tooltip/Closures/970127?lang=%7Blang%7D&noCss=true",
+     "id": 970127,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "Old Bainbridge Rd",
+     "description": "SIMULATED EXERCISE: Object on roadway in Leon County on Old Bainbridge Rd Both Directions, between W Brevard St and W Tharpe St. Several trees down. All lanes blocked. Last updated at 10:35 AM.",
+     "sourceId": "1970127",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "61",
+     "startDate": "9/22/26, 9:13 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 10:35 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "All lanes blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970141",
+     "tooltipUrl": "/tooltip/Closures/970141?lang=%7Blang%7D&noCss=true",
+     "id": 970141,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "N Bronough St",
+     "description": "SIMULATED EXERCISE: Emergency vehicles in Leon County on N Bronough St Both Directions, at W Tennessee St. Power lines down; crews on scene. All lanes blocked. Last updated at 10:31 AM.",
+     "sourceId": "1970141",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "1706",
+     "startDate": "9/23/26, 8:20 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 10:31 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "All lanes blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970101",
+     "tooltipUrl": "/tooltip/Closures/970101?lang=%7Blang%7D&noCss=true",
+     "id": 970101,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "Lake Bradford Rd",
+     "description": "SIMULATED EXERCISE: Flooding in Leon County on Lake Bradford Rd Both Directions, at the Central Drainage Ditch. Water over the road at the ditch crossing. Road closed. Last updated at 10:18 AM.",
+     "sourceId": "1970101",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "Flooding",
+     "startDate": "9/22/26, 8:35 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 10:18 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970121",
+     "tooltipUrl": "/tooltip/Closures/970121?lang=%7Blang%7D&noCss=true",
+     "id": 970121,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "N Monroe St",
+     "description": "SIMULATED EXERCISE: Object on roadway in Leon County on N Monroe St Both Directions, at E Brevard St. Downed tree across all lanes. All lanes blocked. Last updated at 10:07 AM.",
+     "sourceId": "1970121",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "61",
+     "startDate": "9/22/26, 8:40 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 10:07 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "All lanes blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970122",
+     "tooltipUrl": "/tooltip/Closures/970122?lang=%7Blang%7D&noCss=true",
+     "id": 970122,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "E Park Ave",
+     "description": "SIMULATED EXERCISE: Emergency vehicles in Leon County on E Park Ave Both Directions, at N Gadsden St. Power lines down. All lanes blocked. Last updated at 10:03 AM.",
+     "sourceId": "1970122",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "1706",
+     "startDate": "9/22/26, 8:46 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 10:03 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "All lanes blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970123",
+     "tooltipUrl": "/tooltip/Closures/970123?lang=%7Blang%7D&noCss=true",
+     "id": 970123,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "W Jefferson St",
+     "description": "SIMULATED EXERCISE: Object on roadway in Leon County on W Jefferson St Both Directions, between N Macomb St and N Woodward Ave. Downed trees. Road closed. Last updated at 09:59 AM.",
+     "sourceId": "1970123",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "61",
+     "startDate": "9/22/26, 8:51 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 9:59 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "970103",
+     "tooltipUrl": "/tooltip/Closures/970103?lang=%7Blang%7D&noCss=true",
+     "id": 970103,
+     "type": "Closures",
+     "layerName": "Closures",
+     "roadwayName": "Levy Ave",
+     "description": "SIMULATED EXERCISE: Flooding in Leon County on Levy Ave Both Directions, between Lake Bradford Rd and Mabry St. Flooded roadway along the ditch. Road closed. Last updated at 09:56 AM.",
+     "sourceId": "1970103",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "Flooding",
+     "startDate": "9/22/26, 8:52 AM",
+     "endDate": null,
+     "lastUpdated": "9/24/26, 9:56 AM",
+     "isFullClosure": false,
+     "severity": "Major",
+     "direction": "Both Directions",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    }
+   ]
+  }
+ ],
+ "details": {
+  "970121": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970121,
+   "sourceId": "1970121",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Object on roadway in Leon County on N Monroe St Both Directions, at E Brevard St. Downed tree across all lanes. All lanes blocked. Last updated at 10:07 AM.",
+   "atisType": "closures",
+   "eventType": "Object on roadway",
+   "eventSubType": "61",
+   "roadway": "N Monroe St",
+   "startDate": "2026-09-22T12:40:47+00:00",
+   "lastUpdated": "2026-09-24T14:07:41+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.449922,
+   "longitude": -84.280703,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.280703 30.449922)"
+    }
+   },
+   "polyline": "_gzxDjalaOO?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "All lanes blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "970122": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970122,
+   "sourceId": "1970122",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Emergency vehicles in Leon County on E Park Ave Both Directions, at N Gadsden St. Power lines down. All lanes blocked. Last updated at 10:03 AM.",
+   "atisType": "closures",
+   "eventType": "Emergency vehicles",
+   "eventSubType": "1706",
+   "roadway": "E Park Ave",
+   "startDate": "2026-09-22T12:46:54+00:00",
+   "lastUpdated": "2026-09-24T14:03:42+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.439639,
+   "longitude": -84.278995,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.278995 30.439639)"
+    }
+   },
+   "polyline": "wfxxDvvkaOO?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "All lanes blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "970125": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970125,
+   "sourceId": "1970125",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Emergency vehicles in Leon County on S Macomb St Both Directions, at W Madison St. Power lines down across the road. All lanes blocked. Last updated at 10:43 AM.",
+   "atisType": "closures",
+   "eventType": "Emergency vehicles",
+   "eventSubType": "1706",
+   "roadway": "S Macomb St",
+   "startDate": "2026-09-22T13:02:15+00:00",
+   "lastUpdated": "2026-09-24T14:43:45+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.433686,
+   "longitude": -84.288365,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.288365 30.433686)"
+    }
+   },
+   "polyline": "qawxDfqmaOO?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "All lanes blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "970127": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970127,
+   "sourceId": "1970127",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Object on roadway in Leon County on Old Bainbridge Rd Both Directions, between W Brevard St and W Tharpe St. Several trees down. All lanes blocked. Last updated at 10:35 AM.",
+   "atisType": "closures",
+   "eventType": "Object on roadway",
+   "eventSubType": "61",
+   "roadway": "Old Bainbridge Rd",
+   "startDate": "2026-09-22T13:13:29+00:00",
+   "lastUpdated": "2026-09-24T14:35:47+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.449922,
+   "longitude": -84.30221,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.30221 30.449922)"
+    }
+   },
+   "polyline": "_gzxDxgpaOsAfBsAfBsAfBuAfBsAfBsAfB",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "All lanes blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "970141": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970141,
+   "sourceId": "1970141",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Emergency vehicles in Leon County on N Bronough St Both Directions, at W Tennessee St. Power lines down; crews on scene. All lanes blocked. Last updated at 10:31 AM.",
+   "atisType": "closures",
+   "eventType": "Emergency vehicles",
+   "eventSubType": "1706",
+   "roadway": "N Bronough St",
+   "startDate": "2026-09-23T12:20:07+00:00",
+   "lastUpdated": "2026-09-24T14:31:01+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.44433,
+   "longitude": -84.283003,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.283003 30.44433)"
+    }
+   },
+   "polyline": "adyxDvolaOO?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "All lanes blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "970123": null,
+  "970101": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970101,
+   "sourceId": "1970101",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Flooding in Leon County on Lake Bradford Rd Both Directions, at the Central Drainage Ditch. Water over the road at the ditch crossing. Road closed. Last updated at 10:18 AM.",
+   "atisType": "closures",
+   "eventType": "Flooding",
+   "eventSubType": "Flooding",
+   "roadway": "Lake Bradford Rd",
+   "startDate": "2026-09-22T12:35:27+00:00",
+   "lastUpdated": "2026-09-24T14:18:21+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.428003,
+   "longitude": -84.302627,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.302627 30.428003)"
+    }
+   },
+   "polyline": "_~uxDljpaOqB?qB?sB?qB?qB?qB?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "970103": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 970103,
+   "sourceId": "1970103",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Flooding in Leon County on Levy Ave Both Directions, between Lake Bradford Rd and Mabry St. Flooded roadway along the ditch. Road closed. Last updated at 09:56 AM.",
+   "atisType": "closures",
+   "eventType": "Flooding",
+   "eventSubType": "Flooding",
+   "roadway": "Levy Ave",
+   "startDate": "2026-09-22T12:52:41+00:00",
+   "lastUpdated": "2026-09-24T13:56:23+00:00",
+   "isFullClosure": false,
+   "severity": "major",
+   "language": "en",
+   "linkIds": "",
+   "direction": "Both",
+   "latitude": 30.430438,
+   "longitude": -84.302627,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.302627 30.430438)"
+    }
+   },
+   "polyline": "gmvxDljpaO?}B?{B?}B?{B?}B?{B?}B?{B",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  }
+ },
+ "weather": {
+  "item2": []
+ },
+ "road_conditions": {
+  "item2": []
+ },
+ "errors": []
+}

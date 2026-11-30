@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neighborhood Feed</title>
+<style>
+:root {
+  --bg: #f0f2f5; --card: #ffffff; --ink: #1c1e21; --muted: #65676b; --line: #dfe1e5; --soft: #f5f6f7;
+  --accent: #2f6fde; --accent-ink: #ffffff;
+  --danger: #c62828; --danger-bg: #fdecea;
+  --verified: #1b7f3b; --verified-bg: #e7f5ec;
+  --likely: #1f5fa8; --likely-bg: #e6eefa;
+  --unverified: #8a5a00; --unverified-bg: #fdf3dc;
+  --misleading: #7b2fa8; --misleading-bg: #f3e8fa;
+  --none: #65676b; --none-bg: #eef0f2;
+  --shadow: 0 1px 2px rgba(0,0,0,.12);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18191a; --card: #242526; --ink: #e4e6eb; --muted: #b0b3b8; --line: #3a3b3c; --soft: #2f3031;
+    --accent: #5b93f5; --accent-ink: #0b1220;
+    --danger: #ff8a80; --danger-bg: #3d1f1f; --verified: #7ad69a; --verified-bg: #1d3325;
+    --likely: #8db8f5; --likely-bg: #1d2a3d; --unverified: #f0c060; --unverified-bg: #3a2f17;
+    --misleading: #d6a2f5; --misleading-bg: #33213f; --none: #b0b3b8; --none-bg: #2f3031;
+    --shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18191a; --card: #242526; --ink: #e4e6eb; --muted: #b0b3b8; --line: #3a3b3c; --soft: #2f3031;
+  --accent: #5b93f5; --accent-ink: #0b1220;
+  --danger: #ff8a80; --danger-bg: #3d1f1f; --verified: #7ad69a; --verified-bg: #1d3325;
+  --likely: #8db8f5; --likely-bg: #1d2a3d; --unverified: #f0c060; --unverified-bg: #3a2f17;
+  --misleading: #d6a2f5; --misleading-bg: #33213f; --none: #b0b3b8; --none-bg: #2f3031;
+  --shadow: 0 1px 2px rgba(0,0,0,.5);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { position: sticky; top: 0; z-index: 5; background: var(--card); box-shadow: var(--shadow); }
+.bar { max-width: 680px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.brand { font-weight: 700; font-size: 20px; color: var(--accent); letter-spacing: -.3px; }
+.sim { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+.status { margin-left: auto; font-size: 12px; color: var(--muted); }
+main { max-width: 680px; margin: 0 auto; padding: 16px; }
+.card { background: var(--card); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.controls { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button, select, input, textarea { font: inherit; color: inherit; }
+button { border: 0; border-radius: 6px; padding: 7px 12px; background: var(--soft); cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+label.tog { font-size: 13px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+.composer { padding: 14px 16px; }
+.composer textarea { width: 100%; min-height: 64px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--soft); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.row input, .row select { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; background: var(--soft); min-width: 0; }
+.row .grow { flex: 1 1 140px; }
+.hint { font-size: 12px; color: var(--muted); }
+.post { padding: 12px 16px 0; }
+.head { display: flex; gap: 10px; align-items: center; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; flex: none; }
+.who { font-weight: 600; }
+.meta { font-size: 12px; color: var(--muted); }
+.text { margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.photo { border-radius: 8px; padding: 26px 14px; margin-bottom: 10px; color: #fff; font-size: 13px;
+         background: linear-gradient(135deg, #4b6584, #778ca3); }
+.photo b { display: block; font-size: 15px; margin-bottom: 4px; }
+.actions { display: flex; border-top: 1px solid var(--line); margin: 0 -16px; }
+.actions span { flex: 1; text-align: center; padding: 7px 0; font-size: 13px; color: var(--muted); }
+.verdict { border-top: 1px solid var(--line); margin: 0 -16px; padding: 10px 16px 12px; border-radius: 0 0 10px 10px; }
+.verdict.pending { color: var(--muted); font-size: 13px; }
+.vtop { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font-weight: 700; font-size: 12px; letter-spacing: .4px; padding: 3px 9px; border-radius: 999px; }
+.reason { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; opacity: .9; }
+.t-DANGER { color: var(--danger); background: var(--danger-bg); }
+.t-VERIFIED { color: var(--verified); background: var(--verified-bg); }
+.t-LIKELY { color: var(--likely); background: var(--likely-bg); }
+.t-UNVERIFIED { color: var(--unverified); background: var(--unverified-bg); }
+.t-MISLEADING { color: var(--misleading); background: var(--misleading-bg); }
+.t-none { color: var(--none); background: var(--none-bg); }
+.verdict.t-DANGER, .verdict.t-VERIFIED, .verdict.t-LIKELY, .verdict.t-UNVERIFIED, .verdict.t-MISLEADING, .verdict.t-none { color: var(--ink); }
+.verdict.t-DANGER { background: var(--danger-bg); } .verdict.t-VERIFIED { background: var(--verified-bg); }
+.verdict.t-LIKELY { background: var(--likely-bg); } .verdict.t-UNVERIFIED { background: var(--unverified-bg); }
+.verdict.t-MISLEADING { background: var(--misleading-bg); } .verdict.t-none { background: var(--none-bg); }
+.note { margin-top: 6px; }
+.next { margin-top: 4px; font-weight: 600; }
+.foot { margin-top: 6px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.foot a { color: inherit; }
+.changed { font-size: 11px; color: var(--muted); font-style: italic; }
+.expect { font-size: 12px; margin-top: 4px; }
+.expect.ok { color: var(--verified); } .expect.bad { color: var(--danger); font-weight: 600; }
+details.why { margin-top: 6px; font-size: 12px; color: var(--muted); }
+details.why pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0 0; font-size: 11px; }
+.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { box-shadow: 0 0 0 3px var(--accent); } to { box-shadow: var(--shadow); } }
+.empty { text-align: center; color: var(--muted); padding: 30px 16px; }
+.summary { padding: 10px 16px; font-size: 13px; color: var(--muted); display: none; }
+@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="brand">Neighborhood Feed</span>
+    <span class="sim">simulated · truth filter on</span>
+    <span class="status" id="status">connecting…</span>
+  </div>
+</header>
+<main>
+  <section class="card controls" aria-label="Feed controls">
+    <button class="primary" id="play">▶ Play sample feed</button>
+    <button id="recheck">⟳ Re-check all</button>
+    <button id="reset">Clear</button>
+    <select id="speed" aria-label="Playback speed">
+      <option value="120">fast</option><option value="450" selected>normal</option><option value="1100">slow</option>
+    </select>
+    <label class="tog"><input type="checkbox" id="showWhy"> why</label>
+    <label class="tog"><input type="checkbox" id="showExpect" checked> expected</label>
+  </section>
+
+  <section class="card composer" aria-label="Write a post">
+    <textarea id="ctext" placeholder="What's happening in your neighborhood?"></textarea>
+    <div class="row">
+      <input id="cauthor" class="grow" placeholder="Name" value="You" aria-label="Author">
+      <input id="cip" style="width:84px" value="104" inputmode="numeric" aria-label="Location code (3 digits)">
+      <span class="hint" id="cipzone">Zone A</span>
+    </div>
+    <div class="row">
+      <select id="cscen" class="grow" aria-label="Post time"></select>
+      <select id="cimg" class="grow" aria-label="Image">
+        <option value="">no image</option>
+        <option value="ai_c2pa">photo with C2PA: OpenAI DALL-E 3</option>
+        <option value="ai_iptc">photo with IPTC trainedAlgorithmicMedia</option>
+        <option value="camera">camera photo (no marker)</option>
+        <option value="file">upload an image file…</option>
+      </select>
+      <input type="file" id="cfile" accept="image/*" hidden>
+      <button class="primary" id="cpost">Post</button>
+    </div>
+    <div class="hint" id="cfilemeta"></div>
+  </section>
+
+  <section class="card summary" id="summary" aria-live="polite"></section>
+  <section id="feed" aria-live="polite"><div class="card empty" id="empty">Play the sample feed or write a post. Each post goes to the truth filter as it is published, and its tag comes back onto the post.</div></section>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const ZONES = { A: "Zone A", B: "Zone B", TLH: "rest of Tallahassee", FL: "rest of Florida", OUT: "outside Florida" };
+const TZ = "America/New_York";
+let samples = [], official = null, cards = new Map(), playing = false, lastMeta = null;
+
+function zoneOf(code) {
+  const n = parseInt(String(code).trim(), 10);
+  if (n >= 100 && n <= 199) return "A"; if (n >= 200 && n <= 299) return "B";
+  if (n >= 300 && n <= 499) return "TLH"; if (n >= 500 && n <= 899) return "FL"; return "OUT";
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function when(iso) {
+  if (!iso) return "";
+  return new Date(iso).toLocaleString("en-US", { timeZone: TZ, month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; }
+function initials(s) { return String(s || "?").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?"; }
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(body.detail || `HTTP ${r.status}`);
+  return body;
+}
+
+function tagLabel(o) { return o.tag || "NO TAG"; }
+function tagClass(o) { return "t-" + (o.tag || "none"); }
+
+function photoHtml(meta) {
+  if (!meta) return "";
+  const parts = [];
+  if (meta.c2pa_generator) parts.push("C2PA: " + meta.c2pa_generator);
+  if (meta.iptc_source_type) parts.push("IPTC: " + String(meta.iptc_source_type).split("/").pop());
+  if (meta.software) parts.push("software: " + meta.software);
+  return `<div class="photo" role="img" aria-label="Attached photo"><b>📷 Photo</b>${esc(parts.join(" · ") || "no metadata markers")}</div>`;
+}
+
+function cardFor(post) {
+  let el = cards.get(post.id);
+  if (el) return el;
+  $("empty")?.remove();
+  el = document.createElement("article");
+  el.className = "card post";
+  const z = zoneOf(post.ip_code);
+  el.innerHTML = `
+    <div class="head">
+      <div class="avatar" style="background:hsl(${hue(post.author)} 45% 45%)">${esc(initials(post.author))}</div>
+      <div><div class="who">${esc(post.author)}</div>
+      <div class="meta">${esc(when(post.ts))} · code ${esc(post.ip_code)} · ${esc(ZONES[z])}</div></div>
+    </div>
+    <div class="text">${esc(post.text)}</div>
+    ${photoHtml(post.image_meta)}
+    <div class="actions"><span>Like</span><span>Comment</span><span>Share</span></div>
+    <div class="verdict pending">Checking…</div>`;
+  $("feed").prepend(el);
+  cards.set(post.id, el);
+  return el;
+}
+
+function render(post, out, expectKey) {
+  const el = cardFor(post);
+  const v = el.querySelector(".verdict");
+  const prev = v.dataset.tag;
+  const now = tagLabel(out) + ((out.reasons || []).length ? " [" + out.reasons.join(", ") + "]" : "");
+  const changed = prev !== undefined && prev !== now;
+  v.className = "verdict " + tagClass(out);
+  v.dataset.tag = now;
+  const reasons = (out.reasons || []).map((r) => `<span class="reason">${esc(r)}</span>`).join("");
+  const src = out.official_source;
+  const srcHtml = src ? `official: ${src.url && /^https?:/.test(src.url) ? `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>` : esc(src.name)}${src.verified_at ? " · as of " + esc(when(src.verified_at)) : ""} · ` : "";
+  let exp = "", ok = true;
+  if ($("showExpect").checked && post.expect) {
+    const e = (expectKey === "arrival" && post.expect_on_arrival) || post.expect;
+    ok = (e.tag || null) === (out.tag || null) && JSON.stringify(e.reasons || []) === JSON.stringify(out.reasons || []);
+    exp = `<div class="expect ${ok ? "ok" : "bad"}">${ok ? "✓" : "✗"} expected ${esc(e.tag || "no tag")}${(e.reasons || []).length ? " [" + esc(e.reasons.join(", ")) + "]" : ""}${post.case ? " · " + esc(post.case) : ""}</div>`;
+  }
+  const why = out.detail ? `<details class="why"><summary>why</summary><pre>${esc(JSON.stringify(out.detail, null, 1))}</pre></details>` : "";
+  v.innerHTML = `
+    <div class="vtop"><span class="chip ${tagClass(out)}">${esc(tagLabel(out))}</span>${reasons}
+      ${changed ? `<span class="changed">updated after later posts (was ${esc(prev)})</span>` : ""}</div>
+    <div class="note">${esc(out.note)}</div>
+    ${out.next_step ? `<div class="next">Next step: ${esc(out.next_step)}</div>` : ""}
+    <div class="foot">${srcHtml}checked in ${out.latency_ms} ms</div>${exp}${why}`;
+  if (changed) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+  return { changed, ok };
+}
+
+async function check(post, expectKey) {
+  const debug = $("showWhy").checked ? "?debug=1" : "";
+  const body = { id: post.id, author: post.author, ip_code: post.ip_code, text: post.text, image_meta: post.image_meta, ts: post.ts };
+  const out = await api("/detect" + debug, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return render(post, out, expectKey);
+}
+
+function showSummary(text) { const s = $("summary"); s.style.display = "block"; s.textContent = text; }
+
+async function play() {
+  if (playing) return;
+  playing = true; setBusy(true);
+  await clearAll();
+  const posts = [...samples].sort((a, b) => a.ts.localeCompare(b.ts));
+  let bad = 0;
+  try {
+    for (const p of posts) {
+      const r = await check(p, "arrival");
+      if (!r.ok) bad++;
+      await sleep(+$("speed").value);
+    }
+    showSummary(`Fed ${posts.length} posts in time order. Re-checking every post now that the whole feed has been seen…`);
+    await sleep(400);
+    const res = await recheckAll(true);
+    bad += res.bad;
+    showSummary(`${posts.length} posts tagged on arrival, then re-checked: ${res.changed} tags changed as later posts corroborated or repeated them.` +
+      ($("showExpect").checked ? (bad ? ` ${bad} result(s) differ from the expected tags.` : " All match the expected tags.") : ""));
+  } catch (e) { showSummary("Stopped: " + e.message); }
+  playing = false; setBusy(false);
+}
+
+async function recheckAll(silent) {
+  let changed = 0, bad = 0;
+  const known = [...samples, ...custom];
+  for (const p of known.filter((p) => cards.has(p.id))) {
+    const r = await check(p, "final");
+    if (r.changed) changed++;
+    if (!r.ok) bad++;
+  }
+  if (!silent) showSummary(`Re-checked ${cards.size} posts: ${changed} tags changed.`);
+  return { changed, bad };
+}
+
+async function clearAll() {
+  await api("/reset", { method: "POST" });
+  cards.clear(); custom.length = 0;
+  $("feed").innerHTML = "";
+  $("summary").style.display = "none";
+}
+
+function setBusy(b) { for (const id of ["play", "recheck", "reset", "cpost"]) $(id).disabled = b; }
+
+const custom = [];
+const IMAGES = {
+  ai_c2pa: { c2pa_generator: "OpenAI DALL-E 3", iptc_source_type: null, software: null },
+  ai_iptc: { c2pa_generator: null, iptc_source_type: "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia", software: null },
+  camera: { c2pa_generator: null, iptc_source_type: null, software: "Camera firmware 1.2" },
+};
+$("cip").addEventListener("input", () => { $("cipzone").textContent = ZONES[zoneOf($("cip").value)]; });
+$("cimg").addEventListener("change", () => { if ($("cimg").value === "file") $("cfile").click(); else { lastMeta = null; $("cfilemeta").textContent = ""; } });
+$("cfile").addEventListener("change", async () => {
+  const f = $("cfile").files[0];
+  if (!f) return;
+  $("cfilemeta").textContent = "Reading image metadata…";
+  try {
+    const r = await api("/image-meta", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: await f.arrayBuffer() });
+    lastMeta = r.image_meta;
+    $("cfilemeta").textContent = `${f.name}: ${r.marker.result}${r.marker.detail ? " (" + r.marker.detail + ")" : ""}${r.c2pa_reader ? "" : " · C2PA reader not installed, byte scan used"}`;
+  } catch (e) { lastMeta = null; $("cfilemeta").textContent = "Could not read the image: " + e.message; }
+});
+$("cpost").addEventListener("click", async () => {
+  const text = $("ctext").value.trim();
+  if (!text) { $("ctext").focus(); return; }
+  const mode = $("cimg").value;
+  const post = {
+    id: "u" + Date.now().toString(36), author: $("cauthor").value.trim() || "You", ip_code: $("cip").value.trim(),
+    text, ts: $("cscen").value || new Date().toISOString(),
+    image_meta: mode === "file" ? lastMeta : (IMAGES[mode] || null),
+  };
+  custom.push(post);
+  $("ctext").value = "";
+  try { await check(post, "final"); } catch (e) { showSummary("Could not check the post: " + e.message); }
+});
+
+async function start() {
+  try {
+    const [s, o] = await Promise.all([api("/samples"), api("/official")]);
+    samples = s.posts || s; official = o;
+    const snaps = o.snapshots || [];
+    const src = o.provider === "http" ? `live danger map (${o.url})` : "saved danger-map snapshots";
+    $("status").textContent = `official data: ${src}` + (o.error ? ` · ${o.error}` : "");
+    const sel = $("cscen");
+    sel.innerHTML = "";
+    for (const sn of snaps) {
+      if (!sn.data_time) continue;
+      const t = new Date(Date.parse(sn.data_time) + 10 * 60000).toISOString().replace(/\.\d+Z$/, "Z");
+      sel.insertAdjacentHTML("beforeend", `<option value="${esc(t)}">${esc((sn.title || sn.scenario || "snapshot") + " · " + when(t))}</option>`);
+    }
+    sel.insertAdjacentHTML("beforeend", `<option value="">now (live clock)</option>`);
+  } catch (e) { $("status").textContent = "truth filter unreachable: " + e.message; }
+}
+$("play").addEventListener("click", play);
+$("recheck").addEventListener("click", async () => { setBusy(true); try { await recheckAll(false); } finally { setBusy(false); } });
+$("reset").addEventListener("click", async () => { await clearAll(); $("feed").innerHTML = '<div class="card empty" id="empty">Cleared.</div>'; });
+start().then(() => {
+  const q = new URLSearchParams(location.search);
+  const sp = q.get("speed");
+  if (sp && /^\d+$/.test(sp)) {
+    if (![...$("speed").options].some((o) => o.value === sp)) $("speed").insertAdjacentHTML("beforeend", `<option value="${sp}">${sp} ms</option>`);
+    $("speed").value = sp;
+  }
+  if (q.get("why")) $("showWhy").checked = true;
+  if (q.get("autoplay")) play();
+});
+</script>
+</body>
+</html>

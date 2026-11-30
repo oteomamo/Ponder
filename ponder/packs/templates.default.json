@@ -1,0 +1,319 @@
+{
+  "_about": "Message templates and wording policy for compose_brief. Edit freely. A template is looked up as templates[language][audience][kind], then templates[language][audience].default, then templates[language].public[kind]. 'item' is written once per finding and the results fill {items} (all), {known} (worded Confirmed or Likely) and {unknown} (the rest). 'parts' are written in order and joined with 'sep'; a part with a missing {placeholder} is left out, and text in [square brackets] is left out when a placeholder inside it is missing. Part names source, what, where, action, time are the elements a public message must carry. 'use' lists the wording-ladder rungs a template reports, most important first. Finding placeholders: {id} {word} {text} {rumor} {fact} {source} {action} {caution} {held} {p} {verdict} {tier} {hazard} {asset} {lat} {lon} {customers} {skill} {work_min} {n_evidence} {n_independent} {drivers} {next_check}. Message placeholders: {sender} {area} {next_update} {verify_code} {action} {items} {known} {unknown} {n} {n_confirmed} {n_likely} {n_unverified} {n_unlikely} {n_false} {n_life_safety}. No template may produce a restoration time: times only ever come from the findings, the facts or next_update. Fixed in code and not changeable here: a life-safety finding is never worded below Unverified in any kind of message or for any audience (a correction, rumor-control card or retraction never calls one False and never leads a fact against it); life-safety findings lead every update, holding statement and internal list, always carry the caution, and are named in a warning whenever a message leaves one out; an unverified restoration time is never built into public text. The Spanish labels and fixed phrases avoid the letters á í ó ú on purpose: they are outside the GSM-7 alphabet and one of them cuts an SMS from 160 to 70 characters.",
+  "item_chars": 220,
+  "drop_order": ["code", "more", "close", "lead", "unknown", "action", "time", "where", "source"],
+  "_drop_order": "When a message is over the channel limit, findings are cut down to one, then these parts are dropped in this order, then the finding text is clipped. A safety action chosen by an actions rule is always dropped last.",
+  "ladder": {
+    "_about": "Wording ladder. A finding's verdict picks the rung; without a verdict its p is compared with 'bands' (the lowest p for each rung; below 'unlikely' is refuted). 'words' is what the message says for each rung. 'aliases' maps labels from other tools onto rungs, including the four check_authenticity verdicts (verified_official, matches_official_unverified_channel, no_official_match, altered_from_official). 'cues' are the words that signal a rung when a draft is audited. 'quote_labels' mark a sentence as quoting a claim rather than asserting it.",
+    "bands": {"confirmed": 0.9, "probable": 0.7, "unverified": 0.3, "unlikely": 0.1},
+    "aliases": {
+      "true": "confirmed", "verified": "confirmed", "verified_official": "confirmed", "authentic": "confirmed", "valid": "confirmed", "signed": "confirmed", "auto_confirm": "confirmed",
+      "likely": "probable", "likely_true": "probable", "likely_authentic": "probable", "matches_official_unverified_channel": "probable",
+      "unknown": "unverified", "unconfirmed": "unverified", "unsigned": "unverified", "no_signature": "unverified", "no_official_match": "unverified", "unverified_treat_as_live": "unverified", "inconclusive": "unverified", "human_review": "unverified", "needs_review": "unverified", "pending": "unverified",
+      "doubtful": "unlikely", "suspicious": "unlikely", "likely_false": "unlikely", "likely_fake": "unlikely",
+      "false": "refuted", "fake": "refuted", "forged": "refuted", "altered": "refuted", "altered_from_official": "refuted", "fabricated": "refuted", "spoofed": "refuted", "tampered": "refuted", "invalid": "refuted", "debunked": "refuted", "impersonation": "refuted"
+    },
+    "words": {
+      "en": {"confirmed": "Confirmed", "probable": "Likely", "unverified": "Unverified", "unlikely": "Unlikely", "refuted": "False"},
+      "es": {"confirmed": "Confirmado", "probable": "Probable", "unverified": "Sin verificar", "unlikely": "Poco probable", "refuted": "Falso"}
+    },
+    "cues": {
+      "en": {
+        "refuted": ["false", "not true", "untrue", "fake", "hoax", "debunked", "no truth", "is incorrect", "is wrong", "misinformation", "disinformation"],
+        "unlikely": ["unlikely", "not likely", "doubtful", "no evidence", "improbable"],
+        "unverified": ["unverified", "unconfirmed", "not confirmed", "not yet confirmed", "not been confirmed", "not verified", "cannot confirm", "can't confirm", "have not confirmed", "reports of", "reports that", "reports say", "reportedly", "we are checking", "being checked", "investigating", "under investigation", "alleged", "allegedly", "rumor", "rumors", "rumour", "rumours", "claims", "claim that", "may", "might", "could", "possible", "possibly"],
+        "probable": ["likely", "probably", "probable", "appears", "appear", "seems", "preliminary", "early reports", "we believe", "expected"],
+        "confirmed": ["confirmed", "verified", "we confirm", "we can confirm"]
+      },
+      "es": {
+        "refuted": ["falso", "falsa", "no es cierto", "no es verdad", "mentira", "bulo", "desmentido", "desinformación", "incorrecto", "incorrecta"],
+        "unlikely": ["poco probable", "improbable", "dudoso", "dudosa", "sin evidencia", "no hay evidencia", "no hay pruebas"],
+        "unverified": ["sin verificar", "sin confirmar", "no confirmado", "no confirmada", "no verificado", "no verificada", "no se ha confirmado", "no hemos confirmado", "no podemos confirmar", "reportes de", "informes de", "se reporta", "según reportes", "estamos verificando", "estamos revisando", "se investiga", "en investigación", "presunto", "presunta", "supuesto", "supuesta", "rumor", "rumores", "podría", "podrían", "posible", "posiblemente", "quizá", "quizás", "tal vez"],
+        "probable": ["probable", "probablemente", "parece", "al parecer", "preliminar", "creemos", "se espera"],
+        "confirmed": ["confirmado", "confirmada", "confirmamos", "verificado", "verificada"]
+      }
+    },
+    "quote_labels": {
+      "en": ["rumor", "rumour", "claim", "the claim", "false claim", "myth", "earlier message", "we said"],
+      "es": ["rumor", "afirmación", "la afirmación", "mito", "mensaje anterior", "dijimos"]
+    }
+  },
+  "phrases": {
+    "_about": "Fixed sentences. fact_fallback says where a claim stands in a card line of its own ({status}, never labelled as a fact) when no fact that contradicts the claim was found; a False or Unlikely claim with no such fact is left out of a correction or card; in a drafted message the same sentences are read as a verdict on the claim beside them. caution follows every life-safety finding that is not worded Confirmed or Likely. held explains a life-safety finding that the evidence rates Unlikely or False but every message still words Unverified. known_none fills 'What we know' only when no finding is Confirmed or Likely; when some are but none fitted the message, known_left_out says how many ({n_known}). known_left_out and unknown_more may be [one, many]: the first form is used for a count of 1. known_more ({n_more}) fills the 'more' part of a public update or holding statement with the Confirmed or Likely findings that were chosen but are not in the text (no pack phrase names them and no fact backs a quote, the limit left them out, or clipping would cut what they say).",
+    "en": {
+      "fact_fallback": {
+        "confirmed": "This is confirmed.",
+        "probable": "This is likely true but not yet confirmed.",
+        "unverified": "We have not been able to confirm this.",
+        "unlikely": "We have found no evidence for this.",
+        "refuted": "This claim is false."
+      },
+      "caution": "Treat it as dangerous until a crew has checked.",
+      "held": "evidence says {raw_word}; not dismissed: life safety",
+      "known_none": "Nothing is confirmed yet.",
+      "known_left_out": ["1 confirmed item is in the full update.", "{n_known} confirmed items are in the full update."],
+      "unknown_none": "No unverified reports are open.",
+      "unknown_more": ["1 report is still being checked.", "{n_unverified} reports are still being checked."],
+      "known_more": ["1 more confirmed item is in the full update.", "{n_more} more confirmed items are in the full update."]
+    },
+    "es": {
+      "fact_fallback": {
+        "confirmed": "Esto se ha confirmado.",
+        "probable": "Esto es probable, pero no se ha confirmado.",
+        "unverified": "No hemos podido confirmar esto.",
+        "unlikely": "No hemos encontrado evidencia de esto.",
+        "refuted": "Esto es falso."
+      },
+      "caution": "Considérelo peligroso hasta que una cuadrilla lo revise.",
+      "held": "la evidencia dice {raw_word}; no se descarta: riesgo vital",
+      "known_none": "No hay nada confirmado por ahora.",
+      "known_left_out": ["Hay 1 dato confirmado en el aviso completo.", "Hay {n_known} datos confirmados en el aviso completo."],
+      "unknown_none": "No hay reportes sin verificar pendientes.",
+      "unknown_more": ["Seguimos revisando 1 reporte.", "Seguimos revisando {n_unverified} reportes."],
+      "known_more": ["Hay 1 dato confirmado adicional en el aviso completo.", "Hay {n_more} datos confirmados adicionales en el aviso completo."]
+    }
+  },
+  "actions": {
+    "_about": "What to tell people to do. The first rule with a 'when' word found in the finding's text or hazard wins; otherwise the default for the message kind is used. These are the only instructions a message may carry without a supporting fact, so keep them to approved protective actions.",
+    "rules": [
+      {"when": ["wire down", "wires down", "wire_down", "line down", "lines down", "downed", "live wire", "cable caído", "cables caídos", "línea caída", "líneas caídas", "poste caído"],
+       "en": "Stay away from downed lines and call 911.", "es": "No se acerque a cables en el suelo y llame al 911."},
+      {"when": ["fire", "smoke", "incendio", "fuego", "humo"],
+       "en": "If you see fire, move away and call 911.", "es": "Si ve fuego, aléjese y llame al 911."},
+      {"when": ["gas leak", "gas_leak", "smell gas", "smell of gas", "fuga de gas", "olor a gas"],
+       "en": "If you smell gas, leave the area and call 911.", "es": "Si huele a gas, salga del lugar y llame al 911."},
+      {"when": ["flood", "inundac", "inundad"],
+       "en": "Stay out of flood water. It can hide live wires.", "es": "No entre en zonas inundadas. El agua puede ocultar cables con corriente."},
+      {"when": ["trapped", "entrap", "atrapad"],
+       "en": "If someone is trapped or in danger, call 911.", "es": "Si hay alguien atrapado o en peligro, llame al 911."},
+      {"when": ["oxygen", "ventilator", "dialysis", "medical device", "medical_device", "medical equipment", "oxígeno", "respirador", "diálisis", "equipo médico"],
+       "en": "If you rely on powered medical equipment and need help, call 911.", "es": "Si depende de un equipo médico eléctrico y necesita ayuda, llame al 911."}
+    ],
+    "life_safety": {"en": "If anyone is in danger, call 911.", "es": "Si alguien corre peligro, llame al 911."},
+    "_life_safety": "The action for a life-safety finding that no rule above matches (a report of danger to people is never left with only 'Check official updates').",
+    "default": {
+      "update":        {"en": "Check official updates.", "es": "Consulte los avisos oficiales."},
+      "holding":       {"en": "Check official updates.", "es": "Consulte los avisos oficiales."},
+      "correction":    {"en": "Please do not share the false claim.", "es": "Por favor, no comparta este rumor."},
+      "rumor_control": {"en": "Check official channels before you share.", "es": "Verifique en canales oficiales antes de compartir."},
+      "retraction":    {"en": "Please disregard the earlier message.", "es": "Por favor, ignore el mensaje anterior."}
+    }
+  },
+  "required": {
+    "_about": "Cues used to recognise required elements in a drafted message. An action is a sentence that starts with one of the action words or contains an approved action from 'actions'. A source is the sender's name or one of the source cues.",
+    "en": {
+      "source": ["source:", "according to", "per the", "from the office of"],
+      "where": ["area:", "areas:", "zone:"],
+      "action": ["stay", "avoid", "call", "report", "do not", "don't", "never", "check", "boil", "evacuate", "leave", "go to", "move", "text", "visit", "keep", "use", "treat", "shelter", "prepare", "charge", "follow", "disregard", "if you", "if someone", "please"]
+    },
+    "es": {
+      "source": ["fuente:", "según", "de acuerdo con"],
+      "where": ["zona:", "zonas:", "área:"],
+      "action": ["aléjese", "manténgase", "no se acerque", "evite", "llame", "reporte", "no entre", "no toque", "no comparta", "nunca", "revise", "consulte", "verifique", "hierva", "evacúe", "evacue", "salga", "vaya", "visite", "use", "trate", "considérelo", "prepare", "cargue", "siga", "ignore", "si ve", "si huele", "si alguien", "si hay", "si depende", "por favor"]
+    }
+  },
+  "neutral": {
+    "_about": "Courtesy sentences that state no fact, so a draft may carry them without support.",
+    "en": ["Thank you for your patience.", "Thank you.", "Stay safe.", "We will share more as soon as it is confirmed.", "More information will follow.", "Please share this message."],
+    "es": ["Gracias por su paciencia.", "Gracias.", "Cuídese.", "Compartiremos más información en cuanto esté confirmada.", "Habrá más información.", "Por favor, comparta este mensaje."]
+  },
+  "restoration_cues": ["restor", "back on", "power back", "reconnect", "etr", "restablec", "volverá", "regresará", "reconect"],
+  "public_phrases": {
+    "_about": "How a public update or holding statement names what was verified: findings are grouped by hazard (else claim type) and rung, and each group becomes one item such as 'Confirmed: 3 downed power lines.' Each entry gives [one, many] per language; {n} in the second form is the count (without it the count is put in front). A finding in another language than the message, with neither, is named by the hazard or claim type the lexicon reads in its text. A life-safety finding named only as a generic 'hazard', or in another language with no entry, is named by 'danger'. Any other finding whose hazard and claim type have no entry here is quoted from its own text (personal data, @mentions, hashtags and links removed, at most 100 characters) only when a given fact (facts=) states it; otherwise, or when it is in another language than the message, it is left out and counted in the 'more' part. Spanish forms avoid the letters with an acute accent that cut an SMS to 70 characters.",
+    "wire_down": {"en": ["downed power line", "{n} downed power lines"], "es": ["cable en el suelo", "{n} cables en el suelo"]},
+    "pole_broken": {"en": ["broken power pole", "{n} broken power poles"], "es": ["poste roto", "{n} postes rotos"]},
+    "tree_on_line": {"en": ["tree on a power line", "{n} trees on power lines"], "es": ["arbol sobre el tendido", "{n} arboles sobre el tendido"]},
+    "transformer_failure": {"en": ["failed transformer", "{n} failed transformers"], "es": ["transformador averiado", "{n} transformadores averiados"]},
+    "fire": {"en": ["fire", "{n} fires"], "es": ["incendio", "{n} incendios"]},
+    "explosion": {"en": ["explosion", "{n} explosions"], "es": ["estallido", "{n} estallidos"]},
+    "entrapment": {"en": ["person trapped", "{n} reports of people trapped"], "es": ["persona atrapada", "{n} avisos de personas atrapadas"]},
+    "medical_device": {"en": ["resident whose medical equipment has no power", "{n} residents whose medical equipment has no power"], "es": ["persona con equipo medico sin luz", "{n} personas con equipo medico sin luz"]},
+    "gas_leak": {"en": ["gas leak", "{n} gas leaks"], "es": ["fuga de gas", "{n} fugas de gas"]},
+    "carbon_monoxide": {"en": ["carbon monoxide danger", "{n} carbon monoxide dangers"], "es": ["peligro de monoxido de carbono", "{n} peligros de monoxido de carbono"]},
+    "flooding_energized": {"en": ["flooding near live equipment", "{n} floods near live equipment"], "es": ["inundacion con equipo electrico", "{n} inundaciones con equipo electrico"]},
+    "flooding": {"en": ["flooded area", "{n} flooded areas"], "es": ["zona inundada", "{n} zonas inundadas"]},
+    "injury": {"en": ["person injured", "{n} people injured"], "es": ["persona herida", "{n} personas heridas"]},
+    "electrocution": {"en": ["electric shock injury", "{n} electric shock injuries"], "es": ["persona electrocutada", "{n} personas electrocutadas"]},
+    "outage": {"en": ["power outage", "{n} power outages"], "es": ["corte de luz", "{n} cortes de luz"]},
+    "restored": {"en": ["power restored in one area", "power restored in {n} areas"], "es": ["luz restablecida en una zona", "luz restablecida en {n} zonas"]},
+    "damage": {"en": ["damage to power equipment", "{n} places with damage to power equipment"], "es": ["daño en la red", "{n} lugares con daños en la red"]},
+    "contamination": {"en": ["water quality concern", "{n} water quality concerns"], "es": ["problema de calidad del agua", "{n} problemas de calidad del agua"]},
+    "sewage": {"en": ["sewage problem", "{n} sewage problems"], "es": ["problema de aguas residuales", "{n} problemas de aguas residuales"]},
+    "medical_need": {"en": ["resident with a medical need", "{n} residents with a medical need"], "es": ["persona con necesidad medica", "{n} personas con necesidad medica"]},
+    "boil_water": {"en": ["boil-water notice", "{n} boil-water notices"], "es": ["aviso de hervir el agua", "{n} avisos de hervir el agua"]},
+    "main_break": {"en": ["water main break", "{n} water main breaks"], "es": ["rotura de tuberia", "{n} roturas de tuberia"]},
+    "low_pressure": {"en": ["low water pressure", "low water pressure in {n} places"], "es": ["baja presion del agua", "baja presion del agua en {n} lugares"]},
+    "no_water": {"en": ["water outage", "{n} water outages"], "es": ["corte de agua", "{n} cortes de agua"]},
+    "hazard": {"en": ["reported hazard", "{n} reported hazards"], "es": ["peligro reportado", "{n} peligros reportados"]},
+    "danger": {"en": ["report of danger to people", "{n} reports of danger to people"], "es": ["aviso de peligro para personas", "{n} avisos de peligro para personas"]}
+  },
+  "public_details": {
+    "_about": "What a public update or holding statement adds to a pack phrase from the findings it names, when the text still fits: the identifiers they carry (feeder, zone, asset: '{assets}') and their customer count ('{customers}'). Each part is left out when the findings hold none.",
+    "en": {"assets": " on {assets}", "customers": ", about {customers} customers"},
+    "es": {"assets": " en {assets}", "customers": ", unos {customers} clientes"}
+  },
+  "templates": {
+    "en": {
+      "public": {
+        "update": {
+          "use": ["confirmed", "probable"],
+          "item": "{word}: {text}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "what": "{items}", "more": "{known_more}", "where": "Area: {area}.", "action": "{action}", "time": "Next update: {next_update}.", "code": "Verify: {verify_code}"},
+          "short": "[{sender}: ]{items}"
+        },
+        "correction": {
+          "use": ["refuted", "unlikely"],
+          "item": "{fact} {word}: {rumor}. Again: {fact}[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "what": "{items}", "where": "Area: {area}.", "action": "{action}", "time": "Next update: {next_update}.", "code": "Verify: {verify_code}"},
+          "short": "[{sender}: ]{items}"
+        },
+        "rumor_control": {
+          "use": ["refuted", "unlikely", "unverified"],
+          "item": "[Fact: {fact} ][Status: {status} ]Rumor ({word}): {rumor}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"what": "{items}", "source": "Source: {sender}.", "action": "What to do: {action}", "where": "Area: {area}.", "time": "Next update: {next_update}.", "code": "Verify: {verify_code}"},
+          "short": "{items}"
+        },
+        "holding": {
+          "use": ["confirmed", "probable", "unverified"],
+          "item": "{word}: {text}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "what": "What we know: {known}", "more": "{known_more}", "unknown": "What we do not know yet: {unknown}", "where": "Area: {area}.", "action": "{action}", "time": "Next update: {next_update}.", "code": "Verify: {verify_code}"},
+          "short": "[{sender}: ]{items}"
+        },
+        "retraction": {
+          "use": ["refuted", "unlikely"],
+          "item": "{fact} {word}: {rumor}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "lead": "Correction to our earlier message.", "what": "{items}", "close": "We are sorry for the error.", "where": "Area: {area}.", "action": "{action}", "time": "Next update: {next_update}.", "code": "Verify: {verify_code}"},
+          "short": "[{sender}: ]Correction. {items}"
+        }
+      },
+      "pio": {
+        "rumor_control": {
+          "use": ["refuted", "unlikely", "unverified"],
+          "item": "[FACT: {fact}\n][STATUS: {status}\n]RUMOR ({word}): {rumor}.[\nSOURCE: {source}.]\nWHAT TO DO: {action}[\nCAUTION: {caution}]",
+          "join": "\n\n",
+          "sep": "\n",
+          "parts": {"what": "{items}", "where": "AREA: {area}.", "time": "NEXT UPDATE: {next_update}.", "code": "VERIFY: {verify_code}"},
+          "short": "{items}"
+        }
+      },
+      "crew": {
+        "default": {
+          "use": ["confirmed", "probable", "unverified"],
+          "item": "[T{tier} ]{word}: {text}[ @ {asset}][ ({lat}, {lon})][ | {customers} customers][ | {skill}][ | {work_min} min][ | {caution}]",
+          "join": "\n",
+          "sep": "\n",
+          "parts": {"what": "{items}"}
+        }
+      },
+      "operator": {
+        "default": {
+          "use": ["confirmed", "refuted", "probable", "unlikely", "unverified"],
+          "item": "{id} | {word}[ p={p}][ ({held})] | {text}[ | evidence {n_evidence}][ ({n_independent} independent)][ | {drivers}][ | next: {next_check}][ | {caution}]",
+          "join": "\n",
+          "sep": "\n",
+          "parts": {"what": "{items}"}
+        }
+      },
+      "executive": {
+        "default": {
+          "use": ["confirmed", "refuted", "probable", "unlikely", "unverified"],
+          "item": "{word}: {text}.",
+          "join": " ",
+          "sep": " ",
+          "parts": {"score": "{n} findings: {n_confirmed} confirmed, {n_likely} likely, {n_unverified} unverified, {n_unlikely} unlikely, {n_false} false; {n_life_safety} life-safety.", "what": "Top: {items}"}
+        }
+      }
+    },
+    "es": {
+      "public": {
+        "update": {
+          "use": ["confirmed", "probable"],
+          "item": "{word}: {text}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "what": "{items}", "more": "{known_more}", "where": "Zona: {area}.", "action": "{action}", "time": "Nuevo aviso: {next_update}.", "code": "Verificar: {verify_code}"},
+          "short": "[{sender}: ]{items}"
+        },
+        "correction": {
+          "use": ["refuted", "unlikely"],
+          "item": "{fact} {word}: {rumor}. Repetimos: {fact}[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "what": "{items}", "where": "Zona: {area}.", "action": "{action}", "time": "Nuevo aviso: {next_update}.", "code": "Verificar: {verify_code}"},
+          "short": "[{sender}: ]{items}"
+        },
+        "rumor_control": {
+          "use": ["refuted", "unlikely", "unverified"],
+          "item": "[Dato: {fact} ][Estado: {status} ]Rumor ({word}): {rumor}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"what": "{items}", "source": "Fuente: {sender}.", "action": "Qué hacer: {action}", "where": "Zona: {area}.", "time": "Nuevo aviso: {next_update}.", "code": "Verificar: {verify_code}"},
+          "short": "{items}"
+        },
+        "holding": {
+          "use": ["confirmed", "probable", "unverified"],
+          "item": "{word}: {text}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "what": "Lo que sabemos: {known}", "more": "{known_more}", "unknown": "Lo que falta confirmar: {unknown}", "where": "Zona: {area}.", "action": "{action}", "time": "Nuevo aviso: {next_update}.", "code": "Verificar: {verify_code}"},
+          "short": "[{sender}: ]{items}"
+        },
+        "retraction": {
+          "use": ["refuted", "unlikely"],
+          "item": "{fact} {word}: {rumor}.[ {caution}]",
+          "join": " ",
+          "sep": " ",
+          "parts": {"source": "{sender}:", "lead": "Rectificamos nuestro mensaje anterior.", "what": "{items}", "close": "Lamentamos el error.", "where": "Zona: {area}.", "action": "{action}", "time": "Nuevo aviso: {next_update}.", "code": "Verificar: {verify_code}"},
+          "short": "[{sender}: ]Rectificamos. {items}"
+        }
+      },
+      "pio": {
+        "rumor_control": {
+          "use": ["refuted", "unlikely", "unverified"],
+          "item": "[DATO: {fact}\n][ESTADO: {status}\n]RUMOR ({word}): {rumor}.[\nFUENTE: {source}.]\nQUÉ HACER: {action}[\nCUIDADO: {caution}]",
+          "join": "\n\n",
+          "sep": "\n",
+          "parts": {"what": "{items}", "where": "ZONA: {area}.", "time": "NUEVO AVISO: {next_update}.", "code": "VERIFICAR: {verify_code}"},
+          "short": "{items}"
+        }
+      },
+      "crew": {
+        "default": {
+          "use": ["confirmed", "probable", "unverified"],
+          "item": "[T{tier} ]{word}: {text}[ @ {asset}][ ({lat}, {lon})][ | {customers} clientes][ | {skill}][ | {work_min} min][ | {caution}]",
+          "join": "\n",
+          "sep": "\n",
+          "parts": {"what": "{items}"}
+        }
+      },
+      "operator": {
+        "default": {
+          "use": ["confirmed", "refuted", "probable", "unlikely", "unverified"],
+          "item": "{id} | {word}[ p={p}][ ({held})] | {text}[ | evidencia {n_evidence}][ ({n_independent} independientes)][ | {drivers}][ | siguiente: {next_check}][ | {caution}]",
+          "join": "\n",
+          "sep": "\n",
+          "parts": {"what": "{items}"}
+        }
+      },
+      "executive": {
+        "default": {
+          "use": ["confirmed", "refuted", "probable", "unlikely", "unverified"],
+          "item": "{word}: {text}.",
+          "join": " ",
+          "sep": " ",
+          "parts": {"score": "{n} hallazgos: {n_confirmed} confirmados, {n_likely} probables, {n_unverified} sin verificar, {n_unlikely} poco probables, {n_false} falsos; {n_life_safety} de riesgo vital.", "what": "Principales: {items}"}
+        }
+      }
+    }
+  }
+}

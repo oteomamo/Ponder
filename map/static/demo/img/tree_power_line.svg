@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-labelledby="t">
+  <title id="t">A fallen tree resting on a power line over a residential street (illustration, simulated)</title>
+  <metadata>Demo illustration (simulated). Digital source type: http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture</metadata>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8e9aa6"/>
+      <stop offset="1" stop-color="#c9d0d6"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d6166"/>
+      <stop offset="1" stop-color="#3b3e42"/>
+    </linearGradient>
+    <radialGradient id="leaf" cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#5f8f3e"/>
+      <stop offset="1" stop-color="#2f5a24"/>
+    </radialGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#sky)"/>
+  <g fill="#b3bcc5" opacity=".8">
+    <ellipse cx="60" cy="28" rx="48" ry="12"/>
+    <ellipse cx="230" cy="20" rx="64" ry="13"/>
+    <ellipse cx="290" cy="40" rx="40" ry="9"/>
+  </g>
+  <g>
+    <rect x="8" y="92" width="62" height="40" fill="#cfc4b1"/>
+    <polygon points="2,94 39,68 76,94" fill="#6e5a4a"/>
+    <rect x="20" y="104" width="12" height="11" fill="#7e8c97"/>
+    <rect x="46" y="104" width="12" height="11" fill="#7e8c97"/>
+    <rect x="232" y="88" width="76" height="44" fill="#d9d2c3"/>
+    <polygon points="226,90 270,62 314,90" fill="#5d4f45"/>
+    <rect x="246" y="100" width="13" height="12" fill="#7e8c97"/>
+    <rect x="281" y="100" width="13" height="12" fill="#7e8c97"/>
+    <rect x="265" y="112" width="12" height="20" fill="#6e5a4a"/>
+  </g>
+  <rect x="0" y="128" width="320" height="10" fill="#7d9461"/>
+  <rect x="0" y="136" width="320" height="4" fill="#a7a49c"/>
+  <polygon points="0,140 320,140 320,200 0,200" fill="url(#road)"/>
+  <g fill="#e6d77a" opacity=".85">
+    <rect x="30" y="168" width="34" height="4"/>
+    <rect x="110" y="168" width="34" height="4"/>
+    <rect x="190" y="168" width="34" height="4"/>
+    <rect x="270" y="168" width="34" height="4"/>
+  </g>
+  <g fill="#6b4f3a">
+    <rect x="96" y="46" width="6" height="96"/>
+    <rect x="84" y="52" width="30" height="4"/>
+    <rect x="252" y="40" width="6" height="102"/>
+    <rect x="240" y="46" width="30" height="4"/>
+  </g>
+  <g fill="none" stroke="#24272b" stroke-width="1.6">
+    <path d="M0,60 Q50,66 87,55"/>
+    <path d="M0,64 Q50,70 111,55"/>
+    <path d="M111,55 Q180,66 243,49"/>
+    <path d="M87,55 Q160,118 267,49"/>
+    <path d="M267,49 Q300,56 320,54"/>
+  </g>
+  <g>
+    <path d="M300,140 L292,128 L200,92 L150,88 L154,82 L206,84 L298,118 L312,132 Z" fill="#5a4030"/>
+    <path d="M300,140 L312,132 L318,140 Z" fill="#4a3426"/>
+    <path d="M206,86 L182,70" stroke="#5a4030" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M230,96 L220,114" stroke="#5a4030" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="310" cy="134" rx="10" ry="14" fill="#6b5240"/>
+    <g fill="url(#leaf)">
+      <ellipse cx="150" cy="82" rx="38" ry="22"/>
+      <ellipse cx="118" cy="92" rx="26" ry="18"/>
+      <ellipse cx="180" cy="70" rx="24" ry="16"/>
+      <ellipse cx="128" cy="70" rx="22" ry="14"/>
+      <ellipse cx="200" cy="100" rx="20" ry="13"/>
+      <ellipse cx="160" cy="104" rx="22" ry="12"/>
+    </g>
+    <g fill="#7aa652" opacity=".7">
+      <circle cx="140" cy="76" r="6"/>
+      <circle cx="170" cy="66" r="5"/>
+      <circle cx="122" cy="88" r="5"/>
+      <circle cx="190" cy="96" r="4"/>
+    </g>
+  </g>
+  <g fill="#3f6b2c">
+    <ellipse cx="84" cy="150" rx="10" ry="3"/>
+    <ellipse cx="128" cy="156" rx="14" ry="3.5"/>
+    <ellipse cx="214" cy="152" rx="9" ry="3"/>
+  </g>
+  <path d="M70,160 L104,152" stroke="#5a4030" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

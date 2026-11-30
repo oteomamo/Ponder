@@ -1,0 +1,467 @@
+{
+ "title": "Hurricane misinformation storm",
+ "problem": "A hurricane has hit. Reports pour in from 911, customer calls, social media and crews; many repeat each other and some are false. Find the real incidents, test each against meters, SCADA, weather and official statements, and send crews to verified life-safety hazards first.",
+ "keywords": [
+  "hurricane",
+  "storm",
+  "misinformation",
+  "rumour",
+  "outage",
+  "downed line",
+  "substation",
+  "crews",
+  "dispatch",
+  "meters"
+ ],
+ "generate": "hurricane_misinfo",
+ "data": [
+  "reports",
+  "assets",
+  "facilities",
+  "meters",
+  "scada",
+  "weather",
+  "track",
+  "media",
+  "official",
+  "history",
+  "crews",
+  "truth (only for scoring)"
+ ],
+ "params": {
+  "prefix": {
+   "default": "storm",
+   "meaning": "handle prefix of the tables ('<prefix>.reports', ...)"
+  },
+  "arrival_per_hour": {
+   "default": "{prefix}.reports",
+   "meaning": "queue-model arrivals per hour: a table (rows / span) or a number"
+  },
+  "area": {
+   "default": "Brightwater",
+   "meaning": "place named in the public text",
+   "synthetic_only": true
+  },
+  "next_update": {
+   "default": "6 PM",
+   "meaning": "next update time, quoted as given",
+   "synthetic_only": true
+  },
+  "sender": {
+   "default": "Sunshine Power",
+   "meaning": "official source named in the public text",
+   "synthetic_only": true
+  },
+  "sender_id": {
+   "default": "SUNPWR",
+   "meaning": "registered sender id the update is signed under",
+   "synthetic_only": true
+  },
+  "issue_time": {
+   "default": "2026-11-13T18:00:00Z",
+   "meaning": "ISO time the text is issued",
+   "synthetic_only": true
+  }
+ },
+ "steps": [
+  {
+   "tool": "extract_signals",
+   "as": "sig",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "data": "{prefix}.reports",
+    "gazetteer": "{prefix}.assets",
+    "save_as": "{prefix}.signals"
+   },
+   "why": "Read each report: hazard, claim type, life-safety flag, asset ids and street names."
+  },
+  {
+   "tool": "cluster_reports",
+   "as": "inc",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "reports": "$sig.handle",
+    "save_as": "{prefix}.claims"
+   },
+   "why": "Collapse duplicates and reposts into one claim per incident and count independent sources."
+  },
+  {
+   "tool": "detect_coordination",
+   "as": "coord",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "posts": "{prefix}.reports",
+    "save_as": "{prefix}.coordination"
+   },
+   "why": "Flag groups of accounts that post near-identical text within seconds: amplification, not corroboration."
+  },
+  {
+   "tool": "resolve_assets",
+   "as": "loc",
+   "passes": "reports",
+   "needs": [
+    "reports",
+    "assets"
+   ],
+   "args": {
+    "reports": "$inc.handle",
+    "assets": "{prefix}.assets",
+    "facilities": "{prefix}.facilities",
+    "save_as": "{prefix}.located"
+   },
+   "why": "Tie each claim to a grid asset so customers and critical facilities downstream are known."
+  },
+  {
+   "tool": "infer_outage",
+   "as": "grid",
+   "needs": [
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "events": "{prefix}.meters",
+    "assets": "{prefix}.assets",
+    "save_as": "{prefix}.outage"
+   },
+   "why": "What the smart meters say is out right now, rolled up the asset tree; also the reference for numbers inside claims."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "meters",
+   "needs": [
+    "reports",
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.meters",
+    "layer": "meters",
+    "assets": "{prefix}.assets",
+    "save_as": "{prefix}.evidence"
+   },
+   "why": "Physical evidence 1: did meters under the named asset stop answering around the report time?"
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "counts",
+   "needs": [
+    "reports",
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "$grid.handle",
+    "layer": "customer_count",
+    "assets": "{prefix}.assets",
+    "append_to": "$meters.handle"
+   },
+   "why": "Numbers inside claims ('16,100 customers dark') against the customers the meters show out; a claim with an inflated number is not confirmed."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "scada",
+   "needs": [
+    "reports",
+    "scada",
+    "assets"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.scada",
+    "layer": "scada",
+    "assets": "{prefix}.assets",
+    "append_to": "$meters.handle"
+   },
+   "why": "Physical evidence 2: breaker status and feeder current upstream of the claim."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "weather",
+   "needs": [
+    "reports",
+    "weather"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.weather",
+    "layer": "weather",
+    "append_to": "$meters.handle"
+   },
+   "why": "Physical evidence 3: was the wind there strong enough to make the damage plausible?"
+  },
+  {
+   "tool": "check_authenticity",
+   "as": "media",
+   "needs": [
+    "reports",
+    "media",
+    "official"
+   ],
+   "args": {
+    "messages": "{prefix}.reports",
+    "registry": "{prefix}.official",
+    "media": "{prefix}.media",
+    "claims": "$loc.handle",
+    "append_to": "$meters.handle",
+    "save_as": "{prefix}.report_authenticity"
+   },
+   "why": "Media provenance: a photo first seen before the storm, or far from the place it claims, becomes evidence against that claim (held for a person when it is life safety)."
+  },
+  {
+   "tool": "assess_stance",
+   "as": "said",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "claims": "$loc.handle",
+    "evidence": "$sig.handle",
+    "append_to": "$meters.handle"
+   },
+   "why": "What other reports say about each claim: support or contradiction, read by the stance model."
+  },
+  {
+   "tool": "assess_stance",
+   "as": "official",
+   "needs": [
+    "reports",
+    "official"
+   ],
+   "args": {
+    "claims": "$loc.handle",
+    "evidence": "{prefix}.official",
+    "source_type": "official",
+    "append_to": "$meters.handle"
+   },
+   "why": "Whether an official statement already confirms or rebuts the claim."
+  },
+  {
+   "tool": "score_sources",
+   "as": "rel",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "history": "{prefix}.history",
+    "sources": "{prefix}.reports",
+    "save_as": "{prefix}.reliability"
+   },
+   "why": "Weight each source by its track record instead of treating every account alike."
+  },
+  {
+   "tool": "verify_claims",
+   "as": "ver",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "evidence": "$meters.handle",
+    "claims": "$loc.handle",
+    "reliability": "$rel.handle",
+    "decay": false,
+    "save_as": "{prefix}.verified"
+   },
+   "why": "Fuse all evidence into one score, verdict and action band per claim; life-safety claims are never auto-dismissed."
+  },
+  {
+   "tool": "triage",
+   "as": "tri",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "items": "$ver.handle",
+    "save_as": "{prefix}.tasks"
+   },
+   "why": "Rank what to act on: life safety, then public hazard, critical facilities, customers."
+  },
+  {
+   "tool": "storm_context",
+   "as": "wind",
+   "needs": [
+    "reports",
+    "track"
+   ],
+   "args": {
+    "points": "$tri.handle",
+    "track": "{prefix}.track",
+    "save_as": "{prefix}.tasks_wind"
+   },
+   "why": "Wind and damage plausibility at each task when it was reported (allocate checks the wind again at each crew's work time)."
+  },
+  {
+   "tool": "allocate",
+   "as": "plan",
+   "needs": [
+    "reports",
+    "crews"
+   ],
+   "args": {
+    "tasks": "$wind.handle",
+    "crews": "{prefix}.crews",
+    "save_as": "{prefix}.plan",
+    "track": "{prefix}.track"
+   },
+   "why": "Propose crew assignments and compare them with first-come dispatch; the track sets the wind at each crew's work time, so no crew works above the wind limit."
+  },
+  {
+   "tool": "query_data",
+   "as": "per_report",
+   "needs": [
+    "reports",
+    "truth"
+   ],
+   "args": {
+    "data": "$inc.members_handle",
+    "join": "$ver.handle",
+    "join_on": "claim_id",
+    "save_as": "{prefix}.report_verdicts",
+    "limit": 1
+   },
+   "why": "Give every original report the verdict of its claim so it can be scored against ground truth."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "score",
+   "needs": [
+    "reports",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$per_report.handle",
+    "truth": "{prefix}.truth",
+    "id_field": "report_id"
+   },
+   "why": "Score the verdicts: false dispatches avoided, real hazards missed, calibration."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "dedup",
+   "needs": [
+    "reports",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$inc.members_handle",
+    "truth": "{prefix}.truth",
+    "id_field": "report_id",
+    "task": "clustering",
+    "cluster_field": "claim_id"
+   },
+   "why": "Score the de-duplication against the true incidents."
+  },
+  {
+   "tool": "assess_efficiency",
+   "as": "eff",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "baseline": [
+     {
+      "name": "call intake",
+      "servers": 24,
+      "minutes": 2
+     },
+     {
+      "name": "manual verification",
+      "servers": 16,
+      "minutes": 6,
+      "pass_rate": 0.35
+     },
+     {
+      "name": "dispatch decision",
+      "servers": 12,
+      "minutes": 3
+     }
+    ],
+    "proposed": [
+     {
+      "name": "automatic triage",
+      "servers": 0,
+      "minutes": 0,
+      "after": "call intake",
+      "pass_rate": "=$ver.actions.human_review / $sig.total"
+     }
+    ],
+    "arrival_per_hour": "{arrival_per_hour}",
+    "horizon_hours": 12
+   },
+   "why": "Model the control room as a queue: every report verified by hand, against only the claims this chain could not settle (share measured above). Staffing numbers are placeholders to replace."
+  },
+  {
+   "tool": "compose_brief",
+   "as": "brief",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "findings": "$ver.handle",
+    "audience": "public",
+    "channel": "sms",
+    "kind": "update",
+    "area": "{area}",
+    "next_update": "{next_update}",
+    "sender": "{sender}"
+   },
+   "why": "Draft the public update from verified findings, in the template's hazard words (never a report's own text); a person approves it before it goes out."
+  },
+  {
+   "tool": "sign_message",
+   "as": "signed",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "text": "$brief.text",
+    "sender": "{sender_id}",
+    "channel": "sms",
+    "topic": "restoration",
+    "time": "{issue_time}",
+    "registry": "{prefix}.outbox"
+   },
+   "why": "Sign the draft and give it a verify code. In this rehearsal it goes to an outbox registry: nothing is published."
+  }
+ ],
+ "gates": [
+  "A dispatcher approves the crew plan; allocate returns a proposal, never an order.",
+  "A person reviews every claim in the human_review band, life-safety claims first.",
+  "A communications officer approves the public update before it is published; sign_message is run on the live registry only after that approval."
+ ],
+ "kpis": {
+  "reports in": "$sig.total",
+  "distinct incidents": "$inc.total",
+  "claims settled without a person, %": "=round(100 * (1 - $ver.actions.human_review / $ver.total), 1)",
+  "real reports wrongly dismissed": "$score.metrics.fn",
+  "verdict precision": "$score.metrics.precision",
+  "verdict recall": "$score.metrics.recall_all",
+  "false dispatches avoided": "$score.baseline.false_dispatches_avoided",
+  "customers out (meters)": "$grid.customers_out",
+  "claim numbers contradicted": "$counts.counts.contradicted",
+  "tasks assigned to crews": "$plan.totals.served",
+  "review cycle min, by hand": "$eff.baseline.cycle_min",
+  "review cycle min, with tools": "$eff.proposed.cycle_min"
+ },
+ "headline": [
+  "distinct incidents",
+  "claims settled without a person, %",
+  "verdict recall",
+  "real reports wrongly dismissed"
+ ],
+ "board": {
+  "claims": "$ver",
+  "assets": "{prefix}.assets",
+  "outage": "$grid",
+  "tasks": "$tri",
+  "plan": "$plan",
+  "crews": "{prefix}.crews"
+ }
+}

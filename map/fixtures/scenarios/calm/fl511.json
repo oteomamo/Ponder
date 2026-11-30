@@ -1,0 +1,216 @@
+{
+ "list": [
+  {
+   "draw": 0,
+   "recordsTotal": 147,
+   "recordsFiltered": 2,
+   "data": [
+    {
+     "DT_RowId": "961204",
+     "tooltipUrl": "/tooltip/Incidents/961204?lang=%7Blang%7D&noCss=true",
+     "id": 961204,
+     "type": "Incidents",
+     "layerName": "Incidents",
+     "roadwayName": "I-10",
+     "description": "SIMULATED EXERCISE: Crash in Leon County on I-10 West, at MM 201. Right lane blocked. Last updated at 10:48 AM.",
+     "sourceId": "1961204",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "2978",
+     "startDate": "9/19/26, 10:22 AM",
+     "endDate": null,
+     "lastUpdated": "9/19/26, 10:48 AM",
+     "isFullClosure": false,
+     "severity": "Minor",
+     "direction": "Westbound",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "Right lane blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "937951",
+     "tooltipUrl": "/tooltip/Construction/937951?lang=%7Blang%7D&noCss=true",
+     "id": 937951,
+     "type": "Construction Zones",
+     "layerName": "Construction",
+     "roadwayName": "W Tennessee St",
+     "description": "SIMULATED EXERCISE: Planned construction in Leon County on W Tennessee St East, at N Copeland St. Planned utility work, daytime only. Right lane blocked. Last updated at 07:55 AM.",
+     "sourceId": "1937951",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "95",
+     "startDate": "9/10/26, 8:00 AM",
+     "endDate": null,
+     "lastUpdated": "9/19/26, 7:55 AM",
+     "isFullClosure": false,
+     "severity": "Minor",
+     "direction": "Eastbound",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "Right lane blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    }
+   ]
+  }
+ ],
+ "details": {
+  "961204": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 961204,
+   "sourceId": "1961204",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Crash in Leon County on I-10 West, at MM 201. Right lane blocked. Last updated at 10:48 AM.",
+   "atisType": "accidentsAndIncidents",
+   "eventType": "Crash",
+   "eventSubType": "2978",
+   "roadway": "I-10",
+   "startDate": "2026-09-19T14:22:28+00:00",
+   "lastUpdated": "2026-09-19T14:48:04+00:00",
+   "isFullClosure": false,
+   "severity": "minor",
+   "language": "en",
+   "linkIds": "",
+   "direction": "w",
+   "latitude": 30.49601,
+   "longitude": -84.27052,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.27052 30.49601)"
+    }
+   },
+   "polyline": "agcyDvajaOO?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "Right lane blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "937951": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 937951,
+   "sourceId": "1937951",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Planned construction in Leon County on W Tennessee St East, at N Copeland St. Planned utility work, daytime only. Right lane blocked. Last updated at 07:55 AM.",
+   "atisType": "roadwork",
+   "eventType": "Planned construction",
+   "eventSubType": "95",
+   "roadway": "W Tennessee St",
+   "startDate": "2026-09-10T12:00:37+00:00",
+   "lastUpdated": "2026-09-19T11:55:31+00:00",
+   "isFullClosure": false,
+   "severity": "minor",
+   "language": "en",
+   "linkIds": "",
+   "direction": "e",
+   "latitude": 30.44424,
+   "longitude": -84.294507,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.294507 30.44424)"
+    }
+   },
+   "polyline": "ocyxDtwnaO?kC?iC?kC?iC?iC?kC",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "Right lane blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  }
+ },
+ "weather": {
+  "item2": []
+ },
+ "road_conditions": {
+  "item2": []
+ },
+ "errors": []
+}

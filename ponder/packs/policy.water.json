@@ -1,0 +1,73 @@
+{
+  "extends": "default",
+  "_about": "Triage and dispatch policy for a water utility (policy='water'). It extends the default policy: sections not written here (weights, allocate) come from policy.default.json. Life safety is tier 0 as everywhere (the ten hazards in core/schema.py are the fixed floor). A public-health claim (contamination, sewage, boil-water) is tier 1 and held for review, but unlike life safety it falls to tier 3 once verification refutes it, so a refuted rumour can be rebutted instead of dispatched. Skills name water crews: main_repair, valve, tanker, sampling, sewer, comms (a public statement), assessor. Minutes are planning assumptions, not restoration-time estimates.",
+
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "life safety",
+      "any": ["life_safety"]
+    },
+    {
+      "tier": 1,
+      "name": "public-health or water hazard",
+      "_about": "A public-health claim, or any named water hazard (main_break, low_pressure, no_water, contamination, sewage, boil_water, medical_need), unless verification refuted it. As in the default policy, the claim types a tasks table carries in its hazard column when an item had no hazard (outage, restored, etr, price, shutdown, other) are not hazards.",
+      "any": [
+        "public_health",
+        "notnull(hazard) and hazard not in [\"outage\", \"none\", \"unknown\", \"\", \"restored\", \"etr\", \"price\", \"shutdown\", \"other\"]"
+      ],
+      "unless": ["verdict == \"refuted\""]
+    },
+    {
+      "tier": 2,
+      "name": "critical facility",
+      "_about": "Work that restores water to a hospital, dialysis centre, fire service or similar downstream.",
+      "any": ["critical_downstream > 0"]
+    },
+    {
+      "tier": 3,
+      "name": "customer restoration",
+      "_about": "Everything else, ordered mostly by how many customers the work restores.",
+      "any": ["true"],
+      "weights": {"p": 0.20, "customers": 0.50, "n_sources": 0.05, "urgency": 0.10, "age": 0.15}
+    }
+  ],
+
+  "skills": {
+    "_about": "Crew skill each water hazard needs. 'life_safety' is the make-safe skill for a tier-0 item whose hazard is not listed in life_safety_skills; 'default' covers anything not listed.",
+    "main_break": "main_repair",
+    "low_pressure": "valve",
+    "no_water": "valve",
+    "medical_need": "tanker",
+    "contamination": "sampling",
+    "sewage": "sewer",
+    "boil_water": "comms",
+    "default": "assessor",
+    "life_safety": "valve"
+  },
+
+  "life_safety_skills": {
+    "_about": "Skill for a life-safety (tier-0) item by its hazard, e.g. a tanker for a person whose medical equipment depends on water. Other life-safety items get skills.life_safety.",
+    "medical_need": "tanker",
+    "main_break": "main_repair",
+    "entrapment": "valve"
+  },
+
+  "work_min": {
+    "_about": "Planning minutes on site per water hazard. These are assumptions for scheduling, not restoration-time estimates.",
+    "main_break": 240,
+    "low_pressure": 60,
+    "no_water": 90,
+    "medical_need": 45,
+    "contamination": 60,
+    "sewage": 120,
+    "boil_water": 15,
+    "life_safety": 45,
+    "default": 60
+  },
+
+  "allocate": {
+    "_about": "Merged over the default allocate section (allocate reads it when the tasks carry water skills or the water lexicon). also_covers: task skills a crew may take besides its own. Any water field crew may take the make-safe skill 'valve' (shut a valve, keep people back), so a person trapped at a main break never waits for the one valve crew while a main-repair crew stands idle; 'valve_ops' is read as the valve crew. Set a crew skill to [] to match skills exactly.",
+    "also_covers": {"main_repair": ["valve"], "valve_ops": ["valve"], "sewer": ["valve"], "assessor": ["valve"]}
+  }
+}

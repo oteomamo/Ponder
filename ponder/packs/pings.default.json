@@ -1,0 +1,29 @@
+{
+  "_about": "How smart-meter events move the belief that the device they hang off is OUT. Every number here is an assumed default, not a measurement: tune it against your own outage history. lr is a likelihood ratio for 'out': above 1 is evidence of an outage, below 1 is evidence of power, 1 says nothing. The asymmetry is deliberate: a meter that answers proves power is on, a silent meter proves little in a storm. Per event type: lr_collector_down replaces lr when the collector the event came through is down; silent = the event records the ABSENCE of a reply (behind a down collector it is not counted as an observation at all); fresh_only = counts as evidence only while younger than stale_min. A last gasp is not fresh_only: it stands until a newer answer or restore at the same device ends it (and an answer or restore still ends it after it has itself gone stale). Add your own event types the same way, e.g. for water pressure loggers. A pack passed to infer_outage (a name, a file or an inline object) is merged over this one: it changes only the keys it names, an event entry key by key ({\"PING_OK\": 0.05} keeps silent and fresh_only); \"replace\": true uses it alone and \"extends\": \"<name>\" merges it over another pings pack. Settings: prior_out, out_at, energized_at, strong_lr, collector_down_below, min_coverage, clock_skew_s, burst_min_events, burst_spread_s, burst_share, scada_closed_lr, scada_open_lr.",
+  "events": {
+    "LAST_GASP":        {"lr": 20},
+    "PING_NO_RESPONSE": {"lr": 3, "lr_collector_down": 1.2, "silent": true, "fresh_only": true},
+    "POWER_RESTORE":    {"lr": 0.05, "fresh_only": true},
+    "PING_OK":          {"lr": 0.02, "fresh_only": true}
+  },
+  "prior_out": 0.5,
+  "_prior_out": "Belief that a device is out before any meter evidence. 0.5 is neutral: with no evidence the answer stays 'unknown' rather than leaning to power-on.",
+  "out_at": 0.8,
+  "energized_at": 0.2,
+  "_out_at": "A device with fresh observations is 'out' at p_out >= out_at and 'energized' at p_out <= energized_at; in between it is 'unknown'.",
+  "strong_lr": 10,
+  "_strong_lr": "An event with lr >= strong_lr (or <= 1/strong_lr) is decisive: it supersedes older evidence pointing the other way at the same device, and one decisive sign of power anywhere below a device rules out predicting that whole device out.",
+  "collector_down_below": 0.2,
+  "_collector_down_below": "A collector is down when fewer than this share of the meters heard through it in the last stale_min minutes answered.",
+  "min_coverage": 0.5,
+  "_min_coverage": "A device is 'unknown' when fewer than this share of the transformers below it have a fresh observation. Power-on is never inferred from silence. Sensors on the device itself are direct evidence and need no coverage below: they make it 'out' (unless a unit below answers) or 'energized' on their own.",
+  "clock_skew_s": 0,
+  "_clock_skew_s": "Seconds by which an answer must post-date the newest last gasp at the same device to count as newer than it. 0 trusts the time stamps as given (an answer stamped at the very same instant as a last gasp loses to it). Raise it, e.g. to 60, for feeds with coarse or skewed meter clocks; the cost is that a momentary blip reads as an outage until the next ping answers.",
+  "burst_min_events": 20,
+  "burst_spread_s": 15,
+  "burst_share": 0.9,
+  "scada_closed_lr": 0.02,
+  "scada_open_lr": 20.0,
+  "_scada_closed_lr": "Used only when infer_outage is given scada= (breaker status and current per device). A burst device whose breaker stays closed with current held contradicts the burst: everything the burst put out goes back to unknown, at the prior times one last gasp's ratio times scada_closed_lr (below 1; one piece of evidence for the whole burst, not one per meter, since a fabricated burst is a single act). An open breaker confirms the outage: its p_out is multiplied (as odds) by scada_open_lr (above 1). Both are assumed defaults: 0 < scada_closed_lr < 1 < scada_open_lr.",
+  "_burst_min_events": "Caution flags on a predicted outage; without scada= never a change of its state or p_out (with scada= see _scada_closed_lr). BURST: decisive last gasps from at least burst_min_events meters below the device (counted per meter, not per event), from at least burst_share of the meters heard below it, all time-stamped within burst_spread_s seconds of each other. A breaker trip also makes every meter gasp at once, so BURST is a prompt to check SCADA, not a verdict; a fabricated or replayed burst looks the same. SINGLE_COLLECTOR: last gasps from at least burst_min_events meters, all through one named collector, while the meters below the device were heard through two or more named collectors in the feed (a blank collector is not counted as one). The infer_outage hint then gives the SCADA cross-check call."
+}

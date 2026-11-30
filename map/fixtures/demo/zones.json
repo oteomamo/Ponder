@@ -1,0 +1,140 @@
+{
+ "note": "Demo zones and location codes (simulated), aligned with detect/keywords.py zone_of_ip: 100-199 Zone A (the 3 x 3 km map box, local), 200-299 Zone B (the ring around the box), 300-499 rest of Tallahassee, 500-899 rest of Florida, 900-999 outside Florida. Only Zone A has map cells. Codes 101-110 are the blocks of the Levy Ave cell.",
+ "local_codes": [
+  100,
+  199
+ ],
+ "nonlocal_codes": [
+  200,
+  999
+ ],
+ "blocks": [
+  {
+   "from": 101,
+   "to": 110,
+   "cell": "8944e059a23ffff",
+   "street": "Levy Ave"
+  }
+ ],
+ "zones": [
+  {
+   "id": "A",
+   "name": "Zone A",
+   "area": "the 3 x 3 km map box: downtown, the Capitol, FSU, Lake Bradford Rd floodplain",
+   "center": "8944e059a23ffff",
+   "cells": [
+    "8944e04b403ffff",
+    "8944e04b407ffff",
+    "8944e04b40bffff",
+    "8944e04b40fffff",
+    "8944e04b413ffff",
+    "8944e04b417ffff",
+    "8944e04b41bffff",
+    "8944e04b433ffff",
+    "8944e04b437ffff",
+    "8944e04b43bffff",
+    "8944e04b443ffff",
+    "8944e04b447ffff",
+    "8944e04b44bffff",
+    "8944e04b44fffff",
+    "8944e04b453ffff",
+    "8944e04b457ffff",
+    "8944e04b45bffff",
+    "8944e04b463ffff",
+    "8944e04b473ffff",
+    "8944e04b477ffff",
+    "8944e04b47bffff",
+    "8944e04b483ffff",
+    "8944e04b487ffff",
+    "8944e04b48bffff",
+    "8944e04b48fffff",
+    "8944e04b493ffff",
+    "8944e04b497ffff",
+    "8944e04b49bffff",
+    "8944e04b4a3ffff",
+    "8944e04b4a7ffff",
+    "8944e04b4abffff",
+    "8944e04b4afffff",
+    "8944e04b4b3ffff",
+    "8944e04b4b7ffff",
+    "8944e04b4bbffff",
+    "8944e04b4c3ffff",
+    "8944e04b4c7ffff",
+    "8944e04b4cbffff",
+    "8944e04b4cfffff",
+    "8944e04b4d3ffff",
+    "8944e04b4d7ffff",
+    "8944e04b4dbffff",
+    "8944e04b5dbffff",
+    "8944e04b687ffff",
+    "8944e04b693ffff",
+    "8944e04b697ffff",
+    "8944e04b6a3ffff",
+    "8944e04b6abffff",
+    "8944e04b6b3ffff",
+    "8944e04b6b7ffff",
+    "8944e04b6bbffff",
+    "8944e059a07ffff",
+    "8944e059a0fffff",
+    "8944e059a23ffff",
+    "8944e059a27ffff",
+    "8944e059a2bffff",
+    "8944e059a2fffff",
+    "8944e059a33ffff",
+    "8944e059a37ffff",
+    "8944e059a3bffff",
+    "8944e059a4fffff",
+    "8944e059a63ffff",
+    "8944e059a67ffff",
+    "8944e059a6bffff",
+    "8944e059a6fffff",
+    "8944e059a73ffff",
+    "8944e059a77ffff",
+    "8944e059a7bffff",
+    "8944e059b4bffff",
+    "8944e059b4fffff",
+    "8944e059b5bffff",
+    "8944e296903ffff",
+    "8944e296907ffff",
+    "8944e296913ffff",
+    "8944e296917ffff",
+    "8944e296923ffff",
+    "8944e296927ffff",
+    "8944e29692bffff",
+    "8944e29692fffff",
+    "8944e296933ffff",
+    "8944e296937ffff",
+    "8944e29693bffff",
+    "8944e2969a3ffff",
+    "8944e2969a7ffff",
+    "8944e2969abffff",
+    "8944e2969afffff",
+    "8944e2969b3ffff",
+    "8944e2969b7ffff",
+    "8944e2969bbffff"
+   ],
+   "codes": [
+    100,
+    199
+   ]
+  }
+ ],
+ "other_codes": {
+  "B": [
+   200,
+   299
+  ],
+  "TLH": [
+   300,
+   499
+  ],
+  "FL": [
+   500,
+   899
+  ],
+  "OUT": [
+   900,
+   999
+  ]
+ }
+}

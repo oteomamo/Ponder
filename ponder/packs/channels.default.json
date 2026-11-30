@@ -1,0 +1,28 @@
+{
+  "_about": "Channel limits and audit thresholds for compose_brief. Edit freely. limit is counted in 'unit' (chars or words); null means unlimited. sms: 160 characters when every character is in the GSM-7 alphabet, else limit_non_gsm (accented Spanish vowels force this); 'segment' sizes are the per-part sizes of a multi-part SMS. wea: 360 characters plus a 'short' 90-character form. broadcast: true means anything on this channel reaches the public whatever the audience. Output is public (approval gate, required elements, personal-data rules) when the channel is broadcast or the audience is listed in public_audiences.",
+  "channels": {
+    "sms":     {"limit": 160,  "unit": "chars", "limit_non_gsm": 70, "segment": 153, "segment_non_gsm": 67, "broadcast": false},
+    "wea":     {"limit": 360,  "unit": "chars", "short": 90, "broadcast": true},
+    "social":  {"limit": 280,  "unit": "chars", "broadcast": true},
+    "ivr":     {"limit": 75,   "unit": "words", "broadcast": true},
+    "email":   {"limit": null, "unit": "chars", "broadcast": false},
+    "console": {"limit": null, "unit": "chars", "broadcast": false}
+  },
+  "public_audiences": ["public", "pio"],
+  "required_public": ["source", "what", "where", "action", "time"],
+  "grade_max_public": 8,
+  "audit": {
+    "_about": "Thresholds for the SUPPORTED and WORDING checks. relevance_min: embedding cosine above which a fact or finding counts as being about the same thing as a sentence. contradiction_relevance_min: stricter cosine needed before a 'contradiction' from the inference model is believed (it calls unrelated pairs contradictory); the contradiction must also hold in both directions, and two texts that differ only in the place or asset they name (Main Street against Oak Street) are never treated as contradicting. entail_min / contradict_min: inference probabilities. The *_lexical values apply when the embedding model is not installed and character n-grams are used instead. match_min_without_nli: cosine needed to tie a sentence to a finding when no inference model is installed. pair_subject_min: reranker score (0-1) a fact needs, against its rumour, before it may lead a correction or a FACT line (the PAIRING check). max_draft_chars: a draft on an unlimited channel is cut to this many characters before it is audited (on a limited channel: 4 times the limit).",
+    "relevance_min": {"en": 0.62, "es": 0.68},
+    "contradiction_relevance_min": {"en": 0.66, "es": 0.75},
+    "relevance_min_lexical": 0.3,
+    "entail_min": 0.5,
+    "contradict_min": 0.8,
+    "match_min_without_nli": 0.85,
+    "match_min_without_nli_lexical": 0.5,
+    "max_facts": 5000,
+    "max_sentences": 60,
+    "pair_subject_min": 0.5,
+    "max_draft_chars": 20000
+  }
+}

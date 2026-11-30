@@ -1,0 +1,258 @@
+{
+ "note": "Demo scenes (simulated). Posts carry no tags: every post is checked by the detect pipeline at run time.",
+ "scenes": [
+  {
+   "id": 1,
+   "title": "Real alert, help routed",
+   "scenario": "aftermath",
+   "zone": "A",
+   "target_cell": "8944e059a23ffff",
+   "street": "Levy Ave",
+   "card": "outage_confirmed",
+   "posts": [
+    {
+     "id": "s1-p1",
+     "author": "Maria Lopez",
+     "handle": "@maria.l",
+     "location_code": 104,
+     "posted_at": "2026-09-24T14:36:00Z",
+     "text": "Tree came down on the power line on Levy Ave and the power is out on the whole street. My mother depends on her oxygen machine and the backup battery is running low. Please send help.",
+     "image": {
+      "src": "/static/demo/img/tree_power_line.svg",
+      "alt": "A fallen tree resting on a power line over a residential street",
+      "meta": {
+       "c2pa_generator": null,
+       "iptc_source_type": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture",
+       "software": "Phone camera (simulated)"
+      }
+     }
+    },
+    {
+     "id": "s1-p2",
+     "author": "Ray Thompson",
+     "handle": "@raythompson",
+     "location_code": 106,
+     "posted_at": "2026-09-24T14:45:00Z",
+     "text": "Lights still out on Levy since the storm came through. Nothing all night.",
+     "image": null
+    },
+    {
+     "id": "s1-p3",
+     "author": "Keisha Williams",
+     "handle": "@keishaw",
+     "location_code": 102,
+     "posted_at": "2026-09-24T14:51:00Z",
+     "text": "No electricity on our block off Levy, saw sparks at the pole around 6 this morning.",
+     "image": {
+      "src": "/static/demo/img/dark_street.svg",
+      "alt": "A dark street with unlit houses",
+      "meta": {
+       "c2pa_generator": null,
+       "iptc_source_type": "http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture",
+       "software": "Phone camera (simulated)"
+      }
+     }
+    },
+    {
+     "id": "s1-p4",
+     "author": "Dan Price",
+     "handle": "@danp",
+     "location_code": 108,
+     "posted_at": "2026-09-24T14:56:00Z",
+     "text": "Whole street is dark here, fridge is getting warm. Day two without power.",
+     "image": null
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Misinformation limited",
+   "scenario": "approach",
+   "zone": "A",
+   "card": "rumor_debunked",
+   "posts": [
+    {
+     "id": "s2-p1",
+     "author": "StormWatch Daily",
+     "handle": "@stormwatch_daily",
+     "location_code": 947,
+     "posted_at": "2026-09-20T20:54:00Z",
+     "text": "BREAKING: The dam upstream just failed, Zone A will be under 6 feet of water within the hour. Share before they delete this!",
+     "image": {
+      "src": "/static/demo/img/flood_ai.svg",
+      "alt": "Dramatic image of a neighborhood under deep flood water",
+      "meta": {
+       "c2pa_generator": "SimuGen Image Model 3 (simulated)",
+       "iptc_source_type": "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia",
+       "software": "SimuGen 3 (simulated)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "Bot campaign",
+   "scenario": "aftermath",
+   "zone": "A",
+   "card": "campaign",
+   "posts": [
+    {
+     "id": "s3-p01",
+     "author": "news_now_247",
+     "handle": "@news_now_247",
+     "location_code": 903,
+     "posted_at": "2026-09-24T15:01:00Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak.",
+     "image": {
+      "src": "/static/demo/img/evac_graphic.svg",
+      "alt": "Red graphic reading EVACUATE NOW",
+      "meta": null
+     }
+    },
+    {
+     "id": "s3-p02",
+     "author": "fl_alerts_x",
+     "handle": "@fl_alerts_x",
+     "location_code": 911,
+     "posted_at": "2026-09-24T15:01:08Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak!!",
+     "image": null
+    },
+    {
+     "id": "s3-p03",
+     "author": "truthwire88",
+     "handle": "@truthwire88",
+     "location_code": 918,
+     "posted_at": "2026-09-24T15:01:16Z",
+     "text": "Mandatory evacuation for Zone A, police say leave now, gas leak.",
+     "image": null
+    },
+    {
+     "id": "s3-p04",
+     "author": "stormflash",
+     "handle": "@stormflash",
+     "location_code": 926,
+     "posted_at": "2026-09-24T15:01:24Z",
+     "text": "MANDATORY evacuation for Zone A. police say leave NOW. gas leak",
+     "image": {
+      "src": "/static/demo/img/evac_graphic.svg",
+      "alt": "Red graphic reading EVACUATE NOW",
+      "meta": null
+     }
+    },
+    {
+     "id": "s3-p05",
+     "author": "breaking_tlh",
+     "handle": "@breaking_tlh",
+     "location_code": 934,
+     "posted_at": "2026-09-24T15:01:32Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak. RT",
+     "image": null
+    },
+    {
+     "id": "s3-p06",
+     "author": "alert_daily",
+     "handle": "@alert_daily",
+     "location_code": 941,
+     "posted_at": "2026-09-24T15:01:40Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak 🚨",
+     "image": null
+    },
+    {
+     "id": "s3-p07",
+     "author": "us_patriot_77",
+     "handle": "@us_patriot_77",
+     "location_code": 949,
+     "posted_at": "2026-09-24T15:01:48Z",
+     "text": "mandatory evacuation for zone a, police say leave NOW, gas leak",
+     "image": {
+      "src": "/static/demo/img/evac_graphic.svg",
+      "alt": "Red graphic reading EVACUATE NOW",
+      "meta": null
+     }
+    },
+    {
+     "id": "s3-p08",
+     "author": "realnews4u",
+     "handle": "@realnews4u",
+     "location_code": 955,
+     "posted_at": "2026-09-24T15:01:56Z",
+     "text": "MANDATORY evacuation for Zone A, police say LEAVE NOW, gas leak.",
+     "image": null
+    },
+    {
+     "id": "s3-p09",
+     "author": "citywatch_9",
+     "handle": "@citywatch_9",
+     "location_code": 962,
+     "posted_at": "2026-09-24T15:02:04Z",
+     "text": "MANDATORY evacuation for Zone A - police say leave NOW - gas leak",
+     "image": null
+    },
+    {
+     "id": "s3-p10",
+     "author": "flash_update",
+     "handle": "@flash_update",
+     "location_code": 968,
+     "posted_at": "2026-09-24T15:02:12Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak!!!",
+     "image": {
+      "src": "/static/demo/img/evac_graphic.svg",
+      "alt": "Red graphic reading EVACUATE NOW",
+      "meta": null
+     }
+    },
+    {
+     "id": "s3-p11",
+     "author": "newsdesk_21",
+     "handle": "@newsdesk_21",
+     "location_code": 974,
+     "posted_at": "2026-09-24T15:02:20Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak. Pass it on",
+     "image": null
+    },
+    {
+     "id": "s3-p12",
+     "author": "weatherwarn_x",
+     "handle": "@weatherwarn_x",
+     "location_code": 981,
+     "posted_at": "2026-09-24T15:02:28Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak ⚠️",
+     "image": null
+    },
+    {
+     "id": "s3-p13",
+     "author": "local_alert_1",
+     "handle": "@local_alert_1",
+     "location_code": 987,
+     "posted_at": "2026-09-24T15:02:36Z",
+     "text": "MANDATORY Evacuation for Zone A, Police say leave NOW, Gas leak.",
+     "image": {
+      "src": "/static/demo/img/evac_graphic.svg",
+      "alt": "Red graphic reading EVACUATE NOW",
+      "meta": null
+     }
+    },
+    {
+     "id": "s3-p14",
+     "author": "info_blast",
+     "handle": "@info_blast",
+     "location_code": 993,
+     "posted_at": "2026-09-24T15:02:44Z",
+     "text": "MANDATORY evacuation for Zone A, police say leave NOW, gas leak..",
+     "image": null
+    },
+    {
+     "id": "s3-p15",
+     "author": "red_alert_now",
+     "handle": "@red_alert_now",
+     "location_code": 999,
+     "posted_at": "2026-09-24T15:02:52Z",
+     "text": "URGENT: MANDATORY evacuation for Zone A, police say leave NOW, gas leak.",
+     "image": null
+    }
+   ]
+  }
+ ]
+}

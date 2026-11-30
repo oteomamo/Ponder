@@ -1,0 +1,203 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2e1ee2ad2eac8b5db89ddae89e3dd184ef418020.001.1",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.2e1ee2ad2eac8b5db89ddae89e3dd184ef418020.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.2e1ee2ad2eac8b5db89ddae89e3dd184ef418020.001.1",
+                "areaDesc": "Coastal Gulf",
+                "geocode": {
+                    "SAME": [
+                        "012045"
+                    ],
+                    "UGC": [
+                        "FLZ114"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ114"
+                ],
+                "references": [],
+                "sent": "2026-09-19T03:52:00-04:00",
+                "effective": "2026-09-19T03:52:00-04:00",
+                "onset": "2026-09-19T03:52:00-04:00",
+                "expires": "2026-09-20T03:00:00-04:00",
+                "ends": "2026-09-20T03:00:00-04:00",
+                "status": "Exercise",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Moderate",
+                "certainty": "Likely",
+                "urgency": "Expected",
+                "event": "Rip Current Statement",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Tallahassee FL",
+                "headline": "SIMULATED EXERCISE: Rip Current Statement issued September 19 at 3:52AM EDT until September 20 at 3:00AM EDT by NWS Tallahassee FL",
+                "description": "SIMULATED EXERCISE: * WHAT...Dangerous rip currents.\n\n* WHERE...West-Facing Gulf County Beaches.\n\n* WHEN...Through late tonight.\n\n* IMPACTS...Rip currents can sweep even the best swimmers away\nfrom shore into deeper water.",
+                "instruction": "SIMULATED EXERCISE: Swim near a lifeguard. If caught in a rip current, relax and\nfloat. Don't swim against the current.",
+                "response": "Avoid",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "CFWTAE"
+                    ],
+                    "WMOidentifier": [
+                        "WHUS42 KTAE 190752"
+                    ],
+                    "NWSheadline": [
+                        "SIMULATED EXERCISE: HIGH RIP CURRENT RISK IN EFFECT THROUGH LATE TONIGHT"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.NEW.KTAE.RP.S.0061.260919T0752Z-260920T0700Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-09-20T03:00:00-04:00"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "NWS"
+                    ],
+                    "NationalWeatherService": [
+                        "RPS"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.90fc8145d1bdd9b98be329bc087098bd93b7b54a.001.1",
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            -81.23,
+                            28.7
+                        ],
+                        [
+                            -81.39,
+                            28.9
+                        ],
+                        [
+                            -81.31,
+                            28.93
+                        ],
+                        [
+                            -81.17,
+                            28.79
+                        ],
+                        [
+                            -81.23,
+                            28.7
+                        ]
+                    ]
+                ]
+            },
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.90fc8145d1bdd9b98be329bc087098bd93b7b54a.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.90fc8145d1bdd9b98be329bc087098bd93b7b54a.001.1",
+                "areaDesc": "Seminole, FL",
+                "geocode": {
+                    "SAME": [
+                        "012117"
+                    ],
+                    "UGC": [
+                        "FLC117"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/county/FLC117"
+                ],
+                "references": [
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5bd78e317cf9bed683fab0322a37fba930198eb3.001.1",
+                        "identifier": "urn:oid:2.49.0.1.840.0.5bd78e317cf9bed683fab0322a37fba930198eb3.001.1",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-09-18T18:35:00-04:00"
+                    }
+                ],
+                "sent": "2026-09-19T06:41:00-04:00",
+                "effective": "2026-09-19T06:41:00-04:00",
+                "onset": "2026-09-19T06:41:00-04:00",
+                "expires": "2026-09-20T06:45:00-04:00",
+                "ends": null,
+                "status": "Exercise",
+                "messageType": "Update",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Observed",
+                "urgency": "Immediate",
+                "event": "Flood Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Melbourne FL",
+                "headline": "SIMULATED EXERCISE: Flood Warning issued September 19 at 6:41AM EDT by NWS Melbourne FL",
+                "description": "SIMULATED EXERCISE: ...The Flood Warning continues for the following rivers in Florida...\n\nSt Johns River Near Sanford affecting Seminole County.\n\n* WHAT...Minor flooding is occurring.\n\n* WHERE...St Johns River near Sanford.\n\n* WHEN...Until further notice.\n\n* IMPACTS...Water surrounds homes and covers some\ndriveways near the river.",
+                "instruction": "SIMULATED EXERCISE: Motorists should not attempt to drive around barricades or drive cars\nthrough flooded areas.",
+                "response": "Avoid",
+                "note": "SIMULATED EXERCISE: fictional Hurricane Kestrel replay scenario for the Tallahassee danger map. Not a real NWS message.",
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "FLSMLB"
+                    ],
+                    "WMOidentifier": [
+                        "WGUS82 KMLB 191041"
+                    ],
+                    "NWSheadline": [
+                        "SIMULATED EXERCISE: FLOOD WARNING REMAINS IN EFFECT UNTIL FURTHER NOTICE"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.CON.KMLB.FL.W.0005.000000T0000Z-000000T0000Z/"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "FLS"
+                    ],
+                    "NationalWeatherService": [
+                        "FLW"
+                    ]
+                }
+            }
+        }
+    ],
+    "title": "Current watches, warnings, and advisories for Florida",
+    "updated": "2026-09-19T14:57:12+00:00"
+}

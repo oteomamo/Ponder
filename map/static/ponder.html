@@ -1,0 +1,3091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ponder</title>
+<meta name="description" content="Live danger scores (1-10) for central Tallahassee from public feeds, plus a private test feed: type a post, add an image and a location code, and see it checked the same way as a received post.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%23d73027' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<style>
+:root {
+  --ink: #111111;
+  --ink-2: #3c4043;
+  --muted: #5f6368;
+  --surface: #ffffff;
+  --surface-2: #f4f4f1;
+  --line: #d6d6d0;
+  --good: #1e7b34;
+  --warn: #8a5a00;
+  --warn-bg: #fff4d6;
+  --bad: #b3261e;
+  --bad-bg: #fdecea;
+  --focus: #1a5fd0;
+  --sim: #ffd60a;
+  --link: #0b57d0;
+  --bar: #15171c;
+  --bar-2: #2a2e36;
+  --bar-muted: #c4c7cc;
+  --on: #2e9e4f;
+  --help: #283593;
+  --t-danger: #b3261e;
+  --t-verified: #1e7b34;
+  --t-likely: #00695c;
+  --t-unverified: #546e7a;
+  --t-misleading: #3c4043;
+  --gutter: 16px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--surface-2); color: var(--ink);
+  font: 15px/1.4 Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden;
+}
+a { color: var(--link); }
+button, input, textarea, summary, select { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+
+#bar {
+  flex: none; background: var(--bar); color: #fff; display: flex; align-items: center; gap: 6px 14px;
+  padding: 6px var(--gutter); position: relative; z-index: 1300; flex-wrap: wrap;
+}
+#bar h1 { font-size: 18px; margin: 0; font-weight: 750; letter-spacing: -.01em; white-space: nowrap; }
+.simpill { background: var(--sim); color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: .06em; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.btn {
+  appearance: none; border: 2px solid #8a8f98; background: transparent; color: #fff; border-radius: 7px; text-decoration: none;
+  padding: 4px 11px; min-height: 36px; cursor: pointer; font-weight: 650; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+}
+.btn:hover { background: var(--bar-2); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.switch {
+  appearance: none; border: 2px solid #8a8f98; background: transparent; color: #fff; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 9px; padding: 3px 13px 3px 5px; min-height: 36px; font-weight: 700; white-space: nowrap;
+}
+.switch:hover { background: var(--bar-2); }
+.sw-track { position: relative; width: 38px; height: 22px; border-radius: 11px; background: #6b7079; flex: none; transition: background .2s; }
+.sw-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.switch[aria-checked="true"] { border-color: var(--on); }
+.switch[aria-checked="true"] .sw-track { background: var(--on); }
+.switch[aria-checked="true"] .sw-knob { transform: translateX(16px); }
+.sw-state { font-size: 12px; font-weight: 800; letter-spacing: .05em; color: var(--bar-muted); text-transform: uppercase; }
+.switch[aria-checked="true"] .sw-state { color: #9be2ae; }
+#livestatus { color: var(--bar-muted); font-size: 13.5px; min-width: 0; }
+#livestatus b { color: #fff; font-weight: 700; }
+#livestatus .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5fd17f; margin-right: 6px; vertical-align: 1px; animation: blink 2s infinite; }
+#livestatus .err { color: #ffb4ab; font-weight: 700; }
+@keyframes blink { 50% { opacity: .25; } }
+.bar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; position: relative; }
+
+#sources, #admin { position: relative; }
+#sources > summary, #admin > summary {
+  list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  border: 2px solid #8a8f98; border-radius: 7px; padding: 4px 11px; min-height: 36px; font-weight: 650;
+}
+#sources > summary::-webkit-details-marker, #admin > summary::-webkit-details-marker { display: none; }
+#sources > summary::after, #admin > summary::after { content: "\25BE"; color: var(--bar-muted); }
+#sources[open] > summary, #admin[open] > summary { background: var(--bar-2); }
+#admin.on > summary { border-color: var(--sim); }
+.adm-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sim); display: inline-block; flex: none; }
+.apanel { width: min(360px, calc(100vw - 2 * var(--gutter))); }
+.afield { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.afield input {
+  flex: 1 1 160px; min-width: 0; min-height: 34px; padding: 3px 9px; border: 1.5px solid #8a8f98; border-radius: 7px; background: #fff; color: var(--ink);
+  font: 600 14px/1.2 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.afield input:focus { border-color: var(--ink); }
+.panel .btn.btn-dark { background: var(--ink); color: #fff; }
+.panel .btn.btn-dark:hover { background: #33363c; }
+.panel .btn.btn-dark:disabled { opacity: .6; cursor: progress; }
+.aok { font-size: 13.5px; margin: 6px 0 4px; }
+.aerr { margin: 6px 0 0; color: var(--bad); font-weight: 650; font-size: 13px; overflow-wrap: anywhere; }
+#src-count { color: var(--bar-muted); font-weight: 600; font-size: 13px; }
+#src-count.custom { color: var(--sim); }
+#src-count .c-stale { color: #ffb4ab; }
+.panel {
+  position: absolute; top: calc(100% + 6px); right: 0; width: min(440px, calc(100vw - 2 * var(--gutter)));
+  max-height: min(72vh, 640px); overflow-y: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.3); padding: 8px 12px 10px; z-index: 1400;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.panel .btn { color: var(--ink); border-color: var(--ink); min-height: 30px; padding: 2px 9px; font-size: 13px; border-width: 1.5px; }
+.panel .btn:hover { background: #f1f1ee; }
+.src-help { font-size: 12.5px; color: var(--muted); margin: 4px 0; }
+.src-grp { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 8px 0 2px; }
+.src-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.src-list li { display: grid; grid-template-columns: auto 1fr; gap: 0 9px; align-items: start; padding: 5px 2px; border-bottom: 1px solid #ecebe6; }
+.src-list input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); }
+.src-title { font-weight: 600; overflow-wrap: anywhere; cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; }
+.src-meta { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.src-err { font-size: 12.5px; color: var(--bad); overflow-wrap: anywhere; }
+.src-off .src-title { color: var(--muted); text-decoration: line-through; text-decoration-color: #9a9a9a; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; border: 2px solid transparent; position: relative; top: 1px; }
+.dot-fresh { background: var(--good); }
+.dot-stale { background: var(--bad); }
+.dot-off { background: transparent; border-color: #757575; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 6px; border-radius: 9px; }
+.tag-stale { background: var(--bad-bg); color: #8c1d16; }
+.tag-off { background: #ececec; color: #3c4043; }
+.tag-sim { background: #fff1b8; color: #4d3b00; }
+
+#notices { flex: none; position: relative; z-index: 1250; }
+#notices:empty { display: none; }
+.note { margin: 0; padding: 6px var(--gutter); font-size: 13.5px; border-bottom: 1px solid; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.note-pause { background: var(--warn-bg); border-color: #e2c77d; color: #4d3400; font-weight: 600; }
+.note > span { flex: 1 1 260px; min-width: 0; }
+.pz { display: inline-block; width: 12px; height: 12px; margin-right: 7px; vertical-align: -1px; background: linear-gradient(90deg, currentColor 0 4px, transparent 4px 8px, currentColor 8px 12px); }
+.note-warn { background: var(--warn-bg); border-color: #e2c77d; color: #5c3d00; }
+.note-error { background: var(--bad-bg); border-color: #f0b8b3; color: #7a1a14; }
+.note-info { background: #eef3fb; border-color: #bccff0; color: #0b3a82; }
+.note .nbtn {
+  appearance: none; border: 1.5px solid currentColor; background: transparent; color: inherit; border-radius: 6px;
+  min-height: 28px; padding: 0 9px; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.note .nbtn:hover { background: rgba(255,255,255,.6); }
+
+#main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 58fr) minmax(0, 42fr); position: relative; }
+body.map-min #main { grid-template-columns: minmax(0, 1fr); }
+#mapdock { position: relative; z-index: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); background: var(--surface); }
+.dock-head { flex: none; display: flex; align-items: center; gap: 4px 10px; padding: 4px 8px 4px var(--gutter); min-height: 42px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.dock-head h2 { font-size: 15px; margin: 0; font-weight: 750; white-space: nowrap; }
+.dock-sum { font-size: 13px; color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.dock-sum .sc { display: inline-grid; place-items: center; min-width: 24px; height: 22px; border-radius: 5px; padding: 0 5px; font-weight: 800; font-size: 13px; border: 1px solid rgba(0,0,0,.25); }
+.dbtn {
+  appearance: none; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); border-radius: 7px; cursor: pointer;
+  min-height: 34px; padding: 2px 11px; font-weight: 650; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.dbtn:hover { background: #f1f1ee; }
+.dbtn svg { width: 14px; height: 14px; flex: none; }
+#mapmin { margin-left: auto; }
+#mapbox { position: relative; flex: 1 1 auto; min-height: 0; }
+#map { position: absolute; inset: 0; background: #f1f0eb; }
+#mapbox.sim::after { content: ""; position: absolute; inset: 0; border: 4px solid var(--sim); pointer-events: none; z-index: 1001; }
+#simtag {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 1002; pointer-events: none;
+  background: var(--sim); color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: .06em;
+  padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; white-space: nowrap;
+}
+.popup-open #simtag { display: none; }
+#mapbox.popup-open .leaflet-control.ctl { display: none; }
+body.map-min #mapdock {
+  position: absolute; left: var(--gutter); bottom: 12px; z-index: 1200; border: 1px solid #bdbdb6; border-radius: 10px;
+  box-shadow: 0 6px 22px rgba(0,0,0,.28); overflow: hidden; max-width: calc(100% - 2 * var(--gutter)); animation: dockdown .3s ease-out;
+}
+body.map-min #mapbox { display: none; }
+body.map-min .dock-head { border-bottom: 0; padding: 4px 6px 4px 14px; }
+@keyframes dockdown { 0% { transform: translateY(-40px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+
+.maperr { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
+.leaflet-container { font: inherit; }
+.leaflet-tile-pane { filter: grayscale(.9) brightness(1.03) contrast(.9); }
+.leaflet-container a { color: var(--link); }
+#mapbox.picking .leaflet-interactive { cursor: crosshair; }
+
+#mapnotes { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 1003; width: min(460px, calc(100% - 24px)); display: grid; gap: 6px; pointer-events: none; }
+.mnote { pointer-events: auto; margin: 0; padding: 7px 10px; border-radius: 6px; border-left: 5px solid; font-size: 13.5px; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+.mnote-info { background: #eef3fb; border-color: var(--link); color: #0b3a82; }
+.mnote-warn { background: var(--warn-bg); border-color: #b07400; color: #5c3d00; }
+.pickbar { flex: none; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; padding: 5px 8px 5px var(--gutter); background: var(--ink); color: #fff; font-weight: 650; font-size: 14px; border-left: 6px solid var(--sim); }
+.pickbar .nbtn { appearance: none; border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: 6px; min-height: 30px; padding: 0 10px; font-weight: 700; cursor: pointer; margin-left: auto; }
+.pickbar .nbtn:hover { background: #33363c; }
+body.map-min .pickbar { display: none !important; }
+
+.lbl0 { background: none; border: 0; }
+.hexlbl {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font-weight: 800; font-size: 12.5px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45);
+}
+.place {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 800; font-size: 13px; color: #111;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff; letter-spacing: .01em; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.place::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px #fff; }
+.flaglbl {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+  background: #fff; color: #8c1d16; border: 2px dashed var(--bad); border-radius: 6px; padding: 3px 10px;
+  font-weight: 800; font-size: 13.5px; box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+.flaglbl small { display: block; font-weight: 600; font-size: 11.5px; color: #5f1410; }
+.tgtlbl {
+  position: absolute; transform: translate(-50%, 75%); white-space: nowrap; pointer-events: none; background: var(--ink); color: #fff;
+  border-radius: 4px; padding: 1px 6px; font-weight: 800; font-size: 11.5px; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+
+.pin0 { background: none; border: 0; }
+.pin { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.pin-body {
+  position: relative; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 6px; border-radius: 8px;
+  background: var(--help); color: #fff; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); font-weight: 800; font-size: 17px;
+}
+.pin-body::after { content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.pin-body svg { width: 18px; height: 18px; display: block; }
+.pin-cap { margin-bottom: 3px; background: #fff; color: var(--help); border-radius: 4px; padding: 0 5px; font-size: 11.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.pin.pending .pin-body { background: #fff; color: var(--help); border: 2.5px dashed var(--help); }
+.pin.pending .pin-cap { font-style: italic; }
+.pin.new .pin-body { animation: drop .55s cubic-bezier(.2,1.4,.5,1); }
+.pin.upd .pin-body { animation: pulse .7s ease-out; }
+@keyframes drop { 0% { transform: translateY(-26px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(40,53,147,.7); } 100% { box-shadow: 0 0 0 16px rgba(40,53,147,0); } }
+
+.mk-wrap { background: none; border: 0; }
+.mk-wrap svg { display: block; filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+
+.ctl { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.35); padding: 6px 9px; color: var(--ink); }
+.ctl label { display: flex; gap: 7px; align-items: center; cursor: pointer; font-weight: 650; font-size: 13px; padding: 2px 0; }
+.ctl input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+.ctl small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin: -2px 0 2px 23px; }
+.legend { font-size: 11.5px; padding: 5px 8px; }
+.legend details[open] { width: 236px; }
+.legend > details > summary { cursor: pointer; font-weight: 750; font-size: 12.5px; padding: 1px 0; }
+.lg-title { font-weight: 700; font-size: 12px; margin: 3px 0; }
+.lg-title small { font-weight: 400; color: var(--muted); }
+.lg-ramp, .lg-bands { display: grid; grid-template-columns: repeat(10, 20px); gap: 1.5px; }
+.lg-ramp span { height: 16px; display: grid; place-items: center; font-weight: 700; font-size: 10.5px; border-radius: 2px; }
+.lg-bands span { font-size: 10.5px; color: var(--ink-2); border-top: 2px solid #9a9a9a; padding-top: 1px; text-align: center; }
+.lg-keys { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-top: 4px; align-items: center; }
+.lg-keys > span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 18px; height: 13px; display: inline-block; flex: none; }
+.sw-nodata { background: repeating-linear-gradient(45deg, #8a8a8a 0 2px, #e6e6e6 2px 5px); border: 1px solid #6b6b6b; }
+.sw-low { background: rgba(244,109,67,.28); border: 2px dashed #333; }
+.sw-pin { display: inline-grid; place-items: center; width: 22px; height: 18px; border-radius: 4px; background: var(--help); color: #fff; font-weight: 800; font-size: 11px; }
+.sw-pin.pend { background: #fff; color: var(--help); border: 2px dashed var(--help); }
+.sw-tgt { width: 18px; height: 13px; border: 2.5px dashed var(--ink); display: inline-block; }
+.lg-markers { margin-top: 4px; display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; }
+.lg-markers span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.lg-markers svg { width: 14px; height: 14px; }
+.lg-rule { margin-top: 4px; padding-top: 3px; border-top: 1px solid var(--line); color: var(--ink-2); font-weight: 600; }
+.worst { appearance: none; border: 0; background: none; padding: 2px 4px; margin: 0 -4px; border-radius: 5px; cursor: pointer; color: inherit; font: inherit; display: inline-flex; align-items: center; gap: 6px; }
+.worst:hover { background: var(--surface-2); text-decoration: underline; }
+
+.leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-popup-content p { margin: 0; }
+.pop-head { display: flex; align-items: center; gap: 10px; }
+.pop-score { width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; flex: none; font-size: 24px; font-weight: 800; border: 2px solid rgba(0,0,0,.25); }
+.pop-score.nodata { background: repeating-linear-gradient(45deg, #8a8a8a 0 3px, #e6e6e6 3px 7px); color: var(--ink); font-size: 13px; }
+.pop-band { font-size: 16px; font-weight: 750; }
+.pop-sub { color: var(--muted); font-size: 12px; }
+.pop-code { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 6px 8px 6px 10px; border: 1.5px solid var(--line); border-radius: 7px; }
+.pop-code .k { display: block; font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.code-big { font: 800 27px/1.05 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .02em; color: var(--ink); -webkit-user-select: all; user-select: all; }
+.code-none { font-weight: 650; font-size: 13px; color: var(--muted); }
+.pop-code .street { display: block; font-size: 13px; font-weight: 650; color: var(--ink-2); }
+.pop-code .pbtn { margin-left: auto; }
+.pop-next { margin: 9px 0 0; padding: 7px 10px; background: var(--surface-2); border-left: 5px solid var(--ink); border-radius: 4px; font-size: 14px; font-weight: 650; line-height: 1.35; }
+.pop-next .k { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 1px; }
+.pop-line { margin-top: 6px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pop-acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.pbtn {
+  appearance: none; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 6px; cursor: pointer;
+  min-height: 32px; padding: 2px 10px; font-weight: 650; font-size: 13px; display: inline-flex; align-items: center; gap: 5px;
+}
+.pbtn:hover { background: #f1f1ee; }
+.pbtn[aria-expanded="true"] { background: var(--ink); color: #fff; }
+.pbtn-main { background: var(--ink); color: #fff; }
+.pbtn-main:hover { background: #33363c; }
+.pop-adv { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.pop-floor { margin-top: 8px !important; padding: 5px 8px; background: var(--bad-bg); color: #7a1a14; border-radius: 4px; font-weight: 600; }
+.k2 { font-weight: 700; }
+.pop-sec { margin-top: 8px !important; }
+.subs { margin-top: 6px; display: grid; gap: 6px; }
+.sub-top { display: flex; justify-content: space-between; gap: 8px; }
+.sub-label { font-weight: 650; }
+.sub-label small { color: var(--muted); font-weight: 400; }
+.sub-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub-val.na { color: var(--bad); font-weight: 600; font-size: 12px; }
+.sub-val.off { color: var(--muted); font-weight: 600; font-size: 12px; }
+.bar { height: 8px; background: #e6e5df; border-radius: 4px; overflow: hidden; margin-top: 2px; }
+.bar > span { display: block; height: 100%; border-radius: 4px; }
+.bar.na { background: repeating-linear-gradient(45deg, #b8b8b8 0 2px, #ededed 2px 5px); }
+.sub-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.alerts { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; }
+.srcs { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 3px; }
+.srcs li { display: grid; grid-template-columns: 12px 1fr; gap: 6px; align-items: start; font-size: 12.5px; }
+.srcs .dot { margin-top: 4px; top: 0; }
+.srcs .when { color: var(--ink-2); }
+.pop-id { margin-top: 8px !important; font-size: 12px; color: var(--ink-2); overflow-wrap: anywhere; }
+.pop-id code { font: 600 11.5px/1.5 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #eeeeea; border-radius: 3px; padding: 0 4px; }
+.conf-High { color: var(--good); } .conf-Medium { color: var(--warn); } .conf-Low { color: var(--bad); }
+.pinpop h3 { font-size: 15px; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+.pinpop h3 svg { width: 18px; height: 18px; color: var(--help); }
+.pinpop dl, .mkpop dl { margin: 6px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 12.5px; }
+.pinpop dt, .mkpop dt { color: var(--muted); }
+.pinpop dd, .mkpop dd { margin: 0; overflow-wrap: anywhere; }
+.pinpop .big { font-size: 22px; font-weight: 800; color: var(--help); }
+.mkpop h3 { font-size: 14px; margin: 0 0 4px; }
+
+#feedcol { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: #ecebe6; scroll-behavior: smooth; }
+.col { width: 100%; }
+body.map-min .col { max-width: 920px; margin: 0 auto; }
+body.map-min #feedcol { padding-bottom: 70px; }
+#composer { background: var(--surface); border-bottom: 1px solid var(--line); padding: 10px var(--gutter) 12px; }
+body.map-min #composer { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; }
+.comp-top { display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.comp-top h2 { font-size: 16px; margin: 0; font-weight: 750; }
+.comp-sub { font-size: 13px; color: var(--ink-2); }
+.comp-sub code, .hint code { font: 700 12.5px/1.4 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#ptext {
+  display: block; width: 100%; min-height: 76px; resize: vertical; padding: 8px 10px; border: 1.5px solid #8a8f98; border-radius: 8px;
+  background: #fff; color: var(--ink); line-height: 1.4; font-size: 15px;
+}
+#ptext:focus { border-color: var(--ink); }
+.count-row { display: flex; justify-content: flex-end; margin-top: 2px; }
+.count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.warn { color: var(--warn); font-weight: 700; }
+.count.full { color: var(--bad); font-weight: 700; }
+.fld { margin-top: 6px; }
+.flbl { display: block; font-weight: 700; font-size: 13px; margin-bottom: 3px; }
+.flbl small { font-weight: 400; color: var(--muted); }
+.loc-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#pcode {
+  width: 118px; min-height: 36px; padding: 4px 9px; border: 1.5px solid #8a8f98; border-radius: 7px; background: #fff; color: var(--ink);
+  font: 700 16px/1.2 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em;
+}
+#pcode:focus { border-color: var(--ink); }
+#pcode.bad { border-color: var(--bad); background: var(--bad-bg); }
+#pcode.flash, #ptext.flash { animation: flash 1s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 4px var(--sim); } 100% { box-shadow: 0 0 0 0 rgba(255,214,10,0); } }
+.cbtn {
+  appearance: none; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); border-radius: 7px; cursor: pointer;
+  min-height: 36px; padding: 2px 11px; font-weight: 650; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.cbtn:hover { background: #f1f1ee; }
+.cbtn:disabled { opacity: .55; cursor: not-allowed; }
+.cbtn svg { width: 15px; height: 15px; flex: none; }
+.cbtn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.presets { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.chipbtn {
+  appearance: none; border: 1.5px solid #9aa0a6; background: var(--surface-2); color: var(--ink); border-radius: 999px; cursor: pointer;
+  min-height: 30px; padding: 1px 10px; font-size: 12.5px; font-weight: 650; white-space: nowrap;
+}
+.chipbtn:hover { border-color: var(--ink); background: #fff; }
+.chipbtn b { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.hint { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; min-height: 18px; overflow-wrap: anywhere; }
+.hint.bad { color: var(--bad); font-weight: 650; }
+.hint .loc-local { color: #145523; font-weight: 700; }
+.img-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.file-in { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-in:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.preview { display: flex; align-items: center; gap: 8px; min-width: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; padding: 4px 4px 4px 4px; }
+.preview img, .preview .noprev { width: 52px; height: 40px; object-fit: cover; border-radius: 4px; background: #ddd; flex: none; }
+.preview .noprev { display: grid; place-items: center; font-size: 10px; color: var(--ink-2); text-align: center; line-height: 1.1; }
+.pv-meta { font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.pv-meta small { color: var(--muted); display: block; }
+.comp-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.btn-primary {
+  appearance: none; border: 2px solid var(--ink); background: var(--ink); color: #fff; border-radius: 8px; cursor: pointer;
+  min-height: 40px; padding: 4px 16px; font-weight: 750; font-size: 15px; display: inline-flex; align-items: center; gap: 7px;
+}
+.btn-primary:hover { background: #33363c; }
+.btn-primary:disabled { opacity: .6; cursor: progress; }
+.comp-note { font-size: 12.5px; color: var(--muted); flex: 1 1 220px; }
+.perr { margin: 8px 0 0; padding: 7px 10px; border-radius: 6px; border-left: 5px solid var(--bad); background: var(--bad-bg); color: #7a1a14; font-size: 14px; font-weight: 600; }
+
+.feed-head { padding: 10px var(--gutter) 2px; display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; }
+.feed-head h2 { font-size: 16px; margin: 0; font-weight: 750; }
+.feed-head small { font-weight: 600; color: var(--muted); font-size: 13px; }
+#feed-count { margin-left: auto; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#feedwrap { padding: 8px var(--gutter) 16px; }
+#feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#feed > li { transition: opacity .35s ease, max-height .4s ease, margin .4s ease, transform .35s ease; }
+#feed > li.enter { animation: slidein .45s ease-out; }
+#feed > li.leaving { opacity: 0; max-height: 0 !important; overflow: hidden; margin-top: -10px; transform: scale(.96); }
+#feed > li.upd .card { animation: hl 1s ease-out; }
+@keyframes slidein { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes hl { 0% { box-shadow: 0 0 0 3px var(--sim), 0 1px 3px rgba(0,0,0,.15); } 100% { box-shadow: 0 1px 3px rgba(0,0,0,.15); } }
+@keyframes fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+.empty { margin: 18px 6px; text-align: center; color: var(--ink-2); font-size: 14.5px; }
+.empty b { color: var(--ink); }
+.empty p { margin: 0 0 6px; }
+
+.card { background: var(--surface); border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.15); padding: 10px 12px 10px; border-left: 6px solid #9aa0a6; }
+.card.t-danger { border-left-color: var(--t-danger); }
+.card.t-verified { border-left-color: var(--t-verified); }
+.card.t-likely { border-left-color: var(--t-likely); }
+.card.t-unverified { border-left-color: var(--t-unverified); }
+.card.t-misleading { border-left-color: var(--t-misleading); }
+.card.t-none { border-left-color: #9aa0a6; border-left-style: dashed; }
+.ph { display: flex; gap: 9px; align-items: flex-start; }
+.av { width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; }
+.who { min-width: 0; flex: 1; }
+.who b { font-weight: 750; font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14.5px; }
+.ptime { color: var(--muted); font-size: 13.5px; }
+.tbadge { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #4d3b00; background: #fff1b8; border-radius: 4px; padding: 0 5px; margin-left: 4px; vertical-align: 1px; }
+.loc { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 4px; margin-top: 1px; overflow-wrap: anywhere; }
+.loc svg { width: 12px; height: 12px; flex: none; }
+.loc.local { color: #145523; font-weight: 600; }
+.loc.far { color: #7a1a14; font-weight: 600; }
+.loc code { font: 700 12.5px/1.3 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.pb { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 7px; }
+.pb.has-img { grid-template-columns: minmax(0, 1fr) clamp(96px, 30%, 150px); }
+.txt { margin: 0; font-size: 15px; line-height: 1.42; overflow-wrap: anywhere; white-space: pre-wrap; }
+.thumb { margin: 0; position: relative; align-self: start; border-radius: 6px; overflow: hidden; background: #ddd; aspect-ratio: 16 / 10; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb.gone { display: grid; place-items: center; text-align: center; padding: 6px; background: repeating-linear-gradient(45deg, #e4e4df 0 6px, #ededea 6px 12px); color: var(--ink-2); font-size: 12px; font-weight: 650; line-height: 1.25; }
+.ai-badge {
+  position: absolute; left: 4px; right: 4px; bottom: 4px; background: rgba(17,17,17,.88); color: #fff; font-size: 10.5px; font-weight: 700;
+  line-height: 1.2; padding: 3px 5px; border-radius: 4px; text-align: center;
+}
+.imgline { margin: 6px 0 0; font-size: 13px; color: var(--ink-2); display: flex; gap: 6px; align-items: flex-start; overflow-wrap: anywhere; }
+.imgline svg { width: 14px; height: 14px; flex: none; margin-top: 2px; }
+.imgline.ai { color: #7a1a14; font-weight: 650; }
+.imgline small { color: var(--muted); font-weight: 400; }
+.check { margin-top: 8px; padding-top: 8px; border-top: 1px solid #ecebe6; }
+.chiprow { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; font-size: 12.5px; letter-spacing: .05em; padding: 3px 10px; border-radius: 999px; color: #fff; white-space: nowrap; }
+.chip-DANGER { background: var(--t-danger); }
+.chip-VERIFIED { background: var(--t-verified); }
+.chip-LIKELY { background: var(--t-likely); }
+.chip-UNVERIFIED { background: var(--t-unverified); }
+.chip-MISLEADING { background: var(--t-misleading); }
+.chip-none { background: transparent; color: var(--ink-2); border: 1.5px solid var(--muted); letter-spacing: .02em; }
+.chip-checking { background: transparent; color: var(--ink-2); border: 1.5px dashed var(--muted); letter-spacing: .02em; font-weight: 700; }
+.chip-checking::before { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--muted); border-top-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.limited-lbl { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 12.5px; color: var(--ink); background: #d6d6d1; border-radius: 4px; padding: 2px 7px; text-transform: lowercase; }
+.limited-lbl svg { width: 13px; height: 13px; }
+.ms { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.codes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.codes code { font: 600 11.5px/1.5 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-2); background: #eeeeea; border: 1px solid #dcdbd5; border-radius: 4px; padding: 0 5px; }
+.cnote { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--ink); }
+.cnote.err { color: #7a1a14; }
+.next { margin: 6px 0 0; padding: 5px 9px; background: var(--surface-2); border-left: 4px solid var(--ink); border-radius: 4px; font-size: 14px; font-weight: 650; line-height: 1.35; }
+.next .k { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-right: 5px; }
+.t-danger .next { border-left-color: var(--t-danger); }
+.t-verified .next { border-left-color: var(--t-verified); }
+.t-likely .next { border-left-color: var(--t-likely); }
+.t-unverified .next { border-left-color: var(--t-unverified); }
+.osrc { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-2); overflow-wrap: anywhere; }
+.osrc a { font-weight: 600; }
+.routed { margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12.5px; color: var(--ink-2); }
+.rbadge { display: inline-flex; align-items: center; gap: 4px; background: var(--help); color: #fff; border-radius: 5px; padding: 1px 7px; font-weight: 700; font-size: 12.5px; }
+.rbadge svg { width: 13px; height: 13px; }
+.rbadge.pend { background: #fff; color: var(--help); border: 1.5px dashed var(--help); }
+.rbadge.none { background: #fff; color: var(--ink-2); border: 1.5px solid #9aa0a6; }
+.grp-note { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-2); }
+.camp { margin: -10px -12px 8px -12px; background: var(--bad); color: #fff; padding: 5px 12px; font-weight: 800; font-size: 13.5px; border-radius: 10px 10px 0 0; display: flex; align-items: center; gap: 6px; }
+.camp svg { width: 15px; height: 15px; }
+.reveal .check { animation: fade .45s ease-out; }
+.card.is-limited { background: #e9e9e6; box-shadow: none; }
+.card.is-limited .txt { color: #44474a; }
+.card.is-limited .av { filter: grayscale(1); }
+.card.is-limited .thumb img { filter: grayscale(1) contrast(.85); opacity: .55; }
+
+.codes code[title] { cursor: help; }
+.vadj { margin: 6px 0 0; font-size: 13.5px; font-weight: 650; color: var(--ink); }
+.vcheck { margin: 7px 0 0; padding: 6px 9px 7px; background: #f7f7f4; border: 1px solid #e3e2dc; border-radius: 6px; font-size: 12.5px; color: var(--ink-2); }
+.vcheck > .k { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+.vres { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.vres li { display: inline-flex; align-items: baseline; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.vres a, .vres .rt { font-weight: 600; }
+.vres .when { color: var(--muted); white-space: nowrap; }
+.vnone { font-style: italic; }
+.sti { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; flex: none; position: relative; top: 2px; }
+.sti svg { width: 9px; height: 9px; display: block; }
+.sti-supports { background: var(--good); color: #fff; }
+.sti-contradicts { background: var(--bad); color: #fff; }
+.sti-mixed { background: #8a5a00; color: #fff; }
+.sti-silent { background: #fff; color: var(--muted); border: 1.5px solid #8a8f98; }
+.sti-unavailable { background: #fff; color: #8a8f98; border: 1.5px dashed #8a8f98; }
+.vmodel { margin: 5px 0 0; display: flex; gap: 6px; align-items: flex-start; overflow-wrap: anywhere; }
+.vmodel svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.vmodel b { font-weight: 700; color: var(--ink); }
+.vmodel q { color: var(--ink); }
+.vmodel.rules { color: var(--muted); }
+.vmodel small { color: var(--muted); }
+.vfacts { margin-top: 4px; }
+.vfacts > summary { cursor: pointer; font-weight: 650; color: var(--link); width: max-content; max-width: 100%; }
+.vfacts ul { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 3px; }
+.vfacts li { display: grid; grid-template-columns: 15px minmax(0, 1fr); gap: 6px; overflow-wrap: anywhere; }
+.vfacts li .sti { top: 1px; }
+.vfacts li b { font-weight: 650; }
+.impact { margin: 6px 0 0; padding: 5px 9px; border-radius: 5px; font-size: 13.5px; font-weight: 650; display: flex; gap: 7px; align-items: flex-start; overflow-wrap: anywhere; line-height: 1.35; }
+.impact svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+.impact.on { background: var(--warn-bg); color: #4d3400; border-left: 4px solid #b07400; }
+.impact.off { background: var(--surface-2); color: var(--ink-2); font-weight: 600; border-left: 4px solid #9aa0a6; }
+.impact small { display: block; font-weight: 500; font-size: 12.5px; }
+.impact .left { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chip-st { background: #fff; letter-spacing: .02em; font-weight: 750; }
+.chip-st-false { color: #8c1d16; border: 1.5px solid var(--bad); }
+.chip-st-resolved { color: #145523; border: 1.5px solid var(--good); }
+.chip-st-expired { color: var(--ink-2); border: 1.5px dashed var(--muted); }
+.chip-st-active { color: #4d3400; border: 1.5px solid #b07400; }
+
+.tabs { display: flex; gap: 4px; padding: 10px var(--gutter) 0; border-bottom: 1.5px solid #bdbdb6; }
+.tab {
+  appearance: none; border: 1.5px solid #bdbdb6; border-bottom: 0; background: #dddcd5; color: var(--ink-2); border-radius: 8px 8px 0 0; cursor: pointer;
+  padding: 4px 12px; min-height: 36px; font-weight: 700; font-size: 13.5px; margin-bottom: -1.5px; white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: #ecebe6; color: var(--ink); border-bottom: 1.5px solid #ecebe6; }
+.tab .n { font-weight: 600; color: var(--muted); }
+.admin-head { padding: 10px var(--gutter) 2px; display: flex; align-items: center; gap: 4px 10px; flex-wrap: wrap; }
+.admin-head h2 { font-size: 16px; margin: 0; font-weight: 750; }
+.admin-head h2 small { font-weight: 600; color: var(--muted); font-size: 13px; }
+.admin-meta { font-size: 13px; color: var(--ink-2); margin-left: auto; font-variant-numeric: tabular-nums; }
+#adminview .perr { margin: 6px var(--gutter) 0; }
+#alist { list-style: none; margin: 0; padding: 8px var(--gutter) 16px; display: grid; gap: 10px; }
+.sess { font: 600 11.5px/1.5 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink-2); background: #eeeeea; border-radius: 3px; padding: 0 4px; margin-left: 4px; white-space: nowrap; }
+.aacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.abtn-false { border-color: var(--bad); color: #8c1d16; }
+.abtn-false:hover { background: var(--bad-bg); }
+.amark { font-size: 12.5px; color: var(--muted); }
+.arow .aerr { margin-top: 6px; }
+
+.pop-rep { color: #4d3400; }
+.sub-detail.sub-rep { color: #5c3d00; }
+.reps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
+.reps li { padding: 3px 7px; background: var(--warn-bg); border-left: 3px solid #b07400; border-radius: 3px; overflow-wrap: anywhere; }
+.reps li.ended { background: var(--surface-2); border-left-color: #9aa0a6; color: var(--ink-2); }
+.reps q { display: block; color: var(--ink); font-style: italic; }
+.reps .left { font-variant-numeric: tabular-nums; }
+
+#strip { flex: none; background: var(--bar); color: #fff; display: flex; align-items: center; gap: 4px 22px; padding: 5px var(--gutter); flex-wrap: wrap; min-height: 48px; position: relative; z-index: 1300; }
+.ctr { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+.ctr b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.1; border-radius: 4px; padding: 0 3px; }
+.ctr span { color: var(--bar-muted); font-size: 13.5px; }
+.ctr.bump b { background: var(--sim); color: var(--ink); }
+.ctr.c-limited b { color: #ffb4ab; }
+.ctr.c-limited.bump b { color: var(--ink); }
+#status { margin-left: auto; color: var(--bar-muted); font-size: 13px; text-align: right; }
+#status b { color: #fff; }
+#status .err { color: #ffb4ab; font-weight: 700; }
+
+@media (max-width: 1100px) {
+  .sw-state { display: none; }
+}
+@media (max-width: 819.98px) {
+  body { height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+  #bar { gap: 6px 10px; }
+  #livestatus { order: 5; flex-basis: 100%; font-size: 13px; }
+  .bar-right { gap: 6px; }
+  .bar-right, #sources, #admin { position: static; }
+  .panel, .apanel { left: var(--gutter); right: var(--gutter); width: auto; top: calc(100% + 4px); }
+  #main { display: block; }
+  #mapdock { height: 45vh; height: 45dvh; min-height: 260px; border-right: 0; border-bottom: 1px solid var(--line); }
+  body.map-min #mapdock { position: fixed; left: var(--gutter); bottom: 12px; height: auto; min-height: 0; }
+  #feedcol { overflow: visible; }
+  body.map-min #feedcol { padding-bottom: 76px; }
+  .ctr b { font-size: 19px; }
+  .ctr span { font-size: 12.5px; }
+  #strip { gap: 2px 14px; }
+  #status { margin-left: 0; text-align: left; flex-basis: 100%; }
+  .legend details[open] { width: 184px; }
+  .lg-markers { grid-template-columns: 1fr; }
+  .ctl small { display: none; }
+  .lg-ramp, .lg-bands { grid-template-columns: repeat(10, 16.5px); }
+  #mapnotes { bottom: 22px; left: 10px; transform: none; width: calc(100% - 66px); }
+  #simtag { display: none; }
+  #mapbox.popup-open .leaflet-control-zoom { display: none; }
+  .leaflet-popup-content { margin: 10px 12px; }
+  .pop-score { width: 38px; height: 38px; font-size: 21px; }
+  .pop-band { font-size: 15px; }
+  .pop-code { margin-top: 7px; padding: 3px 4px 3px 8px; }
+  .pop-code .k { display: inline; margin-right: 5px; }
+  .code-big { font-size: 22px; }
+  .pop-code .street { display: inline; margin-left: 6px; }
+  .pop-next { margin-top: 7px; padding: 5px 8px; font-size: 13.5px; }
+  .pop-acts { margin-top: 8px; }
+  .pv-meta { max-width: 150px; }
+}
+@media (max-width: 400px) {
+  .switch { padding-right: 10px; }
+  .dock-sum .extra { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="nodata-hatch" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#e6e6e6"></rect>
+      <line x1="1" y1="0" x2="1" y2="8" stroke="#8a8a8a" stroke-width="2.5"></line>
+    </pattern>
+  </defs>
+</svg>
+
+<header id="bar">
+  <h1>Ponder</h1>
+  <span class="simpill" id="simpill" hidden>SIMULATED</span>
+  <button type="button" class="switch" id="live" role="switch" aria-checked="true">
+    <span class="sw-track" aria-hidden="true"><span class="sw-knob"></span></span>
+    <span>Live updates</span>
+    <span class="sw-state" id="live-state" aria-hidden="true">On</span>
+  </button>
+  <span id="livestatus">Loading&hellip;</span>
+  <div class="bar-right">
+    <details id="sources">
+      <summary id="src-summary">Sources <span id="src-count"></span></summary>
+      <div class="panel" id="src-panel">
+        <div class="panel-head"><b>Data sources for the danger score</b><button type="button" class="btn" id="src-close">Close</button></div>
+        <p class="src-help">Untick a source to leave it out of your map (only for you, saved in this browser). A red dot means the feed is stale: its last fetch failed or is too old, so it is not used. A hollow dot means you unticked it.</p>
+        <div id="src-body"></div>
+      </div>
+    </details>
+    <details id="admin">
+      <summary id="admin-summary" aria-label="Admin sign-in">Admin</summary>
+      <div class="panel apanel" id="admin-panel">
+        <div class="panel-head"><b id="admin-title">Admin sign-in</b><button type="button" class="btn" id="admin-close">Close</button></div>
+        <form id="admin-form" novalidate>
+          <label class="flbl" for="admin-token">Admin token</label>
+          <div class="afield">
+            <input id="admin-token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="admin-help admin-err">
+            <button type="submit" class="btn btn-dark" id="admin-go">Sign in</button>
+          </div>
+          <p class="src-help" id="admin-help">For the site&rsquo;s admin only. The token stays in this browser tab until you sign out or close the tab.</p>
+        </form>
+        <div id="admin-in" hidden>
+          <p class="aok">Signed in as admin. Marking a post false or resolved ends its effect on the map at once, for everyone.</p>
+          <div class="afield"><button type="button" class="btn btn-dark" data-admin-open="1">Show all posts</button><button type="button" class="btn" id="admin-out">Sign out</button></div>
+        </div>
+        <p class="aerr" id="admin-err" role="alert" hidden></p>
+      </div>
+    </details>
+    <a class="btn" href="demo/">Demo</a>
+  </div>
+</header>
+<div id="notices" role="status" aria-live="polite"></div>
+
+<div id="main">
+  <section id="mapdock" aria-labelledby="maptitle">
+    <div class="dock-head">
+      <h2 id="maptitle">Danger map</h2>
+      <span class="dock-sum" id="docksum"></span>
+      <button type="button" class="dbtn" id="mapmin" aria-controls="mapbox" aria-expanded="true"></button>
+    </div>
+    <div class="pickbar" id="pickbar" hidden><span>Pick mode: click a hexagon to use its location code.</span><button type="button" class="nbtn" data-pickcancel="1">Cancel</button></div>
+    <div id="mapbox">
+      <div id="map"></div>
+      <div id="simtag" hidden>SIMULATED</div>
+      <div id="mapnotes" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="feedcol" aria-label="Test a post and your test feed">
+    <form id="composer" class="col" novalidate aria-labelledby="comp-h">
+      <div class="comp-top">
+        <h2 id="comp-h">Test a post</h2>
+        <span class="comp-sub" id="comp-sub">Your posts appear as <code>test_1</code>, <code>test_2</code>, &hellip;</span>
+      </div>
+      <label class="sr-only" for="ptext">Post text</label>
+      <textarea id="ptext" rows="3" maxlength="500" aria-describedby="pcount comp-note" placeholder="Type any post, the way someone would write it. For example: Power line down on Levy Ave, sparks on the road"></textarea>
+      <div class="count-row"><span class="count" id="pcount">0 / 500 characters</span></div>
+
+      <div class="fld">
+        <label class="flbl" for="pcode">Location code <small>(optional; empty means unknown)</small></label>
+        <div class="loc-row">
+          <input id="pcode" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="e.g. 104" aria-describedby="pcode-hint">
+          <button type="button" class="cbtn" id="pick" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 0v4M8 12v4M0 8h4M12 8h4" stroke="currentColor" stroke-width="1.8"/></svg>Pick on map</button>
+        </div>
+        <div class="presets" id="presets" role="group" aria-label="Location presets"></div>
+        <div class="hint" id="pcode-hint"></div>
+      </div>
+
+      <div class="fld">
+        <span class="flbl" id="pimg-lbl">Image <small>(optional, up to 10 MB; sent as picked, metadata intact)</small></span>
+        <div class="img-row">
+          <input type="file" id="pimg" class="file-in" accept="image/*" aria-labelledby="pimg-lbl pimg-btn">
+          <label for="pimg" class="cbtn" id="pimg-btn"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="6.2" r="1.4" fill="currentColor"/><path d="M2.5 12.5 6.5 8.5l2.5 2.5 2-2 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="pimg-btn-txt">Add image</span></label>
+          <div class="preview" id="pimg-prev" hidden></div>
+        </div>
+      </div>
+
+      <div class="comp-acts">
+        <button type="submit" class="btn-primary" id="psend">Check post</button>
+        <button type="button" class="cbtn" id="preset-tests">Reset my tests</button>
+        <span class="comp-note" id="comp-note">Test posts are always checked against the server&rsquo;s newest official data, even while live updates are paused.</span>
+      </div>
+      <p class="perr" id="perr" role="alert" hidden></p>
+    </form>
+
+    <div class="tabs col" id="tabs" role="tablist" aria-label="Your test posts or the admin list" hidden>
+      <button type="button" class="tab" role="tab" id="tab-feed" aria-controls="feedview" aria-selected="true" data-tab="feed">Your test posts</button>
+      <button type="button" class="tab" role="tab" id="tab-admin" aria-controls="adminview" aria-selected="false" tabindex="-1" data-tab="admin">Admin: all posts <span class="n" id="tab-admin-n"></span></button>
+    </div>
+    <div class="col" id="feedview" aria-labelledby="tab-feed">
+      <div class="feed-head">
+        <h2>Your test posts <small>(only you see these, newest first)</small></h2>
+        <span id="feed-count"></span>
+      </div>
+      <div id="feedwrap">
+        <div class="empty" id="feed-empty">
+          <p><b>No test posts yet.</b></p>
+          <p>Type a post above, add an image or a location code if you like, and press <b>Check post</b>.<br>It goes through the same checks as a received post and gets a tag.</p>
+        </div>
+        <ol id="feed" aria-label="Your test posts, newest first"></ol>
+      </div>
+    </div>
+    <div class="col" id="adminview" aria-labelledby="tab-admin" hidden>
+      <div class="admin-head">
+        <h2>All posts <small>(admin, newest first)</small></h2>
+        <span class="admin-meta" id="admin-meta"></span>
+        <button type="button" class="cbtn" id="admin-refresh">Refresh</button>
+      </div>
+      <p class="perr" id="admin-lerr" role="alert" hidden></p>
+      <div class="empty" id="admin-empty" hidden><p><b>No posts on the server yet.</b></p></div>
+      <ol id="alist" aria-label="All posts, newest first"></ol>
+    </div>
+  </section>
+</div>
+
+<footer id="strip" aria-label="Counters for your test posts">
+  <div class="ctr" id="c-checked"><b>0</b><span>posts checked</span></div>
+  <div class="ctr" id="c-routed"><b>0</b><span>help requests routed</span></div>
+  <div class="ctr c-limited" id="c-limited"><b>0</b><span>posts limited</span></div>
+  <div class="ctr" id="c-ms"><b>&ndash;</b><span>avg check</span></div>
+  <div id="status"></div>
+</footer>
+<div id="announce" class="sr-only" aria-live="polite"></div>
+
+<noscript><p style="padding:12px">This page needs JavaScript. Raw data: <a href="cells">cells</a>, <a href="health">health</a>, <a href="layers">layers</a>.</p></noscript>
+
+<script src="static/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="static/vendor/h3/h3-js.umd.js" integrity="sha256-CHDZTeOFA732tj3OjEgSpC3ENWXxWuNWlK7fT5fq9Ug="></script>
+<script>
+(function () {
+  'use strict';
+
+  var RAMP = ['#1a9850', '#66bd63', '#a6d96a', '#d9ef8b', '#fee08b', '#fdae61', '#f46d43', '#d73027', '#a50026', '#67001f'];
+  function inkOn(score) { return score >= 8 ? '#ffffff' : '#111111'; }
+  var BAND_TEXT = { low: 'Low danger', moderate: 'Moderate danger', high: 'High danger', extreme: 'Extreme danger', no_data: 'No data' };
+  var SUB_ORDER = ['alerts', 'wind', 'flood', 'outage', 'roads'];
+  var DEFAULT_BBOX = [-84.307416, 30.426469, -84.276184, 30.453531];
+  var TZ = 'America/New_York';
+  var FLOOR_SCORE = 9, LABEL_ZOOM = 14, MOBILE_MAX = 819.98;
+  var POLL_MS = 60000, WAIT_MS = 5000, RETRY_MS = 15000;
+  var TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+  var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  var PLACES = [
+    { name: 'Capitol', lat: 30.4381, lon: -84.2816 },
+    { name: 'FSU', lat: 30.4419, lon: -84.2950 },
+    { name: 'Lake Bradford Rd floodplain', lat: 30.4300, lon: -84.3030 }
+  ];
+  var LAYER_INFO = {
+    incidents: { name: 'Road incident', color: '#212121', shape: 'square' },
+    outages: { name: 'Power outage', color: '#6a1b9a', shape: 'circle' },
+    gauges: { name: 'Water gauge', color: '#0d47a1', shape: 'diamond' },
+    reports: { name: 'Storm report', color: '#00695c', shape: 'triangle' },
+    storms: { name: 'Tropical storm', color: '#424242', shape: 'ring' }
+  };
+  var MK_FIELDS = {
+    incidents: [['type', 'Type'], ['road', 'Road'], ['direction', 'Direction'], ['description', 'Details'], ['lanes', 'Lanes'],
+                ['severity', 'Severity'], ['is_closure', 'Closed'], ['flood_related', 'Flooding'], ['start', 'Started', 't'], ['updated', 'Updated', 't']],
+    outages: [['customers_out', 'Customers out'], ['start', 'Started', 't'], ['estimated_restore', 'Est. restore', 't'], ['cause', 'Cause'], ['status', 'Status']],
+    gauges: [['name', 'Gauge'], ['flood_category', 'Flood category'], ['observed_stage_ft', 'Stage (ft)'], ['observed_time', 'Observed', 't'],
+             ['gauge_height_ft', 'Gauge height (ft)'], ['time', 'Reading', 't'], ['in_service', 'In service']],
+    reports: [['type_text', 'Report'], ['magnitude', 'Magnitude'], ['unit', 'Unit'], ['remark', 'Remark'], ['city', 'Place'], ['time', 'Time', 't'], ['source', 'Reported by']],
+    storms: [['name', 'Name'], ['classification', 'Class'], ['intensity_kt', 'Winds (kt)'], ['pressure_mb', 'Pressure (mb)'], ['movement_dir', 'Moving'], ['last_update', 'Updated', 't']]
+  };
+  var TAG_HELP = {
+    DANGER: 'Danger: official data confirms a hazard that puts people at risk',
+    VERIFIED: 'Verified: matches official data',
+    LIKELY: 'Likely: partly backed by official data',
+    UNVERIFIED: 'Unverified: not confirmed yet, treated as a lead',
+    MISLEADING: 'Misleading: contradicted by official data or fake media; reach limited'
+  };
+  var SUB_LABEL = { alerts: 'Weather alerts', wind: 'Wind', flood: 'Flooding', outage: 'Power outage', roads: 'Roads', reports: 'Resident reports' };
+  var TOPIC_LABEL = { outage: 'Power outage', downed_line: 'Downed power line', flood: 'Flooding', wind: 'Wind damage', road_closure: 'Road closure',
+                      evacuation: 'Evacuation', fire: 'Fire', medical: 'Medical emergency', trapped: 'Person trapped', gas_leak: 'Gas leak' };
+  var REASON_TEXT = {
+    SCAM: 'asks for money or details, a common storm scam',
+    AI_MEDIA: 'the image metadata has an AI-generation marker',
+    COPY_PASTE: 'near-identical posts in a short time',
+    NON_LOCAL: 'most matching posts come from outside the area',
+    NON_LOCAL_SOURCE: 'posted from outside the area it is about',
+    CONTRADICTS_OFFICIAL: 'official data contradicts it',
+    CONFLICTS_WITH_OFFICIAL: 'official data does not show this (yet)',
+    NO_OFFICIAL_DATA: 'no official data covers it',
+    SINGLE_SOURCE: 'only one report so far',
+    EVIDENCE_SUPPORTS: 'official sources back it up',
+    EVIDENCE_CONTRADICTS: 'official sources contradict it',
+    SUPPORT_ELSEWHERE: 'official data shows it elsewhere in the map area, not at this location'
+  };
+  var TAG_RANK = { MISLEADING: 0, UNVERIFIED: 1, LIKELY: 2, VERIFIED: 3, DANGER: 4 };
+  var RELAX_TEXT = {
+    weak_contradiction: 'Official data does not show this yet, and that alone was not enough to call it false',
+    question: 'This reads as a question, not a report',
+    contradiction_unaddressed: 'The official data found does not address this claim',
+    mixed_evidence: 'Some official data supports it',
+    corroborated: 'Other local reports say the same'
+  };
+  var STANCE_INFO = {
+    supports: { label: 'supports', svg: '<path d="M2.2 6.3 4.8 8.8 9.8 3.4" fill="none" stroke="currentColor" stroke-width="2.2"/>' },
+    contradicts: { label: 'contradicts', svg: '<path d="M3 3l6 6M9 3 3 9" fill="none" stroke="currentColor" stroke-width="2.2"/>' },
+    mixed: { label: 'mixed', svg: '<path d="M2.5 4h7M6 .8v6.4M2.5 10.4h7" fill="none" stroke="currentColor" stroke-width="1.9"/>' },
+    silent: { label: 'says nothing about it', svg: '<path d="M2.5 6h7" fill="none" stroke="currentColor" stroke-width="2.2"/>' },
+    unavailable: { label: 'not available', svg: '<path d="M3.2 8.8 8.8 3.2" fill="none" stroke="currentColor" stroke-width="1.9"/>' }
+  };
+  var VERDICT_TEXT = {
+    supports: 'the evidence supports the post', contradicts: 'the evidence contradicts the post',
+    unrelated: 'the evidence does not address this claim', insufficient: 'not enough evidence to decide'
+  };
+  var MODEL_ERR = { timeout: 'it took too long', loading: 'still loading', disabled: 'turned off', busy: 'busy',
+                    'not loaded': 'not loaded', 'generate failed': 'it failed', internal: 'it failed' };
+  var SKIP_TEXT = {
+    scam: 'the post reads as a scam', ai_marker: 'the image carries an AI marker', importance: 'too minor to need it',
+    question: 'a question, not a report', no_resource: 'no official source covers this topic', no_evidence: 'no usable official data',
+    clear_confirmation: 'official data clearly confirms it', error: 'the check hit an error'
+  };
+  var I_MODEL = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 1v2.3M10 1v2.3M6 12.7V15M10 12.7V15M1 6h2.3M1 10h2.3M12.7 6H15M12.7 10H15" stroke="currentColor" stroke-width="1.4"/></svg>';
+  var I_RAISE = '<svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.2,4.8 14.2,11.2 8,14.8 1.8,11.2 1.8,4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 11.3V5.4M5.4 8 8 5.4 10.6 8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
+  var I_NOEFFECT = '<svg viewBox="0 0 16 16" aria-hidden="true"><polygon points="8,1.2 14.2,4.8 14.2,11.2 8,14.8 1.8,11.2 1.8,4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.2 8h5.6" stroke="currentColor" stroke-width="1.8"/></svg>';
+  var REPORT_TTL_S = 1800, REPORT_MAX = 8;
+  var DEFAULT_RANGES = [
+    { from: 100, to: 199, zone: 'A', local: true, label: 'Zone A: the map area (pick a hexagon)' },
+    { from: 200, to: 299, zone: 'B', local: false, label: 'Zone B: ring around the map area' },
+    { from: 300, to: 499, zone: 'TLH', local: false, label: 'Rest of Tallahassee' },
+    { from: 500, to: 899, zone: 'FL', local: false, label: 'Rest of Florida' },
+    { from: 900, to: 999, zone: 'OUT', local: false, label: 'Outside Florida' }
+  ];
+  var PRESET_CODE = { B: 250, TLH: 350, FL: 650, OUT: 950 };
+  var PRESET_NAME = { A: 'Map area', B: 'Ring', TLH: 'Tallahassee', FL: 'Florida', OUT: 'Outside FL' };
+  var LIMITS = { text_max: 500, image_max_bytes: 10 * 1024 * 1024, posts_max: 100, per_minute: 12 };
+  var AVATAR = ['#1a5fd0', '#8e24aa', '#00796b', '#c2185b', '#5d4037', '#3949ab', '#2e7d32', '#ad1457', '#455a64', '#6a1b9a'];
+  var SVC_ORDER = ['power_crew', 'ems', 'rescue', 'road_crew'];
+  var SVC_LABEL = { power_crew: 'Power crew', ems: 'EMS', rescue: 'Rescue', road_crew: 'Road crew' };
+  var ICON = {
+    power_crew: '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M11.6 1 3.5 11.2h5.1L7.4 19l8.1-10.6h-5.2z"/></svg>',
+    ems: '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M7.3 2h5.4v5.3H18v5.4h-5.3V18H7.3v-5.3H2V7.3h5.3z"/></svg>',
+    rescue: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="5.2 5.2" stroke-dashoffset="2.6"/><circle cx="10" cy="10" r="8.6" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="10" cy="10" r="4.4" fill="none" stroke="currentColor" stroke-width="1"/></svg>',
+    road_crew: '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M8.2 2h3.6l4.4 13.6H3.8zM1.5 16.2h17V18.5h-17z"/></svg>',
+    other: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="currentColor"/></svg>'
+  };
+  var I_PIN = '<svg viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M6 0a4.2 4.2 0 0 0-4.2 4.2C1.8 7.4 6 12 6 12s4.2-4.6 4.2-7.8A4.2 4.2 0 0 0 6 0zm0 5.9a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
+  var I_NOREACH = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.6 12.4 12.4 3.6" stroke="currentColor" stroke-width="2"/></svg>';
+  var I_ALERT = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M10 1.5 19 18H1zM9 7v5.5h2V7zm0 7v2h2v-2z"/></svg>';
+  var I_IMG = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5.5" cy="6.2" r="1.4" fill="currentColor"/><path d="M2.5 12.5 6.5 8.5l2.5 2.5 2-2 2.5 2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+  var I_DOWN = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  var I_UP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>';
+  var NO_MARKER_TEXT = 'No AI marker found in the image metadata (markers can be stripped; this does not prove the image is real)';
+
+  var BASE = location.pathname.replace(/\/(index\.html|demo\.html|ponder\.html|map)?$/, '');
+  var H3OK = !!(window.h3 && typeof window.h3.cellToBoundary === 'function');
+  var LOK = !!(window.L && typeof window.L.map === 'function');
+
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(v) { return v == null ? '' : String(v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function num(v) { var x = Number(v); return v === null || v === undefined || v === '' || typeof v === 'boolean' || !isFinite(x) ? null : x; }
+  function fmt1(x) { var s = (Math.round(x * 10) / 10).toFixed(1); return s.replace(/\.0$/, ''); }
+  function scoreInt(v) { var x = num(v); return x === null ? null : Math.max(1, Math.min(10, Math.round(x))); }
+  function rampFor(v) { var x = num(v); if (x === null) return null; return RAMP[Math.max(0, Math.min(9, Math.round(x) - 1))]; }
+  function safeHref(u) {
+    if (typeof u !== 'string') return null;
+    u = u.trim();
+    if (/^https?:\/\//i.test(u)) return u;
+    if (u.charAt(0) === '/' && u.charAt(1) !== '/') return BASE + u;
+    return null;
+  }
+  function ordinal(n) { var s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+  function hashStr(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function initials(name) {
+    var parts = String(name || '?').replace(/[_.]+/g, ' ').trim().split(/\s+/);
+    var s = parts.length > 1 ? parts[0].charAt(0) + (/^\d+$/.test(parts[1]) ? parts[1].slice(0, 3) : parts[1].charAt(0)) : parts[0].slice(0, 2);
+    return s.toUpperCase();
+  }
+  function fmtBytes(n) {
+    n = num(n);
+    if (n === null) return '';
+    if (n < 1024) return n + ' bytes';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+    return fmt1(n / 1048576) + ' MB';
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function noDot(s) { return String(s || '').trim().replace(/[.\s]+$/, ''); }
+  function upTag(t) { return t ? String(t).toUpperCase() : null; }
+  function lower(s) { return s == null || s === '' ? null : String(s).toLowerCase(); }
+  function modelName(id, short) {
+    var s = String(id == null ? '' : id).split('/').pop() || 'model';
+    return short ? s.replace(/-(instruct|chat|base|it)\b.*$/i, '') : s;
+  }
+  var store = {
+    get: function (k, d) { try { var v = window.localStorage.getItem('danger_map.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { window.localStorage.setItem('danger_map.' + k, JSON.stringify(v)); } catch (e) { } }
+  };
+  var pstore = {
+    get: function (k, d) { try { var v = window.localStorage.getItem('ponder.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { window.localStorage.setItem('ponder.' + k, JSON.stringify(v)); } catch (e) { } }
+  };
+  function isMobile() { return window.matchMedia ? window.matchMedia('(max-width: ' + MOBILE_MAX + 'px)').matches : window.innerWidth <= MOBILE_MAX; }
+
+  var SESSION_RX = /^[A-Za-z0-9_-]{16,64}$/;
+  function newSessionId() {
+    var abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', out = '', bytes = new Uint8Array(24), i;
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    for (i = 0; i < bytes.length; i++) out += abc.charAt(bytes[i] & 63);
+    return out;
+  }
+  function sessionId() {
+    var v = null;
+    try { v = window.localStorage.getItem('ponder.session'); } catch (e) { v = null; }
+    if (!v || !SESSION_RX.test(v)) {
+      v = newSessionId();
+      try { window.localStorage.setItem('ponder.session', v); } catch (e) { }
+    }
+    return v;
+  }
+  var SESSION = sessionId();
+
+  var fHM = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+  var fDay = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+  var fYMD = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  var fZone = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'short' });
+  function serverNow() { return Date.now() + S.skew; }
+  function toDate(iso) { if (!iso) return null; var t = Date.parse(iso); return isNaN(t) ? null : new Date(t); }
+  function zoneName(d) {
+    try { var p = fZone.formatToParts(d).filter(function (x) { return x.type === 'timeZoneName'; })[0]; return p ? p.value : ''; }
+    catch (e) { return ''; }
+  }
+  function localTime(iso, withZone) {
+    var d = toDate(iso);
+    if (!d) return 'unknown';
+    var s = fHM.format(d);
+    if (fYMD.format(d) !== fYMD.format(new Date(serverNow()))) s = fDay.format(d) + ', ' + s;
+    if (withZone) { var z = zoneName(d); if (z) s += ' ' + z; }
+    return s;
+  }
+  function ago(iso) {
+    var d = toDate(iso);
+    if (!d) return '';
+    var sec = (serverNow() - d.getTime()) / 1000, fut = sec < 0, a = Math.abs(sec), txt;
+    if (a < 45) return fut ? 'in a moment' : 'just now';
+    if (a < 90) txt = '1 min';
+    else if (a < 3600) txt = Math.round(a / 60) + ' min';
+    else if (a < 48 * 3600) txt = fmt1(a / 3600) + ' h';
+    else txt = Math.round(a / 86400) + ' days';
+    return fut ? 'in ' + txt : txt + ' ago';
+  }
+  function agoSpan(iso) { return '<span data-ago="' + esc(iso) + '">' + esc(ago(iso)) + '</span>'; }
+  function whenHTML(iso) { return iso ? esc(localTime(iso)) + ', ' + agoSpan(iso) : 'never'; }
+  function tickAges() {
+    var els = document.querySelectorAll('[data-ago]');
+    for (var i = 0; i < els.length; i++) {
+      var t = ago(els[i].getAttribute('data-ago'));
+      if (els[i].textContent !== t) els[i].textContent = t;
+    }
+  }
+  function untilLabel(u) { return toDate(u) ? localTime(u) : String(u == null ? '' : u); }
+  function leftText(iso) {
+    var d = toDate(iso);
+    if (!d) return '';
+    var ms = d.getTime() - serverNow();
+    if (ms <= 0) return 'expired';
+    if (ms < 60000) return 'under 1 min left';
+    return Math.ceil(ms / 60000) + ' min left';
+  }
+  function leftSpan(iso, fill) {
+    return toDate(iso) ? '<span class="left" data-until="' + esc(iso) + '">' + (fill ? esc(leftText(iso)) : '') + '</span>' : '';
+  }
+  function tickUntil() {
+    var els = document.querySelectorAll('[data-until]'), gone = false;
+    for (var i = 0; i < els.length; i++) {
+      var iso = els[i].getAttribute('data-until'), t = leftText(iso);
+      if (els[i].textContent !== t) els[i].textContent = t;
+      if (t === 'expired' && !S.expiredSeen.has(iso)) { S.expiredSeen.add(iso); gone = true; }
+    }
+    if (gone) refreshAfterExpiry();
+  }
+  function refreshAfterExpiry() {
+    if (S.expiryTimer) return;
+    S.expiryTimer = setTimeout(function () {
+      S.expiryTimer = null;
+      if (!S.sending) loadSession();
+      if (adminView()) loadAdmin();
+      if (S.live) load();
+    }, 32000);
+  }
+
+  var Q = new URLSearchParams(location.search);
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  function savedExcluded() {
+    var xs = (store.get('excluded', []) || []).filter(function (x) { return typeof x === 'string' && x !== 'reports'; });
+    if (pstore.get('exclude_reports', false) === true) xs.push('reports');
+    return xs;
+  }
+  function saveExcluded() {
+    store.set('excluded', Array.from(S.excluded).filter(function (x) { return x !== 'reports'; }));
+    pstore.set('exclude_reports', S.excluded.has('reports'));
+  }
+  var S = {
+    cells: null, health: null, layersFC: null, st: null,
+    ranges: DEFAULT_RANGES, byCell: {}, codeIndex: {},
+    excluded: new Set(Q.has('exclude') ? Q.get('exclude').split(',').filter(Boolean) : savedExcluded()),
+    noReportsQuery: false,
+    reportIndex: {},
+    stateSeq: 0, expiredSeen: new Set(), expiryTimer: null,
+    admin: { token: null, on: false, checking: false, err: '', posts: [], byId: {}, at: null, loading: false, listErr: '',
+             tab: 'feed', timer: null, missed: false, seq: 0, busy: {}, rowErr: {} },
+    basemap: Q.get('basemap') === '0' ? false : store.get('basemap', true) !== false,
+    helpOn: store.get('help', true) !== false,
+    markers: pstore.get('markers', true) !== false,
+    live: pstore.get('live', true) !== false,
+    advanced: pstore.get('advanced', false) === true,
+    mapMin: pstore.get('map_min', false) === true,
+    tilesFailed: false, skew: 0,
+    gen: 0, liveGen: 0, timer: null, refreshing: false, lastRefresh: null, lastLoad: 0, missedPoll: false,
+    error: null, waiting: false,
+    pick: false, sending: false, pending: null, file: null, fileURL: null,
+    blockedUntil: 0, postsErr: null, postsOff: false,
+    thumbs: new Map(),
+    needFit: false,
+    pendingCell: hash.get('cell')
+  };
+
+  function isReplay() {
+    var m = S.cells && S.cells.meta;
+    return !!(m && (m.mode === 'replay' || m.simulated));
+  }
+  function limits() {
+    var l = (S.st && S.st.limits) || {};
+    return {
+      text_max: num(l.text_max) || LIMITS.text_max, image_max_bytes: num(l.image_max_bytes) || LIMITS.image_max_bytes,
+      posts_max: num(l.posts_max) || LIMITS.posts_max, per_minute: num(l.per_minute) || LIMITS.per_minute
+    };
+  }
+  function reportsOn() {
+    var ms = (S.cells && S.cells.meta && S.cells.meta.sources) || [];
+    for (var i = 0; i < ms.length; i++) if (ms[i] && (ms[i].name === 'reports' || ms[i].kind === 'reports')) return true;
+    return !!(S.cells && ((S.st && S.st.reports && S.st.reports.enabled === true) || (S.health && S.health.reports && S.health.reports.enabled === true)));
+  }
+  function reportsShown() { return reportsOn() && !S.excluded.has('reports'); }
+  function globalStore() { return !!(S.st && S.st.reports && S.st.reports.enabled === true); }
+  function reportsInfo() {
+    var m = (S.cells && S.cells.meta) || {}, st = S.st || {}, out = {};
+    [m.reports, st.reports, S.health && S.health.reports].forEach(function (r) {
+      if (r && typeof r === 'object') Object.keys(r).forEach(function (k) { if (out[k] == null) out[k] = r[k]; });
+    });
+    var l = st.limits || {};
+    if (out.ttl_s == null) out.ttl_s = l.report_ttl_s;
+    if (out.max_points == null) out.max_points = l.report_max_points;
+    return out;
+  }
+  function ttlMinutes() { var s = num(reportsInfo().ttl_s) || REPORT_TTL_S; return Math.max(1, Math.round(s / 60)); }
+  function reportMax() { var r = reportsInfo(); return num(r.max_points) || num(r.max) || REPORT_MAX; }
+  function ruleText() {
+    return 'Checked posts can raise a hexagon’s score for ' + ttlMinutes() + ' minutes (at most ' + reportMax() +
+      ') unless an admin marks them false or resolved. Untick ‘Resident reports’ in Sources for official data only.';
+  }
+
+  function detailText(body, status) {
+    var d = body && body.detail;
+    if (typeof d === 'string' && d.trim()) return d.trim();
+    if (Array.isArray(d) && d.length) {
+      var f = d[0] || {}, where = Array.isArray(f.loc) ? f.loc[f.loc.length - 1] : '';
+      return (f.msg ? String(f.msg) : 'invalid input') + (where && where !== 'body' ? ' (' + where + ')' : '');
+    }
+    if (d && typeof d === 'object' && d.message) return String(d.message);
+    return 'HTTP ' + status;
+  }
+  function api(path, opts) {
+    opts = opts || {};
+    var headers = { Accept: 'application/json' };
+    if (/^\/posts\/test(\/|$)/.test(path)) headers['X-Ponder-Session'] = SESSION;
+    if (opts.token) headers['X-Ponder-Admin'] = opts.token;
+    else if (S.admin.token && S.admin.on && /^\/(admin\/|cells(\?|$))/.test(path)) headers['X-Ponder-Admin'] = S.admin.token;
+    var init = { method: opts.method || 'GET', headers: headers, cache: 'no-store', credentials: 'same-origin' };
+    if (opts.body !== undefined) init.body = opts.body;
+    return fetch(BASE + path, init).then(function (r) {
+      return r.text().then(function (t) {
+        var body = null;
+        try { body = t ? JSON.parse(t) : null; } catch (e) { body = null; }
+        if (!r.ok) {
+          var err = new Error(detailText(body, r.status));
+          err.status = r.status;
+          err.retryAfter = num(r.headers.get('Retry-After'));
+          err.admin = !!headers['X-Ponder-Admin'];
+          throw err;
+        }
+        if (body === null) { var e2 = new Error('the server sent something that is not JSON'); e2.status = r.status; throw e2; }
+        return body;
+      });
+    });
+  }
+  function sourceRows() {
+    var meta = {}, out = [], seen = {};
+    var ms = ((S.cells && S.cells.meta && S.cells.meta.sources) || []).filter(function (s) { return s && s.name != null; });
+    ms.forEach(function (s) { meta[s.name] = s; });
+    var hs = ((S.health && S.health.sources) || []).filter(function (s) { return s && s.name != null; });
+    if (!hs.length) hs = ms;
+    var add = function (h) {
+      var name = String(h.name), m = meta[name] || {};
+      if (seen[name]) return;
+      seen[name] = true;
+      if (name === 'reports' || h.kind === 'reports' || m.kind === 'reports') {
+        out.push({ name: name, title: h.title || m.title || 'Resident reports', kind: 'reports', pseudo: true, fresh: true, error: null,
+                   fetched_at: null, last_ok_at: null, url: null, used_for: ['reports'], scored: true, primary_for: ['reports'],
+                   excluded: S.excluded.has(name) });
+        return;
+      }
+      out.push({
+        name: name, title: h.title || h.name, kind: h.kind || m.kind || '',
+        fresh: !!h.fresh, error: h.error, fetched_at: h.fetched_at, last_ok_at: h.last_ok_at,
+        url: h.source_url || h.url, used_for: m.used_for || h.primary_for || [], scored: m.scored !== undefined ? m.scored !== false : !!(h.primary_for && h.primary_for.length),
+        primary_for: h.primary_for || m.used_for || [], excluded: S.excluded.has(name)
+      });
+    };
+    hs.forEach(add);
+    ms.forEach(add);
+    return out;
+  }
+  function sourceTitle(name) { var r = sourceRows().filter(function (x) { return x.name === name; })[0]; return r ? r.title : name; }
+  function excludeQuery(official) {
+    var names = Array.from(S.excluded), known = sourceRows().map(function (r) { return r.name; });
+    if (known.length) names = names.filter(function (n) { return known.indexOf(n) >= 0; });
+    if (official || (!known.length && S.noReportsQuery)) names = names.filter(function (n) { return n !== 'reports'; });
+    return names.length ? '?exclude=' + encodeURIComponent(names.sort().join(',')) : '';
+  }
+
+  function setLive(on, byUser) {
+    S.live = !!on;
+    pstore.set('live', S.live);
+    ++S.gen; ++S.liveGen; clearTimeout(S.timer); S.timer = null; S.refreshing = false; S.missedPoll = false;
+    if (byUser) announce(S.live ? 'Live updates on: getting the newest data.' : 'Live updates paused. The map keeps the data it has.');
+    if (S.live) goLive();
+    else if (!S.cells) load();
+    renderChrome();
+  }
+  function goLive() {
+    var lg = ++S.liveGen;
+    S.refreshing = true;
+    renderLive();
+    if (!S.cells) load();
+    return api('/live/refresh', { method: 'POST' }).then(function (r) { S.lastRefresh = r || null; }, function (e) {
+      S.lastRefresh = { refreshed: false, reason: 'error', error: e && e.message, status: e && e.status };
+    }).then(function () {
+      if (lg !== S.liveGen || !S.live) return;
+      S.refreshing = false;
+      return load();
+    });
+  }
+  function nextDelay() {
+    var base = POLL_MS;
+    var m = S.cells && S.cells.meta, nx = toDate(m && m.next_recompute_at) || toDate(S.health && S.health.next_recompute_at);
+    if (nx) {
+      var t = nx.getTime() - serverNow() + 3000;
+      if (t > 4000 && t < base) base = t;
+    }
+    return base;
+  }
+  function load() {
+    clearTimeout(S.timer); S.timer = null;
+    var gen = ++S.gen;
+    var q = excludeQuery();
+    var jobs = [api('/cells' + q), api('/layers' + excludeQuery(true)), api('/health')];
+    return Promise.allSettled(jobs).then(function (res) {
+      if (gen !== S.gen) return;
+      var c = res[0], l = res[1], h = res[2], delay = null;
+      if (h.status === 'fulfilled' && h.value) {
+        S.health = h.value;
+        var now = toDate(S.health.now);
+        if (now) S.skew = now.getTime() - Date.now();
+      }
+      if (l.status === 'fulfilled' && l.value) S.layersFC = l.value;
+      S.lastLoad = Date.now();
+      if (c.status === 'fulfilled') {
+        S.cells = c.value; S.error = null; S.waiting = false;
+        if (reportsOn()) S.noReportsQuery = false;
+        var sentRep = /(^|,)reports(,|$)/.test(decodeURIComponent(q.replace(/^\?exclude=/, '')));
+        if (!sentRep && S.excluded.has('reports') && !S.reaskedReports &&
+            sourceRows().some(function (r) { return r.name === 'reports'; })) {
+          S.reaskedReports = true;
+          return load();
+        }
+        renderCells();
+        if (S.st) renderFeed();
+      } else {
+        var e = c.reason || {};
+        if (e.status === 503) { S.waiting = true; S.error = null; delay = WAIT_MS; }
+        else if (e.status === 401 && e.admin) {
+          signOut('The server no longer accepts your admin sign-in. Sign in again.', true);
+          return load();
+        } else if (e.status === 400 && /(^|,)reports(,|$)/.test(decodeURIComponent(q.replace(/^\?exclude=/, ''))) && !S.noReportsQuery) {
+          S.noReportsQuery = true;
+          return load();
+        } else if (e.status === 400 && S.excluded.size) {
+          var keepReports = S.excluded.has('reports');
+          S.excluded.clear(); if (keepReports) S.excluded.add('reports');
+          saveExcluded();
+          return load();
+        } else {
+          S.error = (e.status ? 'The server returned an error (' : 'Cannot reach the server (') + ((e && e.message) || 'network error') + ').';
+          delay = RETRY_MS;
+        }
+      }
+      renderMarkers();
+      renderChrome();
+      renderStatus();
+      updateCodeHint();
+      if (S.live) delay = delay || nextDelay();
+      else if (S.cells) delay = null;
+      if (delay) S.timer = setTimeout(pollTick, delay);
+    });
+  }
+  function pollTick() {
+    S.timer = null;
+    if (!S.live && S.cells) return;
+    if (document.visibilityState === 'hidden' && S.cells) { S.missedPoll = true; return; }
+    load();
+    if (S.live && !S.sending) loadSession();
+  }
+
+  function loadSession() {
+    var seq = S.stateSeq;
+    return api('/posts/test').then(function (st) {
+      if (seq !== S.stateSeq || S.sending) return;
+      if (S.postsErr && $('perr').textContent === S.postsErr) showErr('');
+      S.postsErr = null; S.postsOff = false;
+      applyState(st);
+    }, function (e) {
+      if (e && (e.status === 404 || e.status === 405)) { S.postsOff = true; S.postsErr = 'Test posts are not available on this server.'; }
+      else S.postsErr = 'Could not load your test feed (' + ((e && e.message) || 'network error') + ').';
+      renderComposer(); renderStatus();
+    });
+  }
+  function applyState(st) {
+    if (!st || typeof st !== 'object') return;
+    S.st = st;
+    renderFeed(); renderCounters(); renderHelp(); renderComposer(); renderStatus(); renderWording();
+  }
+  function postKey(p) { return 'p:' + p.id + '|' + (p.posted_at || ''); }
+
+  function postErrorText(e) {
+    var s = e && e.status, d = noDot(e && e.message), lim = limits();
+    if (!s) return 'Could not reach the server. Check your connection and try again.';
+    if (s === 400) return 'The post was not accepted: ' + d + '.';
+    if (s === 409) return 'Your test feed is full (' + lim.posts_max + ' posts). Press “Reset my tests” to post more.';
+    if (s === 413) return 'That image is too large. The limit is ' + fmtBytes(lim.image_max_bytes) + '; pick a smaller image.';
+    if (s === 415) return 'That file is not an image the checker can open. Try a JPEG, PNG, WebP or GIF.';
+    if (s === 429) return 'Too many test posts in a short time. Wait ' + (e.retryAfter ? plural(Math.ceil(e.retryAfter), 'second') : 'a minute') + ' and try again.';
+    if (s === 503) return 'The server has not finished loading the official data yet, so posts cannot be checked. Try again in a few seconds.';
+    if (s === 403) return 'The server refused this request: ' + d + '.';
+    if (s === 404 || s === 405) return 'Test posts are not available on this server.';
+    if (s === 422) return 'The server could not read the form: ' + d + '.';
+    return 'The check failed (' + d + '). Try again.';
+  }
+  function showErr(msg) {
+    var el = $('perr');
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  }
+  function clearClientErr() { if (!S.postsOff && !$('perr').hidden) showErr(''); }
+
+  function submitPost(ev) {
+    if (ev) ev.preventDefault();
+    if (S.sending) return;
+    var lim = limits();
+    var text = $('ptext').value.replace(/^\s+|\s+$/g, '');
+    if (!text) { showErr('Type something to check: a post needs 1 to ' + lim.text_max + ' characters.'); $('ptext').focus(); return; }
+    if (text.length > lim.text_max) { showErr('The post is ' + text.length + ' characters long; the limit is ' + lim.text_max + '.'); $('ptext').focus(); return; }
+    var info = codeInfo($('pcode').value);
+    if (!info.ok) { showErr(info.text); $('pcode').focus(); return; }
+    var file = S.file;
+    if (file && file.size > lim.image_max_bytes) { showErr('That image is ' + fmtBytes(file.size) + '. The limit is ' + fmtBytes(lim.image_max_bytes) + '; pick a smaller image.'); return; }
+    if (Date.now() < S.blockedUntil) { showErr('Too many test posts in a short time. Wait ' + plural(Math.ceil((S.blockedUntil - Date.now()) / 1000), 'second') + ' and try again.'); return; }
+
+    var fd = new FormData();
+    fd.append('text', text);
+    fd.append('location_code', info.empty ? '' : String(info.code));
+    if (file) fd.append('image', file, file.name || 'image');
+
+    showErr('');
+    S.sending = true;
+    S.stateSeq++;
+    var url = S.fileURL;
+    if (file) { S.file = null; S.fileURL = null; showPreview(); }
+    $('ptext').readOnly = true;
+    var nextN = num(S.st && S.st.next_n);
+    S.pending = {
+      key: 'pending:' + Date.now(), id: nextN ? 'test_' + nextN : 'test_…', author: nextN ? 'test_' + nextN : 'test_…',
+      text: text, location_code: info.empty ? null : info.code, location_label: info.label, location: info.loc,
+      posted_at: new Date(serverNow()).toISOString(), image: file ? { name: file.name, size: file.size } : null, thumb: file ? url : null
+    };
+    renderFeed(); renderComposer();
+    $('feedcol').scrollTop = 0;
+    announce('Checking your post…');
+
+    api('/posts/test', { method: 'POST', body: fd }).then(function (r) {
+      var post = r && r.post, pend = S.pending;
+      S.pending = null;
+      if (post) {
+        var key = postKey(post);
+        if (file && url) S.thumbs.set(key, url);
+        var rec = pend && feedEls.get(pend.key);
+        if (rec) { feedEls.delete(pend.key); feedEls.set(key, rec); }
+      } else {
+        if (pend) dropPendingEl(pend.key);
+        if (url) { try { URL.revokeObjectURL(url); } catch (e) { } }
+      }
+      S.sending = false;
+      $('ptext').readOnly = false;
+      $('ptext').value = ''; updateCount();
+      if (r && r.state) applyState(r.state); else { renderFeed(); renderComposer(); }
+      if (post && reportsOn()) load();
+      if (post && adminView()) loadAdmin();
+      if (post) announce((post.author || post.id) + ': ' + (post.tag || (wasChecked(post) ? 'no claim to check' : 'not checked')) + (post.limited ? ', reach limited' : '') + (post.note ? '. ' + post.note : ''));
+      if (isMobile()) $('psend').focus({ preventScroll: true }); else $('ptext').focus({ preventScroll: true });
+    }, function (e) {
+      var pend = S.pending;
+      S.pending = null; S.sending = false;
+      $('ptext').readOnly = false;
+      if (pend) dropPendingEl(pend.key);
+      if (file) {
+        if (!S.file) { S.file = file; S.fileURL = url; showPreview(); }
+        else if (url) { try { URL.revokeObjectURL(url); } catch (e2) { } }
+      }
+      if (e && e.status === 429) S.blockedUntil = Date.now() + 1000 * (e.retryAfter || 30);
+      if (e && (e.status === 404 || e.status === 405)) S.postsOff = true;
+      renderFeed(); renderComposer();
+      showErr(postErrorText(e));
+      announce(postErrorText(e));
+      $('psend').focus({ preventScroll: true });
+    });
+  }
+
+  function resetTests() {
+    if (S.sending) return;
+    showErr('');
+    $('preset-tests').disabled = true;
+    S.stateSeq++;
+    api('/posts/test/reset', { method: 'POST' }).then(function (st) {
+      S.thumbs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) { } });
+      S.thumbs.clear();
+      applyState(st);
+      var nx = num(st && st.next_n);
+      if (reportsOn()) announce('Your test posts are hidden from your feed. Reports that still count stay on the map until they expire or an admin ends them.' + (nx ? ' The next post is test_' + nx + '.' : ''));
+      else announce('Your test feed is cleared. The next post is test_' + (nx || 1) + '.');
+    }, function (e) {
+      renderComposer();
+      showErr(e && e.status ? 'Could not reset your tests: ' + noDot(e.message) + '.' : 'Could not reach the server to reset your tests. Try again.');
+    });
+  }
+
+  function updateCount() {
+    var lim = limits(), n = $('ptext').value.length, el = $('pcount');
+    el.textContent = n + ' / ' + lim.text_max + ' characters';
+    el.classList.toggle('warn', n >= lim.text_max - 50 && n < lim.text_max);
+    el.classList.toggle('full', n >= lim.text_max);
+  }
+  function ranges() { return Array.isArray(S.ranges) && S.ranges.length ? S.ranges : DEFAULT_RANGES; }
+  function rangeOf(n) {
+    var rs = ranges();
+    for (var i = 0; i < rs.length; i++) if (n >= num(rs[i].from) && n <= num(rs[i].to)) return rs[i];
+    return null;
+  }
+  function isLocalRange(r) { return !!r && (r.local === true || r.zone === 'A'); }
+  function cellCode(id) {
+    var h = hexes.get(id), p = h && h.props;
+    var c = p ? num(p.location_code) : null;
+    if (c === null) c = num(S.byCell[id]);
+    return c;
+  }
+  function codeCell(n) { return S.codeIndex[n] || null; }
+  function codeInfo(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: true, empty: true, code: null, label: 'Location unknown (checked as outside Florida)', loc: { local: false, zone: 'OUT' } };
+    if (!/^\d+$/.test(s) || +s < 100 || +s > 999) return { ok: false, text: 'A location code is a number from 100 to 999. Leave it empty if the place is unknown.' };
+    var n = +s, r = rangeOf(n), local = isLocalRange(r), cell = local ? codeCell(n) : null;
+    var h = cell && hexes.get(cell), p = h ? h.props : null;
+    var street = p && p.street ? p.street : null;
+    var label = r ? (local ? 'Zone ' + (r.zone || 'A') + ', local' + (street ? ', ' + street : '') : r.label) : 'Unknown range';
+    return { ok: true, empty: false, code: n, range: r, local: local, cell: cell, props: p, street: street, label: label,
+             loc: { code: n, local: local, zone: r ? r.zone : null, cell: cell, street: street } };
+  }
+  function updateCodeHint() {
+    var el = $('pcode-hint'), inp = $('pcode'), info = codeInfo(inp.value);
+    inp.classList.toggle('bad', !info.ok);
+    el.classList.toggle('bad', !info.ok);
+    if (!info.ok) { el.textContent = info.text; setTarget(null); return; }
+    if (info.empty) {
+      el.innerHTML = 'No code: the checker treats the author as <b>outside Florida</b> (zone OUT). Pick a hexagon or a preset to set one.';
+      setTarget(null); return;
+    }
+    var r = info.range, html = '<code>' + esc(info.code) + '</code> &middot; ';
+    if (info.local) {
+      html += '<span class="loc-local">' + esc(info.label) + '</span>';
+      var s = info.props ? scoreInt(info.props.score) : null;
+      if (info.cell) html += ' &middot; ' + (s === null ? 'hexagon has no score' : 'hexagon danger ' + s + '/10') + ' (outlined on the map)';
+      else if (S.cells) html += ' &middot; <span>no hexagon has this code</span>';
+    } else {
+      html += esc(r ? r.label : 'unknown range') + ' &middot; not local';
+    }
+    el.innerHTML = html;
+    setTarget(info.local ? info.cell : null, info.code);
+  }
+  function setCode(code, how) {
+    var inp = $('pcode');
+    inp.value = code == null ? '' : String(code);
+    updateCodeHint();
+    clearClientErr();
+    inp.classList.remove('flash'); void inp.offsetWidth; inp.classList.add('flash');
+    if (how === 'map' || how === 'popup') {
+      announce(code == null ? 'Location cleared.' : 'Location code ' + code + ' set for your test post.');
+      if (isMobile() && how === 'popup') { try { $('composer').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } }
+    }
+  }
+  function setPick(on) {
+    if (S.pick && !on) announce('Pick mode off.');
+    S.pick = !!on;
+    $('pick').setAttribute('aria-pressed', String(S.pick));
+    $('mapbox').classList.toggle('picking', S.pick);
+    if (S.pick) {
+      if (S.mapMin) setMapMin(false);
+      if (isMobile()) { try { $('mapdock').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { } }
+      announce('Pick mode: click a hexagon on the map to use its location code. Press Escape to cancel.');
+    }
+    renderMapNotes();
+  }
+  function renderPresets() {
+    var html = ranges().map(function (r) {
+      var z = String(r.zone || ''), local = isLocalRange(r);
+      var code = local ? null : (PRESET_CODE[z] || num(r.from));
+      var name = PRESET_NAME[z] || z || 'Range';
+      var tip = r.label + ' (codes ' + r.from + '–' + r.to + ')' + (local ? ': pick a hexagon on the map' : ': uses ' + code);
+      return '<button type="button" class="chipbtn" ' + (local ? 'data-preset-pick="1"' : 'data-preset="' + esc(code) + '"') + ' title="' + esc(tip) + '">' +
+        esc(name) + (local ? ' (pick)' : ' <b>' + esc(code) + '</b>') + '</button>';
+    }).join('') + '<button type="button" class="chipbtn" data-preset="" title="No location: checked as outside Florida (zone OUT)">Unknown</button>';
+    var box = $('presets');
+    if (box.getAttribute('data-html') !== html) { box.innerHTML = html; box.setAttribute('data-html', html); }
+  }
+  function renderComposer() {
+    var lim = limits(), st = S.st || {}, n = ((st.feed) || []).length, next = num(st.next_n);
+    $('comp-sub').innerHTML = 'Your posts appear as <code>test_1</code>, <code>test_2</code>, &hellip;' +
+      (next ? ' &middot; next: <code>test_' + esc(next) + '</code>' : '');
+    $('ptext').setAttribute('maxlength', String(lim.text_max));
+    var off = S.postsOff;
+    $('psend').disabled = S.sending || off;
+    $('psend').textContent = S.sending ? 'Checking…' : 'Check post';
+    $('psend').setAttribute('aria-busy', String(S.sending));
+    $('preset-tests').disabled = S.sending || off || (n === 0 && !S.pending);
+    if (S.postsErr && !$('perr').textContent) showErr(S.postsErr);
+    updateCount();
+    renderPresets();
+  }
+
+  function pickFile(f) {
+    clearFile(true);
+    if (!f) return;
+    var lim = limits();
+    if (f.size > lim.image_max_bytes) {
+      showErr('That image is ' + fmtBytes(f.size) + '. The limit is ' + fmtBytes(lim.image_max_bytes) + '; pick a smaller image.');
+      $('pimg').value = '';
+      return;
+    }
+    if (f.type && !/^image\//i.test(f.type)) {
+      showErr('That file is not an image. Pick a JPEG, PNG, WebP or GIF.');
+      $('pimg').value = '';
+      return;
+    }
+    showErr('');
+    S.file = f;
+    try { S.fileURL = URL.createObjectURL(f); } catch (e) { S.fileURL = null; }
+    showPreview();
+  }
+  function showPreview() {
+    var prev = $('pimg-prev'), f = S.file;
+    if (!f) {
+      prev.innerHTML = ''; prev.hidden = true;
+      $('pimg').value = '';
+      $('pimg-btn-txt').textContent = 'Add image';
+      return;
+    }
+    prev.innerHTML = (S.fileURL ? '<img src="' + esc(S.fileURL) + '" alt="Preview of the picked image">' : '<span class="noprev">no preview</span>') +
+      '<span class="pv-meta">' + esc(f.name || 'image') + '<small>' + esc(fmtBytes(f.size)) + '</small></span>' +
+      '<button type="button" class="cbtn" id="pimg-rm" aria-label="Remove the image ' + esc(f.name || '') + '">Remove</button>';
+    var im = prev.querySelector('img');
+    if (im) im.addEventListener('error', function () { im.outerHTML = '<span class="noprev">no preview in this browser</span>'; });
+    prev.hidden = false;
+    $('pimg-btn-txt').textContent = 'Change image';
+  }
+  function clearFile(revoke) {
+    if (revoke && S.fileURL) { try { URL.revokeObjectURL(S.fileURL); } catch (e) { } }
+    S.file = null; S.fileURL = null;
+    showPreview();
+  }
+
+  var map = null, hexLayer = null, labelLayer = null, pinLayer = null, flagLayer = null, markerLayer = null, tiles = null;
+  var flagRenderer = null, lineRenderer = null, targetLayer = null;
+  var hexes = new Map();
+  var pins = new Map();
+  var openId = null;
+  var tileStats = { ok: 0, err: 0, timer: null };
+
+  function bboxBounds(b) { return L.latLngBounds([[b[1], b[0]], [b[3], b[2]]]); }
+  function fitBox(b) { if (map) map.fitBounds(bboxBounds(b), { padding: [8, 8] }); }
+
+  function initMap() {
+    if (!LOK) {
+      $('map').innerHTML = '<p class="maperr">The map library could not be loaded. Scores are still available as data at <a href="cells">cells</a>.</p>';
+      return;
+    }
+    map = L.map('map', { zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 12, maxZoom: 19, keyboard: true, attributionControl: true, zoomControl: false });
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
+    map.createPane('lines').style.zIndex = 430;
+    map.createPane('hexlabels').style.zIndex = 440;
+    map.createPane('target').style.zIndex = 445;
+    map.createPane('flags').style.zIndex = 450;
+    map.createPane('places').style.zIndex = 460;
+    map.createPane('flaglabels').style.zIndex = 470;
+    map.createPane('pins').style.zIndex = 650;
+    ['hexlabels', 'target', 'places', 'flaglabels'].forEach(function (p) { map.getPane(p).style.pointerEvents = 'none'; });
+    flagRenderer = L.svg({ pane: 'flags' });
+    lineRenderer = L.svg({ pane: 'lines' });
+    if (S.mapMin) S.needFit = true;
+    fitBox(DEFAULT_BBOX);
+    map.setMaxBounds(bboxBounds(DEFAULT_BBOX).pad(1.5));
+
+    hexLayer = L.layerGroup().addTo(map);
+    labelLayer = L.layerGroup();
+    markerLayer = L.layerGroup().addTo(map);
+    flagLayer = L.layerGroup().addTo(map);
+    pinLayer = L.layerGroup().addTo(map);
+    targetLayer = L.layerGroup().addTo(map);
+    PLACES.forEach(function (p) {
+      L.marker([p.lat, p.lon], { pane: 'places', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'lbl0', html: '<span class="place">' + esc(p.name) + '</span>', iconSize: [0, 0] }) }).addTo(map);
+    });
+    map.on('zoomend', syncLabels);
+    map.on('popupopen', function () { $('mapbox').classList.add('popup-open'); });
+    map.on('popupclose', function (e) {
+      $('mapbox').classList.remove('popup-open');
+      if (openId && hexes.has(openId) && e.popup === hexes.get(openId).layer.getPopup()) {
+        var h = hexes.get(openId);
+        h.layer.setStyle(hexStyle(h.props));
+        openId = null;
+        setHash(null);
+      }
+    });
+    setBasemap(S.basemap);
+
+    var Toggle = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function () {
+        var d = L.DomUtil.create('div', 'ctl');
+        d.innerHTML =
+          '<label><input type="checkbox" id="help-toggle"' + (S.helpOn ? ' checked' : '') + '> Help-needed layer</label>' +
+          '<small id="help-sub">pins from checked posts</small>' +
+          '<label><input type="checkbox" id="mk-toggle"' + (S.markers ? ' checked' : '') + '> Markers</label>' +
+          '<small>incidents, outages, gauges, reports</small>' +
+          '<label><input type="checkbox" id="base-toggle"' + (S.basemap ? ' checked' : '') + '> Basemap</label>' +
+          '<small>OpenStreetMap tiles</small>';
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.disableScrollPropagation(d);
+        return d;
+      }
+    });
+    map.addControl(new Toggle());
+    $('help-toggle').addEventListener('change', function (e) { S.helpOn = e.target.checked; store.set('help', S.helpOn); renderHelp(); });
+    $('mk-toggle').addEventListener('change', function (e) { S.markers = e.target.checked; pstore.set('markers', S.markers); renderMarkers(); });
+    $('base-toggle').addEventListener('change', function (e) { S.basemap = e.target.checked; store.set('basemap', S.basemap); setBasemap(S.basemap); renderMapNotes(); });
+
+    var Legend = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var d = L.DomUtil.create('div', 'ctl legend');
+        var ramp = RAMP.map(function (c, i) { return '<span style="background:' + c + ';color:' + inkOn(i + 1) + '">' + (i + 1) + '</span>'; }).join('');
+        var open = pstore.get('legend', !isMobile()) !== false;
+        d.innerHTML = '<details id="lg-details"' + (open ? ' open' : '') + '><summary>Legend</summary>' +
+          '<div class="lg-title">Danger score <small id="lg-sub"></small></div>' +
+          '<div class="lg-ramp" aria-hidden="true">' + ramp + '</div>' +
+          '<div class="lg-bands" aria-hidden="true"><span style="grid-column:span 3">Low</span><span style="grid-column:span 3">Moderate</span>' +
+          '<span style="grid-column:span 2">High</span><span style="grid-column:span 2">Extreme</span></div>' +
+          '<p class="sr-only">Scores 1 to 3 are low, 4 to 6 moderate, 7 and 8 high, 9 and 10 extreme. Colours run from green (1) to dark red (10).</p>' +
+          '<div class="lg-keys"><span><i class="sw sw-nodata"></i>No data</span><span><i class="sw sw-low"></i>Low confidence</span></div>' +
+          '<div class="lg-keys"><span><i class="sw-pin">7</i>Help 1-10</span><span><i class="sw-pin pend">2</i>pending</span><span><i class="sw-tgt"></i>your test location</span></div>' +
+          '<div class="lg-markers" id="lg-markers" hidden></div>' +
+          '<div class="lg-rule" id="lg-rule" hidden></div></details>';
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.disableScrollPropagation(d);
+        return d;
+      }
+    });
+    map.addControl(new Legend());
+    $('lg-details').addEventListener('toggle', function () { pstore.set('legend', $('lg-details').open); });
+
+    var onResize = function () {
+      if (!map || S.mapMin) return;
+      map.invalidateSize({ pan: false });
+      var o = popupOpts();
+      hexes.forEach(function (h) { var p = h.layer.getPopup(); if (p) Object.assign(p.options, o); });
+      if (openId && hexes.has(openId)) refreshOpenPopup(false);
+    };
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe($('mapbox'));
+    else window.addEventListener('resize', onResize);
+  }
+
+  function setBasemap(on) {
+    if (!map) return;
+    clearTimeout(tileStats.timer);
+    if (tiles) { map.removeLayer(tiles); tiles = null; }
+    S.tilesFailed = false;
+    if (!on) return;
+    tileStats.ok = 0; tileStats.err = 0;
+    tiles = L.tileLayer(TILE_URL, {
+      maxZoom: 19, errorTileUrl: BLANK,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+    });
+    tiles.on('tileload', function () { tileStats.ok++; });
+    tiles.on('tileerror', function () { tileStats.err++; if (tileStats.ok === 0 && tileStats.err >= 3) tileFallback(); });
+    tiles.addTo(map);
+    tileStats.timer = setTimeout(function () { if (tiles && tileStats.ok === 0 && !S.mapMin) tileFallback(); }, 12000);
+  }
+  function tileFallback() {
+    if (!tiles) return;
+    clearTimeout(tileStats.timer);
+    map.removeLayer(tiles); tiles = null;
+    S.tilesFailed = true;
+    renderMapNotes();
+  }
+
+  function hexLatLngs(id, geom) {
+    if (H3OK) {
+      try { var b = window.h3.cellToBoundary(id); if (b && b.length >= 5) return b; } catch (e) { }
+    }
+    if (geom && geom.type === 'Polygon' && geom.coordinates && geom.coordinates[0]) {
+      return geom.coordinates[0].map(function (c) { return [c[1], c[0]]; });
+    }
+    return null;
+  }
+  function isLow(p) { return !!(p.confidence && p.confidence.label === 'Low'); }
+  function hexStyle(p) {
+    var s = scoreInt(p.score), low = isLow(p);
+    if (s === null) {
+      return { fill: true, fillColor: 'url(#nodata-hatch)', fillOpacity: 0.85, color: '#5f6368', weight: low ? 1.5 : 1, opacity: 0.9, dashArray: low ? '5 4' : null };
+    }
+    return { fill: true, fillColor: RAMP[s - 1], fillOpacity: low ? 0.3 : 0.62, color: low ? '#222222' : '#ffffff', weight: low ? 1.6 : 1,
+             opacity: low ? 0.95 : 0.85, dashArray: low ? '5 4' : null };
+  }
+  var SELECTED = { color: '#000000', weight: 3.5, opacity: 1, dashArray: null };
+  function labelIcon(p) {
+    var s = scoreInt(p.score);
+    var html = s === null
+      ? '<span class="hexlbl" style="background:#e6e6e6;color:#111">&ndash;</span>'
+      : '<span class="hexlbl" style="background:' + RAMP[s - 1] + ';color:' + inkOn(s) + '">' + s + '</span>';
+    return L.divIcon({ className: 'lbl0', html: html, iconSize: [0, 0] });
+  }
+  function popupOpts() {
+    var w = window.innerWidth, hgt = (map && map.getSize().y) || 500, mob = isMobile();
+    return { maxWidth: Math.min(340, w - 40), minWidth: Math.min(280, w - 52), maxHeight: Math.max(200, hgt - (mob ? 62 : 70)),
+             autoPanPadding: mob ? [6, 6] : [12, 12] };
+  }
+
+  function renderCells() {
+    if (!S.cells) return;
+    var fc = S.cells, seen = new Set(), idx = {};
+    (fc.features || []).forEach(function (f) {
+      var p = f.properties || {}, id = String(p.h3 || f.id || '');
+      if (!id) return;
+      var codes = Array.isArray(p.location_codes) ? p.location_codes : [];
+      codes.forEach(function (c) { var n = num(c); if (n !== null && !idx[n]) idx[n] = id; });
+      var lc = num(p.location_code);
+      if (lc !== null && !idx[lc]) idx[lc] = id;
+    });
+    Object.keys(S.byCell).forEach(function (cell) { var n = num(S.byCell[cell]); if (n !== null && !idx[n]) idx[n] = cell; });
+    S.codeIndex = idx;
+    var rix = {};
+    (fc.features || []).forEach(function (f) {
+      var p = f.properties || {}, cell = String(p.h3 || f.id || '');
+      (Array.isArray(p.reports) ? p.reports : []).forEach(function (r) {
+        if (!r || typeof r !== 'object' || r.id == null) return;
+        var k = String(r.id), e = rix[k];
+        if (!e) e = rix[k] = { cells: [], subscore: r.subscore, points: r.points, until: r.until, status: r.status, topic: r.topic, tag: r.tag };
+        if (cell && e.cells.indexOf(cell) < 0) e.cells.push(cell);
+        if (num(r.points) !== null && (num(e.points) === null || num(r.points) > num(e.points))) e.points = r.points;
+      });
+    });
+    S.reportIndex = rix;
+    if (!map) return;
+    (fc.features || []).forEach(function (f) {
+      var p = f.properties || {}, id = String(p.h3 || f.id || '');
+      if (!id) return;
+      seen.add(id);
+      var h = hexes.get(id);
+      if (!h) {
+        var ll = hexLatLngs(id, f.geometry);
+        if (!ll) return;
+        var layer = L.polygon(ll, hexStyle(p));
+        var c = Array.isArray(p.centroid) && p.centroid.length === 2 ? [p.centroid[1], p.centroid[0]] : layer.getBounds().getCenter();
+        h = { layer: layer, props: p, center: c, label: null, key: null, ll: ll };
+        layer.bindPopup(function () { return popupHTML(hexes.get(id).props); }, popupOpts());
+        layer.on('popupopen', function () { openId = id; layer.setStyle(SELECTED); layer.bringToFront(); setHash(id); });
+        layer.on('click', function () { onHexClick(id); });
+        layer.addTo(hexLayer);
+        hexes.set(id, h);
+      } else {
+        h.props = p;
+        if (h.layer.isPopupOpen()) h.layer.setStyle(SELECTED);
+        else h.layer.setStyle(hexStyle(p));
+      }
+      var key = String(p.score);
+      if (h.key !== key) {
+        if (!h.label) { h.label = L.marker(h.center, { icon: labelIcon(p), interactive: false, keyboard: false, pane: 'hexlabels' }); h.label.addTo(labelLayer); }
+        else h.label.setIcon(labelIcon(p));
+        h.key = key;
+      }
+      var el = h.layer.getElement && h.layer.getElement();
+      if (el) {
+        var s = scoreInt(p.score), code = cellCode(id);
+        el.setAttribute('aria-label', (s === null ? 'Hexagon with no data' : 'Hexagon danger score ' + s + ', ' + (BAND_TEXT[p.band] || '')) +
+          (code !== null ? ', location code ' + code : ''));
+      }
+    });
+    hexes.forEach(function (h, id) {
+      if (!seen.has(id)) { hexLayer.removeLayer(h.layer); if (h.label) labelLayer.removeLayer(h.label); hexes.delete(id); }
+    });
+    var m = fc.meta || {};
+    if (!S.fitted) {
+      S.fitted = true;
+      if (Array.isArray(m.bbox) && m.bbox.length === 4) {
+        map.setMaxBounds(bboxBounds(m.bbox).pad(1.5));
+        if (!S.mapMin) fitBox(m.bbox);
+        S.bbox = m.bbox;
+      }
+    }
+    syncLabels();
+    refreshOpenPopup(false);
+    renderHelp();
+    if (S.pendingCell) {
+      var target = hexes.get(S.pendingCell);
+      S.pendingCell = null;
+      if (target && !S.mapMin) target.layer.openPopup(target.center);
+    }
+  }
+  function syncLabels() {
+    if (!map) return;
+    var want = map.getZoom() >= LABEL_ZOOM;
+    if (want && !map.hasLayer(labelLayer)) labelLayer.addTo(map);
+    if (!want && map.hasLayer(labelLayer)) map.removeLayer(labelLayer);
+  }
+  function openWorst() {
+    var best = null;
+    hexes.forEach(function (h) {
+      var s = num(h.props.score);
+      if (s !== null && (!best || s > num(best.props.score) || (s === num(best.props.score) && num(h.props.hazard) > num(best.props.hazard)))) best = h;
+    });
+    if (best) { map.panTo(best.center); best.layer.openPopup(best.center); }
+  }
+  function setHash(id) {
+    try {
+      var hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+      if (id) hs.set('cell', id); else hs.delete('cell');
+      var s = hs.toString();
+      history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
+    } catch (e) { }
+  }
+  function onHexClick(id) {
+    var empty = !$('pcode').value.trim();
+    if (!S.pick && !empty) return;
+    var code = cellCode(id);
+    if (code === null) {
+      if (S.pick) announce('This hexagon has no location code yet.');
+      return;
+    }
+    var was = S.pick;
+    if (S.pick) setPick(false);
+    setCode(code, was ? 'map' : 'auto');
+    if (was) announce('Location code ' + code + ' set for your test post.');
+  }
+
+  var targetSig = null;
+  function setTarget(cell, code) {
+    if (!map || !targetLayer) return;
+    var sig = cell ? cell + '|' + code : null;
+    if (sig === targetSig) return;
+    targetSig = sig;
+    targetLayer.clearLayers();
+    if (!cell) return;
+    var h = hexes.get(cell), ll = h ? h.ll : hexLatLngs(cell, null);
+    if (!ll) return;
+    L.polygon(ll, { pane: 'target', interactive: false, fill: false, color: '#111111', weight: 3.5, opacity: 1, dashArray: '7 5' }).addTo(targetLayer);
+    var c = h ? h.center : L.polygon(ll).getBounds().getCenter();
+    L.marker(c, { pane: 'target', interactive: false, keyboard: false,
+      icon: L.divIcon({ className: 'lbl0', html: '<span class="tgtlbl">test ' + esc(code) + '</span>', iconSize: [0, 0] }) }).addTo(targetLayer);
+  }
+
+  function setMapMin(on, quiet) {
+    S.mapMin = !!on;
+    pstore.set('map_min', S.mapMin);
+    document.body.classList.toggle('map-min', S.mapMin);
+    if (S.mapMin && S.pick) setPick(false);
+    if (S.mapMin && map) map.closePopup();
+    renderDock();
+    if (map) {
+      var after = function () {
+        if (S.mapMin) return;
+        map.invalidateSize({ pan: false });
+        if (S.needFit) { S.needFit = false; fitBox(S.bbox || DEFAULT_BBOX); }
+        if (S.basemap && !tiles && !S.tilesFailed) setBasemap(true);
+      };
+      after();
+      requestAnimationFrame(function () { requestAnimationFrame(after); });
+    }
+    if (!quiet) announce(S.mapMin ? 'Map minimized to the bottom-left corner.' : 'Map restored.');
+  }
+  function renderDock() {
+    var m = (S.cells && S.cells.meta) || {}, mx = num(m.max_score), s = scoreInt(mx);
+    var chip = s === null ? '<span class="sc" style="background:#e6e6e6">&ndash;</span>'
+      : '<span class="sc" style="background:' + RAMP[s - 1] + ';color:' + inkOn(s) + '">' + s + '</span>';
+    $('maptitle').textContent = S.mapMin ? 'Map' : 'Danger map';
+    var worst = '<button type="button" class="worst" data-worst="1" aria-label="Highest score ' + (s === null ? 'unknown' : s) + ': open that hexagon">highest score ' + chip + '</button>';
+    var what = !S.cells ? '' : reportsShown() ? 'official data + resident reports' : 'official data only';
+    $('docksum').innerHTML = (S.mapMin ? '&middot; ' : '') + worst + (S.mapMin || !what ? '' : '<span class="extra"> &middot; ' + what + '</span>');
+    var b = $('mapmin');
+    b.innerHTML = S.mapMin ? I_UP + 'Restore map' : I_DOWN + 'Minimize map';
+    b.setAttribute('aria-expanded', String(!S.mapMin));
+    b.setAttribute('aria-label', S.mapMin ? 'Restore the map' : 'Minimize the map to the bottom-left corner');
+  }
+
+  function subUnavailableText(key, sub) {
+    var detail = String(sub.detail || '');
+    var off = /unchecked/i.test(detail) || sourceRows().some(function (r) { return r.excluded && r.primary_for.indexOf(key) >= 0; });
+    return off ? { cls: 'off', text: 'not used (unchecked)' } : { cls: 'na', text: 'stale / no data' };
+  }
+  function codeRuns(list) {
+    var ns = (list || []).map(num).filter(function (x) { return x !== null; }).sort(function (a, b) { return a - b; });
+    var out = [], i = 0;
+    while (i < ns.length) {
+      var j = i;
+      while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++;
+      out.push(j > i ? ns[i] + '–' + ns[j] : String(ns[i]));
+      i = j + 1;
+    }
+    return out.join(', ');
+  }
+  function reportActive(r) {
+    var st = lower(r && r.status) || 'active', d = toDate(r && r.until);
+    return st === 'active' && (!d || d.getTime() > serverNow());
+  }
+  function activeReports(p) { return (Array.isArray(p && p.reports) ? p.reports : []).filter(function (r) { return r && typeof r === 'object' && reportActive(r); }); }
+  function subReports(p) {
+    var subs = (p && p.subscores) || {}, out = [];
+    Object.keys(subs).forEach(function (k) {
+      var r = subs[k] && subs[k].reports;
+      if (r && typeof r === 'object' && reportActive({ until: r.until })) out.push([k, subs[k], r]);
+    });
+    return out;
+  }
+  function reportCount(p) {
+    var a = activeReports(p).length;
+    if (a) return a;
+    return subReports(p).reduce(function (n, x) { return n + (Array.isArray(x[2].posts) ? x[2].posts.length : 1); }, 0);
+  }
+  function subReportNote(r) {
+    var n = Array.isArray(r.posts) ? r.posts.length : null, pts = num(r.points);
+    var head = n ? plural(n, 'resident report') : 'Resident reports';
+    if (r.raised === false) return esc(head) + (pts !== null ? ' (' + esc(fmt1(pts)) + '/10)' : '') +
+      (n === 1 ? ' is below the official value, so it does not raise it' : ' are below the official value, so they do not raise it');
+    return 'Includes ' + esc(n ? head : 'resident reports') + (pts !== null ? ' (' + esc(fmt1(pts)) + '/10)' : '') + (r.until ? ', until ' + esc(untilLabel(r.until)) : '');
+  }
+  function reportsRaised(p) {
+    if (num(p.official_score) !== null && num(p.score) !== null && num(p.score) !== num(p.official_score)) return true;
+    return subReports(p).some(function (x) { return x[2].raised !== false; });
+  }
+  function popupHTML(p) {
+    if (!p) return '';
+    var s = scoreInt(p.score), band = String(p.band || (s === null ? 'no_data' : ''));
+    var m = (S.cells && S.cells.meta) || {}, id = String(p.h3 || '');
+    var code = num(p.location_code);
+    if (code === null) code = num(S.byCell[id]);
+    var out = [];
+    out.push('<div class="pop"><div class="pop-head">');
+    if (s === null) out.push('<span class="pop-score nodata" aria-hidden="true">n/a</span>');
+    else out.push('<span class="pop-score" style="background:' + RAMP[s - 1] + ';color:' + inkOn(s) + '" aria-hidden="true">' + s + '</span>');
+    var nRep = reportCount(p), raised = nRep > 0 && reportsRaised(p);
+    out.push('<div><div class="pop-band">' + esc(BAND_TEXT[band] || band) + '</div><div class="pop-sub">' +
+      (s === null ? 'No score: no fresh data for this hexagon' : 'Danger score ' + s + ' of 10 (' + (raised ? 'includes resident reports' : 'official data only') + ')') + '</div></div></div>');
+
+    out.push('<div class="pop-code"><div><span class="k">Location code</span>');
+    if (code !== null) out.push('<span class="code-big">' + esc(code) + '</span>');
+    else out.push('<span class="code-none">none for this hexagon</span>');
+    if (p.street) out.push('<span class="street">' + esc(p.street) + '</span>');
+    out.push('</div>' + (code !== null ? '<button type="button" class="pbtn" data-pa="copy" data-copy="' + esc(code) + '" aria-label="Copy location code ' + esc(code) + '">Copy</button>' : '') + '</div>');
+
+    out.push('<div class="pop-next" style="border-left-color:' + (s === null ? '#5f6368' : RAMP[s - 1]) + '"><span class="k">What to do</span>' + esc(p.next_step || '') + '</div>');
+    var t = p.top_factor, line = null;
+    if (t && t.label && t.value != null) line = t.label + ' ' + fmt1(num(t.value) || 0) + '/10' + (t.detail ? ' – ' + t.detail : '');
+    else if (t && t.floor) line = String(t.floor);
+    else if (s !== null) line = 'none; no hazard is raising this score';
+    if (line) out.push('<p class="pop-line" title="' + esc('Top factor: ' + line) + '"><span class="k2">Top factor:</span> ' + esc(line) + '</p>');
+    if (nRep) out.push('<p class="pop-line pop-rep"><span class="k2">Includes ' + esc(plural(nRep, 'resident report')) + '</span>' +
+      (raised ? '' : ' (official values are higher)') + '</p>');
+    var cf = p.confidence || {};
+    out.push('<p class="pop-line"><span class="k2">Confidence:</span> <b class="conf-' + esc(cf.label) + '">' + esc(cf.label || 'unknown') + '</b>' +
+      (cf.label === 'Low' ? ' (check official sources)' : '') +
+      (m.computed_at ? ' &middot; updated ' + agoSpan(m.computed_at) : '') + '</p>');
+    out.push('<div class="pop-acts"><button type="button" class="pbtn" data-pa="adv" aria-expanded="' + S.advanced + '">' + (S.advanced ? 'Hide advanced' : 'Advanced') + '</button>' +
+      (code !== null ? '<button type="button" class="pbtn pbtn-main" data-pa="use" data-use="' + esc(code) + '">Use as test location</button>' : '') + '</div>');
+    if (S.advanced) out.push(advancedHTML(p, code));
+    out.push('</div>');
+    return out.join('');
+  }
+  function advancedHTML(p, code) {
+    var out = ['<div class="pop-adv">'];
+    out.push('<div class="subs">');
+    var subs = p.subscores || {};
+    var keys = SUB_ORDER.filter(function (k) { return subs[k]; }).concat(Object.keys(subs).filter(function (k) { return SUB_ORDER.indexOf(k) < 0; }));
+    keys.forEach(function (k) {
+      var sub = subs[k] || {}, v = num(sub.value), w = num(sub.weight);
+      var lab = esc(sub.label || SUB_LABEL[k] || k) + (k === 'reports' ? ' <small>counts only in the max</small>' : w !== null ? ' <small>weight ' + Math.round(w * 100) + '%</small>' : '');
+      out.push('<div class="sub">');
+      if (v === null || sub.available === false) {
+        var u = k === 'reports' ? { cls: 'off', text: S.excluded.has('reports') ? 'not used (unchecked)' : 'none now' } : subUnavailableText(k, sub);
+        out.push('<div class="sub-top"><span class="sub-label">' + lab + '</span><span class="sub-val ' + u.cls + '">' + u.text + '</span></div>');
+        out.push('<div class="bar na" role="img" aria-label="' + esc(sub.label || k) + ': ' + u.text + '"></div>');
+      } else {
+        var pct = Math.max(0, Math.min(100, v * 10));
+        var note = sub.fresh === false ? ' <small>(modifier only)</small>' : '';
+        out.push('<div class="sub-top"><span class="sub-label">' + lab + note + '</span><span class="sub-val">' + esc(fmt1(v)) + '<small style="font-weight:400;color:#5f6368">/10</small></span></div>');
+        out.push('<div class="bar" role="img" aria-label="' + esc(sub.label || k) + ' ' + esc(fmt1(v)) + ' of 10"><span style="width:' + pct + '%;background:' + (v > 0 ? rampFor(Math.max(1, v)) : 'transparent') + '"></span></div>');
+      }
+      var rr = sub.reports && typeof sub.reports === 'object' ? sub.reports : null;
+      if (sub.detail) out.push('<div class="sub-detail' + (rr && rr.raised !== false ? ' sub-rep' : '') + '">' + esc(sub.detail) + '</div>');
+      if (rr && !/resident report/i.test(String(sub.detail || ''))) out.push('<div class="sub-detail sub-rep">' + subReportNote(rr) + '</div>');
+      out.push('</div>');
+    });
+    out.push('</div>');
+    var os = num(p.official_score), sc = num(p.score);
+    if (os !== null && sc !== null && os !== sc) out.push('<p class="pop-sec sub-detail sub-rep">Official data alone gives ' + esc(scoreInt(os)) + '/10; resident reports raise it to ' + esc(scoreInt(sc)) + '/10.</p>');
+    var reps = (Array.isArray(p.reports) ? p.reports : []).filter(function (r) { return r && typeof r === 'object'; });
+    if (reps.length) {
+      out.push('<p class="pop-sec"><span class="k2">Resident reports in this hexagon</span></p><ul class="reps">');
+      reps.forEach(function (r) {
+        var act = reportActive(r), st = lower(r.status) || 'active', bits = [];
+        bits.push('<b>' + esc(TOPIC_LABEL[r.topic] || SUB_LABEL[r.subscore] || r.topic || 'Report') + '</b>');
+        if (r.tag) bits.push(esc(upTag(r.tag)));
+        if (num(r.points) !== null) bits.push(esc(fmt1(num(r.points))) + ' points' + (r.subscore ? ' on ' + esc(SUB_LABEL[r.subscore] || r.subscore) : '') +
+          (r.raises === false ? ' (below the official value)' : ''));
+        if (act) bits.push(toDate(r.until) ? leftSpan(r.until, true) : 'active');
+        else bits.push(esc(st === 'false' ? 'marked false by admin' : st === 'active' ? 'expired' : st));
+        var adm = S.admin.on && r.id != null ? S.admin.byId[String(r.id)] : null;
+        var text = typeof r.text === 'string' && r.text ? r.text : adm && typeof adm.text === 'string' ? adm.text : '';
+        out.push('<li' + (act ? '' : ' class="ended"') + '>' + bits.join(' &middot; ') +
+          (S.admin.on && r.id != null ? ' <span class="sess">' + esc(r.id) + '</span>' : '') + (text ? '<q>' + esc(text) + '</q>' : '') + '</li>');
+      });
+      out.push('</ul>');
+    }
+    var floor = p.floor_applied || (p.top_factor && p.top_factor.floor);
+    if (floor) out.push('<p class="pop-floor">' + esc(floor) + ' covers this hexagon, so the score is at least ' + FLOOR_SCORE + '.</p>');
+    if (p.alerts === null) out.push('<p class="pop-sec"><span class="k2">Active alerts:</span> <span class="sub-val na">unknown (alerts feed stale)</span></p>');
+    else if (Array.isArray(p.alerts)) {
+      if (!p.alerts.length) out.push('<p class="pop-sec"><span class="k2">Active alerts:</span> none</p>');
+      else {
+        out.push('<p class="pop-sec"><span class="k2">Active alerts:</span></p><ul class="alerts">');
+        p.alerts.forEach(function (a) {
+          out.push('<li><b>' + esc(a.event || 'Alert') + '</b>' + (a.severity || a.urgency ? ' (' + esc([a.severity, a.urgency].filter(Boolean).join(', ')) + ')' : '') +
+            (a.ends ? ', until ' + esc(localTime(a.ends)) : '') + '</li>');
+        });
+        out.push('</ul>');
+      }
+    }
+    var cf = p.confidence || {}, cv = num(cf.value);
+    out.push('<p class="pop-sec"><span class="k2">Confidence:</span> <b class="conf-' + esc(cf.label) + '">' + esc(cf.label || 'unknown') + '</b>' +
+      (cv !== null ? ' (' + Math.round(cv * 100) + '%)' : '') + ' &ndash; share of the score weight backed by fresh data.</p>');
+    var ctx = [], fz = p.flood_zone;
+    if (fz) {
+      if (fz.in_sfha) ctx.push('In a FEMA flood zone' + (fz.zone ? ' (' + esc(fz.zone) + ')' : ''));
+      else if (num(fz.fraction) > 0) ctx.push('Partly in a FEMA flood zone (' + Math.round(num(fz.fraction) * 100) + '% of the hexagon)');
+      else ctx.push('Not in a FEMA flood zone');
+    }
+    var svi = num(p.svi_percentile), vul = num(p.vulnerability);
+    if (svi !== null) ctx.push('Social vulnerability ' + ordinal(Math.round(svi * 100)) + ' percentile (score &times;' + esc(vul !== null ? vul.toFixed(2) : '1.00') + ')');
+    else if (vul !== null) ctx.push('No vulnerability data (score &times;' + esc(vul.toFixed(2)) + ')');
+    if (ctx.length) out.push('<p class="pop-sec sub-detail">' + ctx.join(' &middot; ') + '</p>');
+    var srcs = Array.isArray(p.sources) ? p.sources : [];
+    if (srcs.length) {
+      out.push('<p class="pop-sec"><span class="k2">Sources, last verified</span></p><ul class="srcs">');
+      srcs.forEach(function (x) {
+        var off = !!x.excluded || S.excluded.has(String(x.name));
+        var cls = off ? 'dot-off' : x.fresh ? 'dot-fresh' : 'dot-stale';
+        var href = safeHref(x.url);
+        var name = href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title || x.name) + '</a>' : esc(x.title || x.name);
+        var state = off ? ' <span class="tag tag-off">not used</span>' : x.fresh ? '' : ' <span class="tag tag-stale">stale</span>';
+        var uses = Array.isArray(x.used_for) && x.used_for.length ? 'Used for ' + x.used_for.join(', ') : '';
+        out.push('<li title="' + esc(uses) + '"><span class="dot ' + cls + '" aria-hidden="true"></span><span>' + name + state + ' <span class="when">' +
+          (x.fetched_at ? whenHTML(x.fetched_at) : 'not fetched yet') + '</span></span></li>');
+      });
+      out.push('</ul>');
+    }
+    var codes = Array.isArray(p.location_codes) && p.location_codes.length ? codeRuns(p.location_codes) : (code !== null ? String(code) : '');
+    out.push('<p class="pop-id">Location codes for this hexagon: ' + (codes ? '<b>' + esc(codes) + '</b>' : 'none') + '<br>H3 cell <code>' + esc(p.h3) + '</code>' +
+      (isReplay() ? ' &middot; simulated scenario' : '') + '</p>');
+    out.push('</div>');
+    return out.join('');
+  }
+  function refreshOpenPopup(pan) {
+    if (!openId || !hexes.has(openId)) return;
+    var layer = hexes.get(openId).layer, pop = layer.getPopup();
+    if (!pop || !layer.isPopupOpen()) return;
+    var cont = pop.getElement ? pop.getElement() : null;
+    var content = cont && cont.querySelector('.leaflet-popup-content');
+    var top = content ? content.scrollTop : 0;
+    var a = document.activeElement, act = a && content && content.contains(a) ? a.getAttribute('data-pa') : null;
+    var ap = pop.options.autoPan;
+    if (!pan) pop.options.autoPan = false;
+    pop.update();
+    pop.options.autoPan = ap;
+    content = cont && cont.querySelector('.leaflet-popup-content');
+    if (content) content.scrollTop = top;
+    if (act && content) { var b = content.querySelector('[data-pa="' + act + '"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  function copyCode(code, btn) {
+    var done = function (ok) {
+      if (!btn) return;
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      announce(ok ? 'Location code ' + code + ' copied.' : 'Could not copy; the code is selected, press Ctrl+C.');
+      setTimeout(function () { if (btn.isConnected) btn.textContent = 'Copy'; }, 1600);
+    };
+    var fallback = function () {
+      var el = btn && btn.parentNode && btn.parentNode.querySelector('.code-big');
+      var ok = false;
+      if (el && window.getSelection) {
+        var r = document.createRange(); r.selectNodeContents(el);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      }
+      done(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(String(code)).then(function () { done(true); }, fallback);
+    else fallback();
+  }
+
+  function markerSVG(layer) {
+    var info = LAYER_INFO[layer] || { color: '#333', shape: 'circle' }, c = info.color, sh;
+    if (info.shape === 'square') sh = '<rect x="3" y="3" width="12" height="12" rx="1.5" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+    else if (info.shape === 'diamond') sh = '<polygon points="9,1.5 16.5,9 9,16.5 1.5,9" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+    else if (info.shape === 'triangle') sh = '<polygon points="9,1.5 17,16 1,16" fill="' + c + '" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+    else if (info.shape === 'ring') sh = '<circle cx="9" cy="9" r="6.5" fill="#fff" stroke="' + c + '" stroke-width="3"/><circle cx="9" cy="9" r="2.2" fill="' + c + '"/>';
+    else sh = '<circle cx="9" cy="9" r="6.8" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+    return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">' + sh + '</svg>';
+  }
+  function markerTitle(p) {
+    var info = LAYER_INFO[p.layer] || { name: p.layer };
+    var what = p.type_text || p.name || p.type || p.road || '';
+    return info.name + (what ? ': ' + what : '');
+  }
+  function markerPopup(p) {
+    var info = LAYER_INFO[p.layer] || { name: String(p.layer || 'Item') };
+    var rows = (MK_FIELDS[p.layer] || []).filter(function (f) { var v = p[f[0]]; return v !== null && v !== undefined && v !== ''; });
+    var html = '<div class="mkpop"><h3>' + esc(info.name) + '</h3><dl>';
+    rows.forEach(function (f) {
+      var v = p[f[0]], txt;
+      if (f[2] === 't') txt = esc(localTime(v)) + ' (' + agoSpan(v) + ')';
+      else if (typeof v === 'boolean') txt = v ? 'yes' : 'no';
+      else txt = esc(v);
+      html += '<dt>' + esc(f[1]) + '</dt><dd>' + txt + '</dd>';
+    });
+    html += '<dt>Source</dt><dd>' + esc(sourceTitle(p.source)) + '</dd></dl></div>';
+    return html;
+  }
+  var markerSig = null;
+  function renderMarkers() {
+    if (!map || !markerLayer) return;
+    var fc = S.markers ? S.layersFC : null;
+    var feats = fc && Array.isArray(fc.features) ? fc.features.filter(function (f) { return f && f.geometry && f.properties; }) : [];
+    var sig = S.markers ? JSON.stringify(feats) : 'off';
+    if (sig !== markerSig) {
+      markerSig = sig;
+      markerLayer.clearLayers();
+      if (feats.length) {
+        L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+          renderer: lineRenderer,
+          pointToLayer: function (f, ll) {
+            return L.marker(ll, {
+              icon: L.divIcon({ className: 'mk-wrap', html: markerSVG(f.properties.layer), iconSize: [18, 18], iconAnchor: [9, 9] }),
+              title: markerTitle(f.properties), alt: markerTitle(f.properties), keyboard: true, riseOnHover: true, zIndexOffset: 1000
+            });
+          },
+          style: function (f) { var i = LAYER_INFO[f.properties.layer]; return { color: i ? i.color : '#333', weight: 4, opacity: 0.9, fill: false }; },
+          onEachFeature: function (f, layer) { layer.bindPopup(function () { return markerPopup(f.properties); }, { maxWidth: Math.min(300, window.innerWidth - 48) }); }
+        }).addTo(markerLayer);
+      }
+    }
+    var el = $('lg-markers');
+    if (!el) return;
+    if (!S.markers) { el.hidden = true; el.innerHTML = ''; return; }
+    var counts = {};
+    feats.forEach(function (f) { var l = f.properties.layer; counts[l] = (counts[l] || 0) + 1; });
+    el.innerHTML = Object.keys(LAYER_INFO).filter(function (k) { return k !== 'storms' || counts.storms; }).map(function (k) {
+      return '<span>' + markerSVG(k) + esc(LAYER_INFO[k].name) + ' (' + (counts[k] || 0) + ')</span>';
+    }).join('');
+    el.hidden = false;
+  }
+
+  function svcIcon(svc) { return ICON[svc] || ICON.other; }
+  function pinHTML(p, cls) {
+    var pend = !!p.pending, h = num(p.help);
+    var cap = esc(p.label || p.service) + (pend ? ' &middot; pending' : '');
+    return '<div class="pin' + (pend ? ' pending' : '') + (cls ? ' ' + cls : '') + '" role="img" aria-label="' +
+      esc((p.label || p.service) + ': help score ' + (h === null ? 'unknown' : h) + ' of 10' + (pend ? ', pending (unverified report)' : '')) + '">' +
+      '<span class="pin-cap">' + cap + '</span>' +
+      '<span class="pin-body">' + svcIcon(p.service) + '<span>' + (h === null ? '?' : esc(h)) + '</span></span></div>';
+  }
+  function postById(id) {
+    var f = (S.st && S.st.feed) || [];
+    for (var i = 0; i < f.length; i++) if (f[i].id === id) return f[i];
+    return null;
+  }
+  function pinPopup(p) {
+    var lead = postById(p.lead_post), h = num(p.help), prev = num(p.previous);
+    var out = '<div class="pinpop"><h3>' + svcIcon(p.service) + esc(p.label || p.service) + '</h3>' +
+      '<div><span class="big">' + (h === null ? '?' : esc(h)) + '</span>/10 help score' + (p.pending ? ' &middot; <b>pending</b>: the lead report is unverified' : '') + '</div><dl>';
+    out += '<dt>Reports</dt><dd>' + esc((p.posts || []).length) + ' post' + ((p.posts || []).length === 1 ? '' : 's') + ', ' + esc(p.reports) + ' independent local</dd>';
+    if (lead) out += '<dt>Lead post</dt><dd>' + esc(lead.author || lead.id) + ' (' + esc(p.tag || lead.tag) + ')</dd>';
+    if (num(p.danger) !== null) out += '<dt>Hexagon danger</dt><dd>' + esc(p.danger) + '/10 (' + (reportsOn() ? 'official data only' : 'official, unchanged by posts') + ')</dd>';
+    if (prev !== null && prev !== h) out += '<dt>Before</dt><dd>' + esc(prev) + '/10</dd>';
+    var code = cellCode(p.cell);
+    out += '<dt>Location</dt><dd>' + (code !== null ? 'code ' + esc(code) + ' &middot; ' : '') + esc(p.cell) + '</dd></dl></div>';
+    return out;
+  }
+  var flagSig = null;
+  function renderHelp() {
+    if (!map || !pinLayer) return;
+    var fc = (S.st && S.st.help) || {};
+    var feats = S.helpOn ? (fc.features || []).filter(function (f) { return f && f.properties && f.geometry && f.geometry.type === 'Point'; }) : [];
+    var byCell = {}, seen = new Set();
+    feats.forEach(function (f) { var c = f.properties.cell || 'x'; (byCell[c] = byCell[c] || []).push(f); });
+    Object.keys(byCell).forEach(function (cell) {
+      var list = byCell[cell].sort(function (a, b) { return SVC_ORDER.indexOf(a.properties.service) - SVC_ORDER.indexOf(b.properties.service); });
+      var n = list.length, h = hexes.get(cell);
+      var gap = Math.max(92, Math.round(Math.max.apply(null, list.map(function (f) {
+        return String(f.properties.label || f.properties.service || '').length + (f.properties.pending ? 10 : 0);
+      })) * 6.8 + 22));
+      list.forEach(function (f, i) {
+        var p = f.properties, key = cell + '|' + p.service;
+        seen.add(key);
+        var ll = h ? h.center : [f.geometry.coordinates[1], f.geometry.coordinates[0]];
+        var dx = Math.round((i - (n - 1) / 2) * gap);
+        var rec = pins.get(key), html = pinHTML(p, '');
+        var mk = function (cls) { return L.divIcon({ className: 'pin0', html: pinHTML(p, cls), iconSize: [0, 0], iconAnchor: [-dx, 0] }); };
+        if (!rec) {
+          var m = L.marker(ll, { icon: mk('new'), pane: 'pins', keyboard: true, title: (p.label || p.service) + ' help ' + p.help, riseOnHover: true });
+          m.bindPopup(function () { return pinPopup(pins.get(key).props); }, { maxWidth: 300, offset: [dx, -44] });
+          m.addTo(pinLayer);
+          pins.set(key, { marker: m, html: html, props: p, dx: dx });
+        } else {
+          rec.props = p;
+          if (rec.html !== html || rec.dx !== dx) {
+            rec.marker.setIcon(mk('upd')); rec.html = html; rec.dx = dx;
+            rec.marker.getPopup().options.offset = L.point(dx, -44);
+          }
+          rec.marker.setLatLng(ll);
+        }
+      });
+    });
+    pins.forEach(function (rec, key) { if (!seen.has(key)) { pinLayer.removeLayer(rec.marker); pins.delete(key); } });
+
+    var flags = S.helpOn ? (fc.flags || []) : [];
+    var flagNote = reportsOn() ? 'flagged posts never change the score' : 'danger scores unchanged: official data only';
+    var fsig = flagNote + JSON.stringify(flags.map(function (f) { var p = (f && f.properties) || {}; return [f && f.id, p.zone, p.label, p.cluster, f && f.geometry && f.geometry.type]; }));
+    if (fsig === flagSig) return;
+    flagSig = fsig;
+    flagLayer.clearLayers();
+    flags.forEach(function (f) {
+      if (!f || !f.geometry) return;
+      var g = L.geoJSON(f, { renderer: flagRenderer, pane: 'flags', interactive: false,
+        style: function () { return { color: '#b3261e', weight: 4, opacity: 0.95, dashArray: '12 8', fill: false }; } });
+      g.addTo(flagLayer);
+      var b = g.getBounds();
+      if (!b.isValid()) return;
+      var pr = f.properties || {};
+      var lbl = (pr.name || ('Zone ' + (pr.zone || ''))) + ': ' + (pr.label || 'flagged');
+      L.marker([b.getNorth(), b.getCenter().lng], { pane: 'flaglabels', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'lbl0', html: '<span class="flaglbl">' + esc(lbl) + '<small>' + esc(flagNote) + '</small></span>', iconSize: [0, 0] }) }).addTo(flagLayer);
+    });
+  }
+
+  var feedEls = new Map();
+
+  function locHTML(p) {
+    var loc = p.location || {}, code = loc.code != null ? loc.code : p.location_code;
+    var label = p.location_label, cls = loc.local ? 'local' : (loc.zone === 'OUT' ? 'far' : '');
+    if (!label) {
+      if (code == null) label = 'location unknown';
+      else if (loc.local) label = [loc.street, loc.zone ? 'Zone ' + loc.zone : null, 'local'].filter(Boolean).join(', ');
+      else { var r = rangeOf(num(code)); label = (r ? r.label : 'Zone ' + (loc.zone || '?')) + ', not local'; }
+    } else if (code != null && loc.local === false && !/local/i.test(label)) label += ' (not local)';
+    return '<div class="loc ' + cls + '">' + I_PIN + '<span>' + (code != null ? '<code>' + esc(code) + '</code> &middot; ' : '') + esc(label) + '</span></div>';
+  }
+  function avatarHTML(p) {
+    return '<span class="av" aria-hidden="true" style="background:' + AVATAR[hashStr(p.author || p.id) % AVATAR.length] + '">' + esc(initials(p.author || p.id)) + '</span>';
+  }
+  function wasChecked(p) { return !!p && p.checked !== false && !p.error; }
+  function chipHTML(tag, pending, p) {
+    if (pending) return '<span class="chip chip-checking">Checking&hellip;</span>';
+    if (!tag && wasChecked(p)) return '<span class="chip chip-none" title="Checked: the post names no hazard (storm, flood, outage, downed line, fire, someone in danger) to verify">Nothing to check</span>';
+    if (!tag) return '<span class="chip chip-none" title="The checker could not tag this post">Not checked</span>';
+    var t = String(tag).toUpperCase();
+    return '<span class="chip chip-' + esc(t) + '" title="' + esc(TAG_HELP[t] || t) + '">' + esc(t) + '</span>';
+  }
+  function codesHTML(reasons) {
+    if (!reasons || !reasons.length) return '';
+    return '<div class="codes" aria-label="Check codes">' + reasons.map(function (r) {
+      var t = REASON_TEXT[String(r)];
+      return '<code' + (t ? ' title="' + esc(t) + '"' : '') + '>' + esc(r) + '</code>';
+    }).join('') + '</div>';
+  }
+  function adjustHTML(p) {
+    var rs = Array.isArray(p.reasons) ? p.reasons.map(String) : [], v = p.validation && typeof p.validation === 'object' ? p.validation : {};
+    var sup = rs.indexOf('EVIDENCE_SUPPORTS') >= 0, con = rs.indexOf('EVIDENCE_CONTRADICTS') >= 0;
+    var from = upTag(v.adjusted_from), to = upTag(p.tag);
+    var moved = from && to && from !== to && TAG_RANK[from] !== undefined && TAG_RANK[to] !== undefined;
+    if (!sup && !con && !moved) return '';
+    var dir = moved ? (TAG_RANK[to] > TAG_RANK[from] ? 'up' : 'down') : null;
+    var relax = RELAX_TEXT[String(v.rule || '')];
+    var txt;
+    if (String(v.rule || '') === 'support_elsewhere' && moved) {
+      txt = 'Official data shows this elsewhere in the map area, not at this location yet, so its tag went down from ' + from + ' to ' + to + '.';
+    } else if (relax && moved && from === 'MISLEADING') {
+      txt = relax + ', so its tag was eased from ' + from + ' to ' + to + ' instead of limiting its reach.';
+    } else {
+      txt = sup && con ? 'Official sources partly back and partly contradict this post' : sup ? 'Official sources back this post up'
+        : con ? 'Official sources contradict this post' : 'Checked against official sources';
+      txt += moved ? ', so its tag went ' + dir + ' from ' + from + ' to ' + to + '.' : '.';
+    }
+    return '<p class="vadj">' + esc(txt) + '</p>';
+  }
+  function stanceIcon(stance, strength) {
+    var k = STANCE_INFO[stance] ? stance : 'unavailable', info = STANCE_INFO[k];
+    var label = info.label + (strength && (k === 'supports' || k === 'contradicts' || k === 'mixed') ? ' (' + strength + ')' : '');
+    return '<span class="sti sti-' + k + '" title="' + esc(label) + '"><svg viewBox="0 0 12 12" aria-hidden="true">' + info.svg + '</svg>' +
+      '<span class="sr-only">' + esc(label) + ':</span></span>';
+  }
+  function modelLine(v) {
+    var m = v.model && typeof v.model === 'object' ? v.model : null;
+    var verdict = m ? lower(m.verdict) : null, id = m && (m.id || m.model);
+    if (m && verdict) {
+      var ms = num(m.ms);
+      return '<p class="vmodel">' + I_MODEL + '<span><b>' + esc(modelName(id || 'model')) + '</b>: ' + esc(VERDICT_TEXT[verdict] || verdict) +
+        (m.reason ? '. <q>' + esc(noDot(m.reason)) + '</q>' : '.') + (ms !== null ? ' <small>(' + esc(Math.round(ms)) + ' ms)</small>' : '') + '</span></p>';
+    }
+    var why = 'no model check for this post';
+    var skip = v.skipped || v.model_skipped || v.skip_reason;
+    if (m && m.error) {
+      var er = String(m.error), key = Object.keys(MODEL_ERR).filter(function (k) { return er.toLowerCase().indexOf(k) === 0; })[0];
+      why = 'the model was not available (' + (key ? MODEL_ERR[key] : noDot(er).slice(0, 80)) + ')';
+    } else if (typeof skip === 'string' && skip) {
+      why = 'model not needed, ' + (SKIP_TEXT[skip] || noDot(skip).replace(/_/g, ' '));
+      if (skip === 'error' && v.error) why += ' (' + noDot(v.error).slice(0, 80) + ')';
+    } else if (m && m.reason) why = noDot(m.reason);
+    return '<p class="vmodel rules">' + I_MODEL + '<span>Rules only: ' + esc(why) + '.</span></p>';
+  }
+  function validationHTML(p) {
+    var v = p.validation;
+    if (!v || typeof v !== 'object') return '';
+    var res = (Array.isArray(v.resources) ? v.resources : []).filter(function (r) { return r && typeof r === 'object'; });
+    var out = '<div class="vcheck"><span class="k">Checked against</span>';
+    var unc = (Array.isArray(v.uncovered) ? v.uncovered : []).map(function (t) { return TOPIC_LABEL[t] || t; }).filter(Boolean);
+    if (!res.length) {
+      var tops = unc.length ? unc : (Array.isArray(p.topics) ? p.topics : []).map(function (t) { return TOPIC_LABEL[t] || t; }).filter(Boolean);
+      out += '<span class="vnone">' + (tops.length ? 'No official source covers this topic (' + esc(tops.join(', ').toLowerCase()) + ').'
+        : 'No official source was selected for this post.') + '</span>';
+    } else {
+      out += '<ul class="vres">' + res.map(function (r) {
+        var href = safeHref(r.url), title = r.title || r.name || 'source';
+        var name = href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(title) + '</a>' : '<span class="rt">' + esc(title) + '</span>';
+        var when = r.fetched_at && toDate(r.fetched_at) ? 'fetched ' + esc(localTime(r.fetched_at)) : 'not fetched';
+        if (r.fresh === false || lower(r.stance) === 'unavailable') when += r.fetched_at ? ', not usable' : '';
+        return '<li>' + stanceIcon(lower(r.stance), lower(r.strength)) + name + ' <span class="when">' + when + '</span></li>';
+      }).join('') + '</ul>';
+      if (unc.length) out += '<p class="vmodel rules"><span>No official source covers ' + esc(unc.join(', ').toLowerCase()) + '.</span></p>';
+    }
+    out += modelLine(v);
+    var facts = [];
+    res.forEach(function (r) {
+      (Array.isArray(r.facts) ? r.facts : []).forEach(function (f) {
+        if (f && typeof f === 'object' && f.text) facts.push([r, f]);
+      });
+    });
+    if (facts.length) {
+      out += '<details class="vfacts"><summary>What the sources say (' + facts.length + ')</summary><ul>' + facts.map(function (x) {
+        return '<li>' + stanceIcon(lower(x[1].stance), lower(x[1].strength)) + '<span><b>' + esc(x[0].title || x[0].name || 'source') + ':</b> ' + esc(x[1].text) + '</span></li>';
+      }).join('') + '</ul></details>';
+    }
+    return out + '</div>';
+  }
+  function isQuestion(p) {
+    return p.question === true || !!(p.detail && p.detail.text && p.detail.text.question === true) ||
+      !!(p.validation && typeof p.validation === 'object' && p.validation.question === true);
+  }
+  function impactOf(p) {
+    var im = p.impact && typeof p.impact === 'object' ? p.impact : null;
+    var st = lower(p.status) || (im && lower(im.status)) || null;
+    if (!im && p.id != null && S.reportIndex[String(p.id)]) {
+      var hit = S.reportIndex[String(p.id)];
+      im = { active: true, cells: hit.cells, subscore: hit.subscore, points: hit.points, until: hit.until };
+      st = st || lower(hit.status);
+    }
+    if (im && (!st || st === 'active') && im.active !== false) {
+      var d = toDate(im.until);
+      if (d && d.getTime() <= serverNow()) st = 'expired';
+    }
+    return { im: im, status: st };
+  }
+  function impactWhere(im, p) {
+    var cells = Array.isArray(im.cells) ? im.cells : im.cells ? [im.cells] : im.cell ? [im.cell] : [];
+    cells = cells.filter(function (c) { return c != null && c !== ''; }).map(String);
+    if (cells.length <= 1 && num(im.cell_code) !== null) return 'in hexagon ' + esc(num(im.cell_code));
+    var codeOf = function (c) { var n = cellCode(c); return n !== null ? String(n) : null; };
+    if (!cells.length) {
+      var lc = p.location && p.location.code != null ? p.location.code : p.location_code;
+      return lc != null ? 'in hexagon ' + esc(lc) : '';
+    }
+    if (cells.length === 1) {
+      var c1 = codeOf(cells[0]) || (p.location && p.location.cell === cells[0] && p.location.code != null ? String(p.location.code) : null);
+      return c1 ? 'in hexagon ' + esc(c1) : 'in hexagon <code>' + esc(cells[0]) + '</code>';
+    }
+    var codes = cells.map(function (c) { return codeOf(c) || c; });
+    return 'in ' + cells.length + ' hexagons (' + esc(codes.slice(0, 6).join(', ')) + (codes.length > 6 ? ', &hellip;' : '') + ')';
+  }
+  function impactLabel(im) { var k = im.subscore; return k ? (SUB_LABEL[k] || im.label || String(k)) : (im.label || null); }
+  function impactWhat(im, p) {
+    var lab = impactLabel(im), pts = num(im.points);
+    if (!lab && pts === null) return null;
+    var where = impactWhere(im, p);
+    return esc(lab || 'the score') + (pts !== null ? ' to ' + esc(fmt1(pts)) + '/10' : '') + (where ? ' ' + where : '');
+  }
+  function noneReason(im) {
+    var r = im && typeof im.reason === 'string' ? noDot(im.reason) : '';
+    if (!r || /^no effect/i.test(r)) return '';
+    return r;
+  }
+  function impactLine(cls, text, small) {
+    return '<p class="impact ' + cls + '">' + (cls === 'on' ? I_RAISE : I_NOEFFECT) + '<span>' + text + (small ? '<small>' + small + '</small>' : '') + '</span></p>';
+  }
+  function impactHTML(p) {
+    var info = impactOf(p), im = info.im, st = info.status, tag = upTag(p.tag);
+    if (!im && !st && !reportsOn()) return '';
+    var mk = p.marked_at || (im && im.marked_at);
+    var at = mk && toDate(mk) ? ' at ' + esc(localTime(mk)) : '';
+    var what = im ? impactWhat(im, p) : null;
+    if (st === 'false') return impactLine('off', 'No effect on the score (marked false by admin' + at + ')');
+    if (isQuestion(p) || !tag) return impactLine('off', 'No effect: questions and posts that name no hazard do not change the score');
+    var was = '', kind = im ? (TOPIC_LABEL[im.topic] || (im.subscore !== 'reports' ? impactLabel(im) : null)) : null;
+    if (kind) {
+      var wp = num(im.points), ww = impactWhere(im, p), k2 = String(kind).toLowerCase();
+      was = 'It was ' + (/^[aeiou]/.test(k2) ? 'an ' : 'a ') + esc(k2) + ' report' + (wp !== null ? ' (' + esc(fmt1(wp)) + '/10)' : '') + (ww ? ' ' + ww : '');
+    }
+    if (st === 'resolved') return impactLine('off', 'No effect on the score (resolved' + at + ')', was ? was + '.' : '');
+    if (st === 'expired') return impactLine('off', 'No effect on the score (expired)', was ? was + (im.until ? ', until ' + esc(untilLabel(im.until)) : '') + '.' : '');
+    if (tag === 'MISLEADING') return impactLine('off', 'No effect on the score: misleading posts never count');
+    if (st === 'none') {
+      var why = noneReason(im);
+      return impactLine('off', 'No effect on the score' + (why ? ': ' + esc(why) : ''));
+    }
+    if (im && im.active !== false && what) {
+      var until = im.until != null && im.until !== '' ? ' until ' + esc(untilLabel(im.until)) : '';
+      var left = toDate(im.until) ? ' &middot; ' + leftSpan(im.until, false) : '';
+      var hide = S.excluded.has('reports') ? 'Your map leaves resident reports out (Sources), so you do not see it there.' : '';
+      if (im.raises === false) {
+        var off = num(im.official_value), rp = num(im.points), wh = impactWhere(im, p);
+        return impactLine('off', 'No change to the score now: official data already puts ' + esc(impactLabel(im) || 'this sub-score') +
+          (off !== null ? ' at ' + esc(fmt1(off)) + '/10' : ' as high or higher') + (wh ? ' ' + wh : ''),
+          'The report' + (rp !== null ? ' (' + esc(fmt1(rp)) + '/10)' : '') + ' stays active' + until + left + '.' + (hide ? ' ' + hide : ''));
+      }
+      return impactLine('on', 'Raises ' + what + until + left, hide);
+    }
+    if (reportsOn() && !(p.location && p.location.cell)) return impactLine('off', 'No effect on the score: the location is not a hexagon on the map');
+    return '';
+  }
+  function statusChipHTML(st, all) {
+    if (st === 'false') return '<span class="chip chip-st chip-st-false">Marked false by admin</span>';
+    if (st === 'resolved') return '<span class="chip chip-st chip-st-resolved">Resolved</span>';
+    if (all && st === 'expired') return '<span class="chip chip-st chip-st-expired">Expired</span>';
+    if (all && st === 'active') return '<span class="chip chip-st chip-st-active">Active</span>';
+    if (all && st === 'none') return '<span class="chip chip-st chip-st-expired">Never counted</span>';
+    return '';
+  }
+  function srcHTML(os) {
+    if (!os || !os.name) return '';
+    var href = safeHref(os.url);
+    var name = href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(os.name) + '</a>' : esc(os.name);
+    return '<p class="osrc">Official source: ' + name + (os.verified_at ? ', verified ' + esc(localTime(os.verified_at, true)) : '') + '</p>';
+  }
+  function routedHTML(p) {
+    var ps = ((S.st && S.st.pins) || []).filter(function (x) { return (x.posts || []).indexOf(p.id) >= 0 && num(x.help) > 0; });
+    if (ps.length) {
+      return '<div class="routed"><span>Routed to</span>' + ps.map(function (x) {
+        return '<span class="rbadge' + (x.pending ? ' pend' : '') + '">' + svcIcon(x.service) + esc(x.label || SVC_LABEL[x.service] || x.service) + ' ' + esc(x.help) + (x.pending ? ' &middot; pending' : '') + '</span>';
+      }).join('') + '</div>';
+    }
+    var svcs = Array.isArray(p.services) ? p.services : [];
+    if (!svcs.length) return '';
+    var why = !(p.location && p.location.cell) ? 'no map hexagon for this location' : 'help score 0 at this trust level';
+    return '<div class="routed"><span>Needs</span>' + svcs.map(function (s) {
+      return '<span class="rbadge none">' + svcIcon(s) + esc(SVC_LABEL[s] || s) + '</span>';
+    }).join('') + '<span>not routed: ' + esc(why) + '</span></div>';
+  }
+  function clusterOf(p) {
+    var key = p.cluster_key != null ? p.cluster_key : null;
+    if (key === null) return null;
+    var cs = (S.st && S.st.clusters) || [];
+    for (var i = 0; i < cs.length; i++) if (cs[i] && cs[i].key === key && num(cs[i].count) >= 2) return cs[i];
+    return null;
+  }
+  function thumbHTML(p, pending, ai) {
+    var url = pending ? p.thumb : S.thumbs.get(postKey(p));
+    if (url) {
+      return '<figure class="thumb"><img src="' + esc(url) + '" alt="' + esc('Image attached to ' + (p.author || 'the post')) + '" decoding="async">' +
+        (ai ? '<span class="ai-badge">AI marker in metadata</span>' : '') + '</figure>';
+    }
+    if (p.image) return '<figure class="thumb gone" aria-label="Image checked, not kept">image checked, not kept</figure>';
+    return '';
+  }
+  function imageLineHTML(p, pending) {
+    var im = p.image;
+    if (!im) return '';
+    var name = (im.name ? esc(im.name) : 'image') + (num(im.size) !== null ? ', ' + esc(fmtBytes(im.size)) : '');
+    if (pending) return '<p class="imgline">' + I_IMG + '<span>Reading the image metadata&hellip; <small>(' + name + ')</small></span></p>';
+    var mk = im.marker || {}, found = String(mk.result || '').toUpperCase() === 'AI_MARKER_FOUND';
+    var txt = found
+      ? '<b>AI marker found in the image metadata</b>' + (mk.detail ? ': ' + esc(mk.detail) : '') + '.'
+      : esc(NO_MARKER_TEXT) + '.';
+    var c2 = im.c2pa_reader === false ? ' <small>The server could not read signed content credentials (C2PA), so only the plain metadata fields were checked.</small>' : '';
+    return '<p class="imgline' + (found ? ' ai' : '') + '">' + I_IMG + '<span>' + txt + ' <small>(' + name + ')</small>' + c2 + '</span></p>';
+  }
+  function tagClass(tag, pending) { return pending ? 't-none' : tag ? 't-' + String(tag).toLowerCase() : 't-none'; }
+  function postHTML(p, pending) {
+    var tag = pending ? null : p.tag, limited = !pending && (p.limited === true || String(tag || '').toUpperCase() === 'MISLEADING');
+    var mk = p.image && p.image.marker, ai = !pending && !!mk && String(mk.result || '').toUpperCase() === 'AI_MARKER_FOUND';
+    var img = thumbHTML(p, pending, ai), cl = pending ? null : clusterOf(p);
+    var who = p.author || p.id || 'test';
+    var state = tag ? ', ' + tag : pending ? ', checking' : wasChecked(p) ? ', no claim to check' : ', not checked';
+    var out = '<article class="card post ' + tagClass(tag, pending) + (limited ? ' is-limited' : '') + '" aria-label="' + esc('Test post ' + who + state) + '">';
+    if (cl && cl.campaign) out += '<div class="camp" role="note">' + I_ALERT + 'Coordinated campaign detected</div>';
+    out += '<header class="ph">' + avatarHTML(p) + '<div class="who"><b>' + esc(who) + '</b><span class="tbadge">test</span>' +
+      ' <span class="ptime">&middot; ' + esc(localTime(p.posted_at)) + '</span>' + locHTML(p) + '</div></header>';
+    out += '<div class="pb' + (img ? ' has-img' : '') + '"><p class="txt">' + esc(p.text) + '</p>' + img + '</div>';
+    out += imageLineHTML(p, pending);
+    out += '<div class="check"><div class="chiprow">' + chipHTML(tag, pending, p);
+    if (limited) out += '<span class="limited-lbl">' + I_NOREACH + 'reach limited</span>';
+    if (!pending) out += statusChipHTML(impactOf(p).status, false);
+    if (!pending && num(p.ms) !== null && p.tag) out += '<span class="ms">checked in ' + esc(fmt1(num(p.ms))) + ' ms</span>';
+    out += '</div>';
+    if (!pending) {
+      out += codesHTML(p.reasons);
+      out += adjustHTML(p);
+      if (p.note) out += '<p class="cnote' + (wasChecked(p) ? '' : ' err') + '">' + esc(p.note) + '</p>';
+      else if (!wasChecked(p)) out += '<p class="cnote err">Not checked' + (p.error ? ': ' + esc(p.error) : '') + '</p>';
+      if (p.next_step) out += '<p class="next"><span class="k">Next step</span>' + esc(p.next_step) + '</p>';
+      out += srcHTML(p.official_source);
+      out += validationHTML(p);
+      out += impactHTML(p);
+      if (!limited) out += routedHTML(p);
+      if (cl) out += '<p class="grp-note">Grouped with ' + plural(num(cl.count) - 1, 'other near-identical post') + (num(cl.burst_per_min) ? ' &middot; burst ' + esc(cl.burst_per_min) + ' / min' : '') + '</p>';
+    }
+    out += '</div></article>';
+    return out;
+  }
+  function feedItems() {
+    var feed = (S.st && S.st.feed) || [], items = [];
+    for (var i = feed.length - 1; i >= 0; i--) if (feed[i]) items.push({ key: postKey(feed[i]), post: feed[i] });
+    if (S.pending) items.unshift({ key: S.pending.key, post: S.pending, pending: true });
+    return items;
+  }
+  function dropPendingEl(key) {
+    var rec = feedEls.get(key);
+    if (!rec) return;
+    feedEls.delete(key);
+    if (rec.el.parentNode) rec.el.parentNode.removeChild(rec.el);
+  }
+  function renderFeed() {
+    var list = $('feed'), items = feedItems(), keep = new Set(), desired = [];
+    items.forEach(function (it) {
+      keep.add(it.key);
+      var html = postHTML(it.post, !!it.pending);
+      var rec = feedEls.get(it.key);
+      if (!rec) {
+        var el = document.createElement('li');
+        el.className = 'enter';
+        el.innerHTML = html;
+        rec = { el: el, html: html, pending: !!it.pending };
+        feedEls.set(it.key, rec);
+        (function (e) { setTimeout(function () { e.classList.remove('enter'); }, 600); })(el);
+      } else if (rec.html !== html) {
+        rec.el.innerHTML = html;
+        rec.html = html;
+        var cls = rec.pending && !it.pending ? 'reveal' : 'upd';
+        rec.el.classList.remove('reveal', 'upd');
+        void rec.el.offsetWidth;
+        rec.el.classList.add(cls);
+        rec.pending = !!it.pending;
+      }
+      desired.push(rec.el);
+    });
+    feedEls.forEach(function (rec, key) {
+      if (keep.has(key)) return;
+      feedEls.delete(key);
+      var el = rec.el;
+      el.style.maxHeight = el.offsetHeight + 'px';
+      void el.offsetWidth;
+      el.classList.add('leaving');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);
+    });
+    var cursor = list.firstElementChild;
+    desired.forEach(function (el) {
+      while (cursor && cursor !== el && cursor.classList.contains('leaving')) cursor = cursor.nextElementSibling;
+      if (cursor === el) { cursor = el.nextElementSibling; return; }
+      list.insertBefore(el, cursor);
+    });
+    var n = ((S.st && S.st.feed) || []).length;
+    $('feed-empty').hidden = items.length > 0;
+    $('feed-count').textContent = n ? n + ' of ' + limits().posts_max + ' posts' : '';
+    tickUntil();
+  }
+
+  var lastCounters = {};
+  function setCounter(id, key, text, raw) {
+    var el = $(id), b = el.querySelector('b');
+    if (b.textContent !== text) {
+      b.textContent = text;
+      var prev = lastCounters[key];
+      if (prev !== undefined && raw !== null && prev !== null && raw > prev) {
+        el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+        setTimeout(function () { el.classList.remove('bump'); }, 900);
+      }
+    }
+    lastCounters[key] = raw;
+  }
+  function renderCounters() {
+    var c = (S.st && S.st.counters) || {};
+    setCounter('c-checked', 'checked', String(num(c.posts_checked) || 0), num(c.posts_checked) || 0);
+    setCounter('c-routed', 'routed', String(num(c.help_routed) || 0), num(c.help_routed) || 0);
+    setCounter('c-limited', 'limited', String(num(c.posts_limited) || 0), num(c.posts_limited) || 0);
+    var ms = num(c.avg_check_ms);
+    setCounter('c-ms', 'ms', ms === null ? '–' : fmt1(ms) + ' ms', null);
+  }
+  function llmText() {
+    var l = S.health && S.health.llm;
+    if (!l || typeof l !== 'object') return null;
+    var off = l.model === 'off' || /disabled/i.test(String(l.error || ''));
+    var state = off ? 'off' : l.loaded === true ? 'loaded' : l.error ? 'off' : 'loading';
+    var tip = 'Model ' + (l.model || 'unknown') + (l.device ? ' on ' + l.device : '') + (l.error ? ': ' + l.error : '');
+    return '<span title="' + esc(tip) + '">detect + ' + esc(off ? 'model' : modelName(l.model, true)) + ' (' + state + ')</span>';
+  }
+  function renderStatus() {
+    var parts = [], llm = llmText();
+    if (S.postsErr) parts.push('<span class="err">' + esc(S.postsErr) + '</span>');
+    else if (S.st) parts.push(S.st.detect ? 'Checker: ' + (llm || 'detect pipeline') : '<span class="err">Checker not available: posts show &ldquo;Not checked&rdquo;</span>');
+    else parts.push(llm ? 'Checker: ' + llm : 'Loading your test feed&hellip;');
+    parts.push(globalStore() ? 'Counters cover every visitor&rsquo;s test posts' : 'Counters cover your test posts only');
+    $('status').innerHTML = parts.join(' &middot; ');
+    $('strip').setAttribute('aria-label', globalStore() ? 'Counters for all test posts on this site' : 'Counters for your test posts');
+  }
+  function renderLive() {
+    var sw = $('live');
+    sw.setAttribute('aria-checked', String(S.live));
+    $('live-state').textContent = S.live ? 'On' : 'Off';
+    document.body.classList.toggle('paused', !S.live);
+    var m = (S.cells && S.cells.meta) || {}, html;
+    var nx = m.next_recompute_at || (S.health && S.health.next_recompute_at) || (S.lastRefresh && S.lastRefresh.next_recompute_at);
+    var asOf = m.data_time || m.computed_at;
+    if (S.live) {
+      if (S.refreshing) html = '<span class="live-dot" aria-hidden="true"></span><b>Live</b> &middot; asking the server for the newest data&hellip;';
+      else if (!S.cells) html = '<span class="live-dot" aria-hidden="true"></span><b>Live</b> &middot; ' + (S.waiting ? 'waiting for the first scores&hellip;' : S.error ? '<span class="err">no data yet</span>' : 'loading&hellip;');
+      else html = '<span class="live-dot" aria-hidden="true"></span><b>Live</b> &middot; updated ' + agoSpan(m.computed_at) +
+        (nx ? ' &middot; next server check ' + esc(localTime(nx)) : '') + (S.error ? ' &middot; <span class="err">connection problem</span>' : '');
+    } else {
+      html = '<b>Paused</b> &middot; ' + (S.cells ? 'showing data as of ' + esc(localTime(asOf)) : 'no data yet');
+    }
+    $('livestatus').innerHTML = html;
+  }
+  function renderChrome() {
+    var replay = isReplay();
+    $('simpill').hidden = !replay;
+    $('simtag').hidden = !replay;
+    $('mapbox').classList.toggle('sim', replay);
+    renderLive();
+    renderNotices();
+    renderMapNotes();
+    renderSources();
+    renderDock();
+    renderWording();
+  }
+  function setText(id, t) { var el = $(id); if (el && el.textContent !== t) el.textContent = t; }
+  function renderWording() {
+    var have = !!S.cells, on = reportsOn(), shown = reportsShown();
+    setText('lg-sub', !have ? '' : shown ? '(official data + resident reports)' : '(official data only)');
+    var rule = !have ? '' : on ? ruleText() : 'Posts never change the danger score.';
+    setText('lg-rule', rule);
+    if ($('lg-rule')) $('lg-rule').hidden = !rule;
+    setText('comp-note', 'Test posts are always checked against the server’s newest official data, even while live updates are paused.' +
+      (!have ? '' : on ? ' ' + ruleText() : ' They never change the danger scores.'));
+    setText('help-sub', on || !have ? 'pins from checked posts' : 'pins from your checked posts');
+  }
+  function renderNotices() {
+    var n = [], m = (S.cells && S.cells.meta) || {};
+    if (!S.live) {
+      n.push(['pause', '<span><i class="pz" aria-hidden="true"></i>Paused: showing data as of ' + esc(S.cells ? localTime(m.data_time || m.computed_at, true) : 'nothing yet') +
+        '. The map does not update until you turn live updates back on.</span><button type="button" class="nbtn" data-resume="1">Resume live updates</button>']);
+    }
+    if (S.waiting) n.push(['info', 'The server is computing the first scores. This page retries every few seconds.']);
+    if (S.error) n.push(['error', esc(S.error) + (S.cells ? ' Showing the map computed at ' + esc(localTime(m.computed_at)) + '.' : '') + (S.live || !S.cells ? ' Retrying&hellip;' : '')]);
+    if (m.restored_from_snapshot) n.push(['warn', 'Restored from the last saved run; fresh scores follow after the next server check.']);
+    var comp = toDate(m.computed_at), every = num(m.recompute_seconds) || 300;
+    if (S.live && comp && !S.error && serverNow() - comp.getTime() > (3 * every + 60) * 1000) {
+      n.push(['warn', 'These scores were computed at ' + esc(localTime(m.computed_at)) + '. The server may have stopped updating.']);
+    }
+    var rows = sourceRows();
+    var primStale = rows.filter(function (r) { return !r.pseudo && r.scored && !r.fresh && !r.excluded && r.primary_for && r.primary_for.length; });
+    if (primStale.length) {
+      n.push(['warn', 'Not scoring ' + primStale.map(function (r) { return esc(r.primary_for.join(' and ')); }).join(', ') +
+        ': ' + primStale.map(function (r) { return esc(r.title); }).join(', ') + (primStale.length > 1 ? ' are' : ' is') + ' stale. Confidence is lower.']);
+    }
+    var offScored = (m.excluded_scored || []).map(String).filter(function (x) { return x !== 'reports'; });
+    if (reportsOn() && S.excluded.has('reports')) {
+      n.push(['info', '<span>Official data only: your map leaves resident reports out.</span><button type="button" class="nbtn" data-increports="1">Include resident reports</button>']);
+    }
+    if (offScored.length) {
+      n.push(['info', '<span>Custom source selection: scores leave out ' + offScored.map(function (x) { return esc(sourceTitle(x)); }).join(', ') +
+        '. Not the full picture.</span><button type="button" class="nbtn" data-useall="1">Use all sources</button>']);
+    }
+    var html = n.map(function (x) { return '<p class="note note-' + x[0] + '">' + x[1] + '</p>'; }).join('');
+    var box = $('notices');
+    if (box.getAttribute('data-html') !== html) {
+      var a = document.activeElement, focusKey = a && box.contains(a) ? (a.hasAttribute('data-resume') ? 'data-resume' : a.hasAttribute('data-useall') ? 'data-useall'
+        : a.hasAttribute('data-increports') ? 'data-increports' : null) : null;
+      box.innerHTML = html;
+      box.setAttribute('data-html', html);
+      if (focusKey) { var b = box.querySelector('[' + focusKey + ']'); if (b) b.focus(); else $('live').focus(); }
+    }
+  }
+  function renderMapNotes() {
+    var n = [];
+    $('pickbar').hidden = !S.pick;
+    if (S.basemap && S.tilesFailed) n.push(['warn', 'Basemap tiles did not load, so the map shows a plain background. The danger hexagons are drawn locally and are complete.']);
+    if (!H3OK && LOK) n.push(['warn', 'The hexagon library did not load; hexagons are drawn from the server geometry.']);
+    var html = n.map(function (x) { return '<p class="mnote mnote-' + x[0] + '">' + x[1] + '</p>'; }).join('');
+    var box = $('mapnotes');
+    if (box.getAttribute('data-html') !== html) { box.innerHTML = html; box.setAttribute('data-html', html); }
+  }
+  var SHORT = { nws_alerts: 'NWS alerts', open_meteo: 'Open-Meteo', talgov_outages: 'City outages', fl511: 'FL511',
+                fema_flood: 'FEMA flood zones', nwps_stages: 'NWPS gauges', smart_meter: 'Smart meters', svi: 'SVI',
+                usgs_gauges: 'USGS gauges', nhc_storms: 'NHC storms', iem_lsr: 'Storm reports', empower: 'emPOWER' };
+  function shortName(r) { if (SHORT[r.name]) return SHORT[r.name]; var t = String(r.title || r.name); return t.length > 20 ? t.slice(0, 18) + '…' : t; }
+  function renderSources() {
+    var rows = sourceRows(), body = $('src-body');
+    var used = rows.filter(function (r) { return !r.excluded; }).length;
+    var stale = rows.filter(function (r) { return !r.excluded && !r.fresh; }).length;
+    var cnt = $('src-count');
+    cnt.innerHTML = rows.length ? esc(used + '/' + rows.length) + (stale ? ' <span class="c-stale">(' + stale + ' stale)</span>' : '') : '';
+    cnt.classList.toggle('custom', used < rows.length);
+    $('src-summary').setAttribute('aria-label', 'Sources: ' + used + ' of ' + rows.length + ' used' + (stale ? ', ' + stale + ' stale' : ''));
+    var a = document.activeElement, focusName = a && a.getAttribute && body.contains(a) ? a.getAttribute('data-src') : null;
+    var group = function (title, list) {
+      if (!list.length) return '';
+      return '<div class="src-grp">' + esc(title) + '</div><ul class="src-list">' + list.map(function (r) {
+        var st = r.excluded ? 'off' : r.fresh ? 'fresh' : 'stale';
+        var cid = 'src-' + r.name.replace(/[^a-z0-9_-]/gi, '_');
+        if (r.pseudo) {
+          var nAct = num(((S.cells && S.cells.meta && S.cells.meta.reports) || {}).active);
+          if (nAct === null) nAct = Object.keys(S.reportIndex).filter(function (k) { return reportActive(S.reportIndex[k]); }).length;
+          var now = r.excluded ? 'left out of your map' : plural(nAct, 'post') + ' counting now';
+          return '<li class="' + (r.excluded ? 'src-off' : '') + '"><input type="checkbox" id="' + esc(cid) + '" data-src="' + esc(r.name) + '"' + (r.excluded ? '' : ' checked') + '>' +
+            '<div><label class="src-title" for="' + esc(cid) + '"><span class="dot dot-' + (r.excluded ? 'off' : 'fresh') + '" aria-hidden="true"></span>' + esc(r.title) + '</label>' +
+            (r.excluded ? ' <span class="tag tag-off">not used</span>' : '') +
+            '<div class="src-meta">' + esc(now) + ' &middot; a checked post raises its hexagon for ' + esc(ttlMinutes()) + ' min (at most ' + esc(reportMax()) +
+            ') unless an admin ends it. Untick for official data only.</div></div></li>';
+        }
+        var tag = st === 'off' ? ' <span class="tag tag-off">not used</span>' : st === 'stale' ? ' <span class="tag tag-stale">stale</span>' : '';
+        var kind = r.kind === 'simulated' ? ' <span class="tag tag-sim">simulated</span>' : '';
+        var href = safeHref(r.url);
+        var link = href ? ' <a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="Open the ' + esc(r.title) + ' feed in a new tab">feed</a>' : '';
+        var uses = r.used_for && r.used_for.length ? r.used_for.join(', ') : 'map layer';
+        var meta = 'Last verified ' + (r.fetched_at ? whenHTML(r.fetched_at) : 'never') + ' &middot; used for ' + esc(uses);
+        if (!r.fresh && r.last_ok_at && r.last_ok_at !== r.fetched_at) meta += ' &middot; last good ' + esc(localTime(r.last_ok_at));
+        var err = !r.fresh && !r.excluded ? '<div class="src-err">' + esc(r.error || 'No recent data.') + '</div>' : '';
+        return '<li class="' + (r.excluded ? 'src-off' : '') + '"><input type="checkbox" id="' + esc(cid) + '" data-src="' + esc(r.name) + '"' + (r.excluded ? '' : ' checked') + '>' +
+          '<div><label class="src-title" for="' + esc(cid) + '"><span class="dot dot-' + st + '" aria-hidden="true"></span>' + esc(r.title) + '</label>' + tag + kind + link +
+          '<div class="src-meta">' + meta + '</div>' + err + '</div></li>';
+      }).join('') + '</ul>';
+    };
+    var html = rows.length ? group('Resident reports', rows.filter(function (r) { return r.pseudo; })) +
+      group('Scored (change the danger score)', rows.filter(function (r) { return r.scored && !r.pseudo; })) +
+      group('Context only (not scored)', rows.filter(function (r) { return !r.scored && !r.pseudo; })) : '<p class="src-help">Loading&hellip;</p>';
+    if (body.getAttribute('data-html') !== html) {
+      body.innerHTML = html;
+      body.setAttribute('data-html', html);
+      if (focusName) { var f = body.querySelector('[data-src="' + focusName + '"]'); if (f) f.focus(); }
+    }
+  }
+  function announce(t) { var el = $('announce'); el.textContent = ''; setTimeout(function () { el.textContent = t; }, 30); }
+
+  function loadZones() {
+    return api('/zones').then(function (z) {
+      var codes = (z && z.codes) || {};
+      if (Array.isArray(codes.ranges) && codes.ranges.length) {
+        S.ranges = codes.ranges.filter(function (r) { return r && num(r.from) !== null && num(r.to) !== null; });
+      }
+      if (codes.by_cell && typeof codes.by_cell === 'object') S.byCell = codes.by_cell;
+      renderPresets();
+      if (S.cells) renderCells();
+      updateCodeHint();
+    }, function () { });
+  }
+
+  var ADMIN_KEY = 'ponder.admin', ADMIN_POLL_MS = 30000;
+  function readToken() { try { return window.sessionStorage.getItem(ADMIN_KEY) || null; } catch (e) { return null; } }
+  function keepToken(t) {
+    try { if (t) window.sessionStorage.setItem(ADMIN_KEY, t); else window.sessionStorage.removeItem(ADMIN_KEY); } catch (e) { }
+  }
+  function readTab() { try { return window.sessionStorage.getItem('ponder.admin_tab') === 'admin' ? 'admin' : 'feed'; } catch (e) { return 'feed'; } }
+  function keepTab(t) { try { window.sessionStorage.setItem('ponder.admin_tab', t); } catch (e) { } }
+  function adminView() { return S.admin.on && S.admin.tab === 'admin'; }
+
+  function renderAdmin() {
+    var A = S.admin, on = A.on;
+    $('admin').classList.toggle('on', on);
+    $('admin-summary').innerHTML = on ? '<span class="adm-dot" aria-hidden="true"></span>Admin' : 'Admin';
+    $('admin-summary').setAttribute('aria-label', on ? 'Admin: signed in' : 'Admin sign-in');
+    $('admin-title').textContent = on ? 'Admin' : 'Admin sign-in';
+    $('admin-form').hidden = on;
+    $('admin-in').hidden = !on;
+    $('admin-go').disabled = A.checking;
+    $('admin-go').textContent = A.checking ? 'Checking…' : 'Sign in';
+    var er = $('admin-err');
+    er.textContent = A.err || '';
+    er.hidden = !A.err;
+    $('tabs').hidden = !on;
+    ['feedview', 'adminview'].forEach(function (id) { if (on) $(id).setAttribute('role', 'tabpanel'); else $(id).removeAttribute('role'); });
+    if (!on) { $('feedview').hidden = false; $('adminview').hidden = true; }
+  }
+  function setTab(t, focus) {
+    var A = S.admin;
+    A.tab = A.on && t === 'admin' ? 'admin' : 'feed';
+    keepTab(A.tab);
+    var adm = A.tab === 'admin';
+    $('tab-feed').setAttribute('aria-selected', String(!adm));
+    $('tab-admin').setAttribute('aria-selected', String(adm));
+    $('tab-feed').tabIndex = adm ? -1 : 0;
+    $('tab-admin').tabIndex = adm ? 0 : -1;
+    if (A.on) { $('feedview').hidden = adm; $('adminview').hidden = !adm; }
+    if (focus) $(adm ? 'tab-admin' : 'tab-feed').focus();
+    clearTimeout(A.timer); A.timer = null;
+    if (adm) {
+      if (!A.at || Date.now() - A.at > ADMIN_POLL_MS) loadAdmin();
+      else A.timer = setTimeout(adminPoll, ADMIN_POLL_MS);
+    }
+  }
+  function adminCheck(token, quiet) {
+    var A = S.admin;
+    A.checking = true; A.err = '';
+    renderAdmin();
+    return api('/admin/check', { token: token }).then(function () {
+      A.checking = false; A.token = token; A.on = true; A.err = '';
+      keepToken(token);
+      $('admin-token').value = '';
+      renderAdmin();
+      setTab(quiet ? readTab() : 'admin');
+      if (!adminView()) loadAdmin();
+      load();
+      if (!quiet) { $('admin').open = false; $('tab-admin').focus(); announce('Signed in as admin. The admin list shows all posts.'); }
+    }, function (e) {
+      A.checking = false;
+      var s = e && e.status, msg;
+      if (s === 401) msg = 'That admin token is not right.';
+      else if (s === 403) msg = 'The server refused admin access (' + noDot(e.message) + ').';
+      else if (s === 429) msg = 'Too many failed sign-ins from here. Wait a minute and try again.';
+      else if (s === 404 || s === 405) msg = 'Admin is not available on this server.';
+      else if (s === 503) msg = 'Admin is not set up on this server yet (it has no admin token).';
+      else if (!s) msg = 'Could not reach the server to check the token. Try again.';
+      else msg = 'The sign-in check failed (' + noDot(e.message) + ').';
+      if (s) keepToken(null);
+      if (quiet && s === 401) msg = 'Your saved admin sign-in is no longer accepted. Sign in again.';
+      A.err = quiet && !s ? '' : msg;
+      renderAdmin();
+      if (!quiet) { announce(msg); $('admin-token').focus(); }
+    });
+  }
+  function signOut(msg, noReload) {
+    var A = S.admin, was = A.on;
+    A.token = null; A.on = false; A.posts = []; A.byId = {}; A.at = null; A.busy = {}; A.rowErr = {}; A.listErr = ''; A.seq++;
+    clearTimeout(A.timer); A.timer = null;
+    keepToken(null);
+    adminEls.forEach(function (rec) { if (rec.el.parentNode) rec.el.parentNode.removeChild(rec.el); });
+    adminEls.clear();
+    setTab('feed');
+    A.err = msg || '';
+    renderAdmin();
+    if (msg) $('admin').open = true;
+    if (was && !noReload) load();
+    announce(msg || 'Signed out of admin.');
+  }
+  function adminPoll() {
+    S.admin.timer = null;
+    if (!adminView()) return;
+    if (document.visibilityState === 'hidden') { S.admin.missed = true; return; }
+    loadAdmin();
+  }
+  function loadAdmin() {
+    var A = S.admin;
+    if (!A.on) return Promise.resolve();
+    clearTimeout(A.timer); A.timer = null;
+    var seq = ++A.seq;
+    A.loading = true;
+    renderAdminMeta();
+    return api('/admin/posts').then(function (r) {
+      if (seq !== A.seq || !A.on) return;
+      var list = Array.isArray(r) ? r : (r && (r.posts || r.items)) || [];
+      A.posts = (Array.isArray(list) ? list : []).filter(function (x) { return x && typeof x === 'object' && x.id != null; });
+      A.byId = {};
+      A.posts.forEach(function (x) { A.byId[String(x.id)] = x; });
+      A.at = Date.now(); A.listErr = '';
+    }, function (e) {
+      if (seq !== A.seq) return;
+      if (e && e.status === 401) { signOut('The server no longer accepts your admin sign-in. Sign in again.'); return; }
+      A.listErr = 'Could not load the admin list (' + ((e && e.message) || 'network error') + '). It retries in 30 s.';
+    }).then(function () {
+      if (seq !== A.seq || !A.on) return;
+      A.loading = false;
+      renderAdminList();
+      if (openId) refreshOpenPopup(false);
+      if (adminView()) A.timer = setTimeout(adminPoll, ADMIN_POLL_MS);
+    });
+  }
+  function renderAdminMeta() {
+    var A = S.admin, posts = A.posts, cnt = { active: 0, 'false': 0, resolved: 0 };
+    posts.forEach(function (p) { var s = impactOf(p).status || 'active'; if (cnt[s] !== undefined) cnt[s]++; });
+    var bits = [plural(posts.length, 'post'), cnt.active + ' active'];
+    if (cnt['false']) bits.push(cnt['false'] + ' marked false');
+    if (cnt.resolved) bits.push(cnt.resolved + ' resolved');
+    $('admin-meta').innerHTML = A.loading && !A.at ? 'Loading&hellip;' : A.at ? esc(bits.join(' · ')) +
+      ' &middot; updated ' + agoSpan(new Date(A.at + S.skew).toISOString()) + (A.loading ? ' &middot; refreshing&hellip;' : '') : '';
+    $('tab-admin-n').textContent = A.at ? '(' + posts.length + ')' : '';
+    var le = $('admin-lerr');
+    le.textContent = A.listErr || ''; le.hidden = !A.listErr;
+    $('admin-empty').hidden = !(A.at && !posts.length);
+    $('admin-refresh').disabled = A.loading;
+  }
+  function adminPastTTL(p) {
+    var im = p.impact && typeof p.impact === 'object' ? p.impact : null, d = toDate(im && im.until);
+    if (d) return d.getTime() <= serverNow();
+    var t = toDate(p.posted_at);
+    return t ? t.getTime() + ttlMinutes() * 60000 <= serverNow() : false;
+  }
+  function adminRowHTML(p) {
+    var A = S.admin, id = String(p.id), tag = upTag(p.tag), info = impactOf(p), st = info.status || 'active';
+    var sess = String(p.session_prefix || p.session || p.session_id || p.sid || '');
+    var mine = !!sess && ((!!S.mySess && sess === S.mySess) || (sess.length >= 6 && sess.indexOf('p_') !== 0 && SESSION.indexOf(sess) === 0));
+    if (sess.length > 14) sess = sess.slice(0, 12) + '…';
+    var busy = A.busy[id], err = A.rowErr[id], who = p.author || id;
+    var out = '<article class="card arow ' + tagClass(tag, false) + (tag === 'MISLEADING' ? ' is-limited' : '') + '" aria-label="' +
+      esc('Post ' + who + ', ' + (tag || 'no tag') + ', ' + (st === 'false' ? 'marked false' : st)) + '">';
+    out += '<header class="ph">' + avatarHTML(p) + '<div class="who"><b>' + esc(who) + '</b>' +
+      (sess ? '<span class="sess" title="The poster’s session (a short code; the same code means the same visitor)">session ' + esc(sess) + (mine ? ' &middot; you' : '') + '</span>' : '') +
+      (p.posted_at ? ' <span class="ptime">&middot; ' + esc(localTime(p.posted_at)) + '</span>' : '') + locHTML(p) + '</div></header>';
+    out += '<div class="pb"><p class="txt">' + esc(p.text == null ? '' : p.text) + '</p></div>';
+    out += imageLineHTML(p, false);
+    out += '<div class="check"><div class="chiprow">' + chipHTML(tag, false, p) + statusChipHTML(st, true);
+    var mk = p.marked_at || (p.impact && p.impact.marked_at);
+    if (mk && toDate(mk) && (st === 'false' || st === 'resolved')) out += '<span class="amark">marked ' + esc(localTime(mk)) + '</span>';
+    if (p.hidden === true) out += '<span class="amark">hidden from the poster’s feed (they reset it)</span>';
+    out += '</div>' + codesHTML(p.reasons) + adjustHTML(p);
+    if (p.note) out += '<p class="cnote">' + esc(p.note) + '</p>';
+    out += validationHTML(p) + impactHTML(p);
+    var dis = function (a) { return !!busy || (a === 'false' ? st === 'false' : a === 'resolved' ? st !== 'active'
+      : !(st === 'false' || st === 'resolved') || adminPastTTL(p)); };
+    var btn = function (a, label, doing, cls) {
+      return '<button type="button" class="cbtn' + (cls ? ' ' + cls : '') + '" data-aact="' + a + '" data-aid="' + esc(id) + '"' + (dis(a) ? ' disabled' : '') + '>' +
+        (busy === a ? doing : label) + '</button>';
+    };
+    out += '<div class="aacts">' + btn('false', 'Mark false', 'Marking…', 'abtn-false') + btn('resolved', 'Mark resolved', 'Marking…') +
+      btn('restore', 'Restore', 'Restoring…') +
+      ((st === 'false' || st === 'resolved') && adminPastTTL(p) ? '<span class="amark">past its ' + esc(ttlMinutes()) + ' minutes: cannot be restored</span>' : '') + '</div>';
+    if (err) out += '<p class="aerr" role="alert">' + esc(err) + '</p>';
+    return out + '</div></article>';
+  }
+  var adminEls = new Map();
+  function renderAdminList() {
+    var list = $('alist'), keep = new Set(), desired = [];
+    var a = document.activeElement, focus = a && list.contains(a) && a.hasAttribute('data-aact') ? [a.getAttribute('data-aid'), a.getAttribute('data-aact')] : null;
+    S.admin.posts.forEach(function (p) {
+      var key = String(p.id), html = adminRowHTML(p), rec = adminEls.get(key);
+      keep.add(key);
+      if (!rec) {
+        var el = document.createElement('li');
+        el.innerHTML = html;
+        rec = { el: el, html: html };
+        adminEls.set(key, rec);
+      } else if (rec.html !== html) {
+        rec.el.innerHTML = html;
+        rec.html = html;
+      }
+      desired.push(rec.el);
+    });
+    adminEls.forEach(function (rec, key) { if (!keep.has(key)) { if (rec.el.parentNode) rec.el.parentNode.removeChild(rec.el); adminEls.delete(key); } });
+    var cursor = list.firstElementChild;
+    desired.forEach(function (el) {
+      if (cursor === el) { cursor = el.nextElementSibling; return; }
+      list.insertBefore(el, cursor);
+    });
+    if (focus && document.activeElement !== a) {
+      var b = list.querySelector('[data-aid="' + (window.CSS && CSS.escape ? CSS.escape(focus[0]) : focus[0]) + '"][data-aact="' + focus[1] + '"]');
+      if (b && !b.disabled) b.focus({ preventScroll: true });
+      else { var any = list.querySelector('[data-aid="' + (window.CSS && CSS.escape ? CSS.escape(focus[0]) : focus[0]) + '"]:not([disabled])'); if (any) any.focus({ preventScroll: true }); }
+    }
+    renderAdminMeta();
+    tickUntil();
+  }
+  var ADMIN_DONE = { false: 'marked false; its effect on the map has ended', resolved: 'marked resolved; its effect on the map has ended', restore: 'restored' };
+  function adminAction(id, act) {
+    var A = S.admin;
+    if (!A.on || A.busy[id] || !/^(false|resolved|restore)$/.test(act)) return;
+    A.busy[id] = act; delete A.rowErr[id];
+    renderAdminList();
+    api('/admin/posts/' + encodeURIComponent(id) + '/' + act, { method: 'POST' }).then(function (r) {
+      delete A.busy[id];
+      var post = r && typeof r === 'object' ? (r.post && typeof r.post === 'object' ? r.post : r.id != null ? r : null) : null;
+      if (post && String(post.id) === String(id)) {
+        A.posts = A.posts.map(function (x) { return String(x.id) === String(id) ? post : x; });
+        A.byId[String(id)] = post;
+      }
+      renderAdminList();
+      announce((post && post.author || id) + ' ' + ADMIN_DONE[act] + '. The map is updated.');
+      load();
+      loadAdmin();
+      if (!S.sending) loadSession();
+    }, function (e) {
+      delete A.busy[id];
+      var s = e && e.status;
+      if (s === 401) { signOut('The server no longer accepts your admin sign-in. Sign in again.'); return; }
+      A.rowErr[id] = s === 403 ? 'The server refused this action (' + noDot(e.message) + ').'
+        : s === 404 ? 'That post is no longer on the server.'
+        : s === 409 || s === 400 ? noDot(e.message) + '.'
+        : s === 429 ? 'Too many requests. Wait a moment and try again.'
+        : !s ? 'Could not reach the server. Try again.' : 'The action failed (' + noDot(e.message) + ').';
+      renderAdminList();
+      announce(A.rowErr[id]);
+    });
+  }
+
+  $('live').addEventListener('click', function () { setLive(!S.live, true); });
+  $('mapmin').addEventListener('click', function () { setMapMin(!S.mapMin); });
+  $('composer').addEventListener('submit', submitPost);
+  $('ptext').addEventListener('input', function () { updateCount(); clearClientErr(); });
+  $('ptext').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submitPost(); }
+  });
+  $('pcode').addEventListener('input', function () {
+    var v = $('pcode').value, clean = v.replace(/[^\d]/g, '').slice(0, 3);
+    if (clean !== v) $('pcode').value = clean;
+    updateCodeHint();
+    clearClientErr();
+  });
+  $('pick').addEventListener('click', function () { setPick(!S.pick); });
+  $('pimg').addEventListener('change', function (e) { pickFile(e.target.files && e.target.files[0]); });
+  $('preset-tests').addEventListener('click', resetTests);
+  $('src-close').addEventListener('click', function () { $('sources').open = false; $('src-summary').focus(); });
+  $('admin-close').addEventListener('click', function () { $('admin').open = false; $('admin-summary').focus(); });
+  $('admin').addEventListener('toggle', function () { if ($('admin').open && !S.admin.on) setTimeout(function () { $('admin-token').focus(); }, 0); });
+  $('admin-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (S.admin.checking) return;
+    var t = $('admin-token').value.trim();
+    if (!t) { S.admin.err = 'Type the admin token first.'; renderAdmin(); $('admin-token').focus(); return; }
+    adminCheck(t, false);
+  });
+  $('admin-out').addEventListener('click', function () { signOut(''); $('admin').open = false; $('admin-summary').focus(); });
+  $('admin-refresh').addEventListener('click', function () { loadAdmin(); });
+  $('tabs').addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    var adm = S.admin.tab === 'admin';
+    setTab(e.key === 'Home' ? 'feed' : e.key === 'End' ? 'admin' : adm ? 'feed' : 'admin', true);
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button');
+    if (!b || b.disabled) return;
+    var pa = b.getAttribute('data-pa');
+    if (pa === 'adv') {
+      S.advanced = !S.advanced;
+      pstore.set('advanced', S.advanced);
+      refreshOpenPopup(true);
+      return;
+    }
+    if (pa === 'use') { setCode(num(b.getAttribute('data-use')), 'popup'); if (S.pick) setPick(false); return; }
+    if (pa === 'copy') { copyCode(b.getAttribute('data-copy'), b); return; }
+    if (b.id === 'pimg-rm') { clearFile(true); $('pimg-btn').focus(); announce('Image removed.'); return; }
+    if (b.hasAttribute('data-preset-pick')) { setPick(true); return; }
+    if (b.hasAttribute('data-preset')) {
+      var v = b.getAttribute('data-preset');
+      if (S.pick) setPick(false);
+      setCode(v === '' ? null : num(v), 'preset');
+      return;
+    }
+    if (b.hasAttribute('data-pickcancel')) { setPick(false); $('pick').focus(); return; }
+    if (b.hasAttribute('data-resume')) { setLive(true, true); return; }
+    if (b.hasAttribute('data-worst')) { if (S.mapMin) setMapMin(false, true); setTimeout(openWorst, 60); return; }
+    if (b.hasAttribute('data-useall')) {
+      var keepRep = S.excluded.has('reports');
+      S.excluded.clear(); if (keepRep) S.excluded.add('reports');
+      saveExcluded(); renderSources(); load(); return;
+    }
+    if (b.hasAttribute('data-increports')) { S.excluded.delete('reports'); saveExcluded(); renderSources(); load(); return; }
+    if (b.hasAttribute('data-tab')) { setTab(b.getAttribute('data-tab')); return; }
+    if (b.hasAttribute('data-admin-open')) { setTab('admin'); $('admin').open = false; $('tab-admin').focus(); return; }
+    if (b.hasAttribute('data-aact')) { adminAction(b.getAttribute('data-aid'), b.getAttribute('data-aact')); return; }
+  });
+  document.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb || !cb.matches || !cb.matches('input[type=checkbox][data-src]')) return;
+    var nm = cb.getAttribute('data-src');
+    if (cb.checked) S.excluded.delete(nm); else S.excluded.add(nm);
+    saveExcluded();
+    renderSources();
+    load();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if ($('sources').open) { $('sources').open = false; $('src-summary').focus(); return; }
+    if ($('admin').open) { $('admin').open = false; $('admin-summary').focus(); return; }
+    if (S.pick) { setPick(false); $('pick').focus(); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') return;
+    if (S.live && (S.missedPoll || Date.now() - S.lastLoad > POLL_MS)) { S.missedPoll = false; load(); }
+    if (!S.sending) loadSession();
+    if (adminView() && (S.admin.missed || !S.admin.at || Date.now() - S.admin.at > ADMIN_POLL_MS)) { S.admin.missed = false; loadAdmin(); }
+  });
+  window.addEventListener('hashchange', function () {
+    var hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+    var id = hs.get('cell');
+    if (id && id !== openId && hexes.has(id)) { if (S.mapMin) setMapMin(false, true); var h = hexes.get(id); h.layer.openPopup(h.center); }
+  });
+
+  document.body.classList.toggle('map-min', S.mapMin);
+  initMap();
+  renderChrome();
+  renderComposer();
+  renderCounters();
+  renderStatus();
+  updateCodeHint();
+  if (Q.get('sources') === '1') $('sources').open = true;
+  renderAdmin();
+  try {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(SESSION)).then(function (buf) {
+        S.mySess = 'p_' + Array.from(new Uint8Array(buf)).map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 10);
+        if (S.admin.on) renderAdminList();
+      }, function () { });
+    }
+  } catch (e) { }
+  var savedToken = readToken();
+  if (savedToken) adminCheck(savedToken, true);
+  loadZones();
+  loadSession();
+  if (S.live) goLive(); else load();
+  setInterval(tickAges, 30000);
+  setInterval(tickUntil, 10000);
+  setInterval(function () { renderLive(); }, 60000);
+})();
+</script>
+</body>
+</html>

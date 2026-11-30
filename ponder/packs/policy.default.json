@@ -1,0 +1,114 @@
+{
+  "_about": "Triage and dispatch policy. People set it here; the tools only apply it. triage puts every item in the FIRST tier whose conditions match, then orders items inside a tier by a weighted score. Conditions are short expressions over the item's columns (examples: life_safety, customers > 500, hazard in [\"fire\"], contains(text, \"hospital\")). Write hazard, claim_type and verdict values in lower_snake_case: triage reads 'Wire Down' and 'wire-down' as wire_down. A condition that names a column the table does not have is skipped and reported, so the policy works on partial data. One thing is NOT editable: an item flagged life_safety, or whose hazard names one of the ten hazards in core/schema.py (wire_down, fire, entrapment, medical_device, gas_leak, flooding_energized, explosion, carbon_monoxide, injury, electrocution), is always tier 0 and can never be dropped or moved down, whatever this file or a caller's rule says. An item whose life-safety status is unknown (no flag value, a text the lexicon could not read, or a table with no life_safety column, whose texts triage then reads with the lexicon) is placed no lower than tier 1, after every known life-safety item, is listed before the items of its tier known to be safe, and cannot be moved down either. A denial (negated) keeps its tier but is ranked after the items of its tier it may answer.",
+
+  "tiers": [
+    {
+      "tier": 0,
+      "name": "life safety",
+      "_about": "The ten hazards in core/schema.py are the fixed floor and apply whatever this list says; hazards added here by policy may be edited.",
+      "any": [
+        "life_safety",
+        "hazard in [\"wire_down\", \"fire\", \"entrapment\", \"medical_device\", \"gas_leak\", \"flooding_energized\", \"explosion\", \"carbon_monoxide\", \"injury\", \"electrocution\"]"
+      ]
+    },
+    {
+      "tier": 1,
+      "name": "public-safety hazard",
+      "_about": "Any other named hazard (pole_broken, tree_on_line, flooding, transformer_failure, or one this file has never heard of) unless verification refuted it. A plain outage is not a hazard, and neither are the claim types that say nothing is physically wrong (restored, etr, price, shutdown, other), which a tasks table carries in its hazard column when the item had no hazard. A public-health item (contaminated water, sewage) with a named hazard is tier 1 already; policy.water lists public_health explicitly.",
+      "any": [
+        "notnull(hazard) and hazard not in [\"outage\", \"none\", \"unknown\", \"\", \"restored\", \"etr\", \"price\", \"shutdown\", \"other\"]",
+        "claim_type in [\"hazard\", \"damage\"]"
+      ],
+      "unless": ["verdict == \"refuted\""]
+    },
+    {
+      "tier": 2,
+      "name": "critical facility",
+      "_about": "Work that restores a hospital, 911 centre, water plant or similar downstream.",
+      "any": ["critical_downstream > 0"]
+    },
+    {
+      "tier": 3,
+      "name": "customer restoration",
+      "_about": "Everything else, ordered mostly by how many customers the work restores. These weights replace the general ones inside this tier only.",
+      "any": ["true"],
+      "weights": {"p": 0.20, "customers": 0.50, "n_sources": 0.05, "urgency": 0.10, "age": 0.15}
+    }
+  ],
+
+  "weights": {
+    "_about": "Score inside a tier = weighted sum of factors, each scaled 0-1. p: evidence score that the item is real (missing counts as 0.5). customers: log of customers affected. n_sources: log of independent sources. urgency: urgency signal from the text. age: minutes waiting, so nothing starves. Factors the table lacks are left out and the rest are rescaled to sum to 1.",
+    "p": 0.35,
+    "customers": 0.25,
+    "n_sources": 0.15,
+    "urgency": 0.15,
+    "age": 0.10
+  },
+
+  "skills": {
+    "_about": "Crew skill each hazard needs (claim_type is used when the table has no hazard column). Field skills in the crews table: line, tree, assessor, wire_guard. 'comms' marks items answered by a public statement rather than a truck: allocate leaves them unserved (NO_SKILL) unless your crews table has comms staff. 'default' covers anything not listed. 'life_safety' is the make-safe skill for any tier-0 item whose hazard is not one of the ten life-safety hazards of core/schema.py, so a life-safety item never ends up with a desk skill.",
+    "life_safety": "wire_guard",
+    "wire_down": "wire_guard",
+    "fire": "wire_guard",
+    "entrapment": "wire_guard",
+    "gas_leak": "wire_guard",
+    "flooding_energized": "wire_guard",
+    "explosion": "wire_guard",
+    "carbon_monoxide": "wire_guard",
+    "injury": "wire_guard",
+    "electrocution": "wire_guard",
+    "medical_device": "line",
+    "pole_broken": "line",
+    "transformer_failure": "line",
+    "outage": "line",
+    "tree_on_line": "tree",
+    "flooding": "assessor",
+    "hazard": "assessor",
+    "damage": "assessor",
+    "restored": "comms",
+    "etr": "comms",
+    "price": "comms",
+    "shutdown": "comms",
+    "default": "assessor"
+  },
+
+  "work_min": {
+    "_about": "Planning minutes on site per hazard, used to build the tasks table. These are assumptions for scheduling, not restoration-time estimates; replace them with your own job standards. 'life_safety' pairs with the make-safe skill above.",
+    "life_safety": 45,
+    "wire_down": 45,
+    "fire": 60,
+    "entrapment": 60,
+    "gas_leak": 45,
+    "flooding_energized": 60,
+    "explosion": 60,
+    "carbon_monoxide": 45,
+    "injury": 45,
+    "electrocution": 45,
+    "medical_device": 90,
+    "pole_broken": 240,
+    "transformer_failure": 180,
+    "outage": 90,
+    "tree_on_line": 120,
+    "flooding": 60,
+    "hazard": 45,
+    "damage": 45,
+    "restored": 15,
+    "etr": 15,
+    "price": 15,
+    "shutdown": 15,
+    "default": 60
+  },
+
+  "allocate": {
+    "_about": "Used by allocate. tier_weight: how much one minute of waiting costs per tier; tier 3 adds ln(customers) to its number. Life-safety tasks (tier 0) are given crews before any other task regardless of these numbers. wind_exempt_skills: ground work that may continue above the wind limit. also_covers: task skills a crew may take besides its own; by default any field crew may stand guard at a hazard (wire_guard), so a life-safety task never waits for the one guard crew while other crews are near. Set it to {} to match skills exactly. default_work_min: minutes on site when a task has no work_min. same_site_m / same_site_min: tasks this close in place (metres) and time (minutes) become one visit, so one incident split into several claims gets one crew, not several. same_asset_m / same_hazard_m / same_incident_min: tasks on the same resolved asset within same_asset_m, or naming the same hazard within same_hazard_m, and within same_incident_min of each other, are one visit as well (a wire reported twice along one lateral). Set a distance to 0 to turn that merge off.",
+    "tier_weight": {"0": 1000, "1": 100, "2": 30, "3": 1},
+    "wind_exempt_skills": ["assessor", "wire_guard"],
+    "also_covers": {"line": ["wire_guard"], "tree": ["wire_guard"], "assessor": ["wire_guard"]},
+    "default_work_min": 60,
+    "same_site_m": 60,
+    "same_site_min": 60,
+    "same_asset_m": 500,
+    "same_hazard_m": 150,
+    "same_incident_min": 180
+  }
+}

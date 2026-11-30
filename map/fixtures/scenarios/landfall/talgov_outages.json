@@ -1,0 +1,764 @@
+{
+ "outages": {
+  "displayFieldName": "region",
+  "fieldAliases": {
+   "OBJECTID": "OBJECTID",
+   "lat": "lat",
+   "lon": "lon",
+   "region": "region",
+   "status": "status",
+   "cause": "cause",
+   "customers": "customers",
+   "off": "off",
+   "etr": "etr",
+   "ticket": "ticket",
+   "outagetype": "outagetype"
+  },
+  "geometryType": "esriGeometryPoint",
+  "spatialReference": {
+   "wkid": 4326,
+   "latestWkid": 4326
+  },
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "type": "esriFieldTypeOID",
+    "alias": "OBJECTID"
+   },
+   {
+    "name": "lat",
+    "type": "esriFieldTypeDouble",
+    "alias": "lat"
+   },
+   {
+    "name": "lon",
+    "type": "esriFieldTypeDouble",
+    "alias": "lon"
+   },
+   {
+    "name": "region",
+    "type": "esriFieldTypeInteger",
+    "alias": "region"
+   },
+   {
+    "name": "status",
+    "type": "esriFieldTypeString",
+    "alias": "status",
+    "length": 8000
+   },
+   {
+    "name": "cause",
+    "type": "esriFieldTypeString",
+    "alias": "cause",
+    "length": 8000
+   },
+   {
+    "name": "customers",
+    "type": "esriFieldTypeInteger",
+    "alias": "customers"
+   },
+   {
+    "name": "off",
+    "type": "esriFieldTypeDate",
+    "alias": "off"
+   },
+   {
+    "name": "etr",
+    "type": "esriFieldTypeDate",
+    "alias": "etr"
+   },
+   {
+    "name": "ticket",
+    "type": "esriFieldTypeInteger",
+    "alias": "ticket"
+   },
+   {
+    "name": "outagetype",
+    "type": "esriFieldTypeString",
+    "alias": "outagetype",
+    "length": 255
+   }
+  ],
+  "features": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "lat": 2035414.31297729,
+     "lon": 522073.55539296,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - wind damage to overhead line",
+     "customers": 9,
+     "off": 1790062452000,
+     "etr": 1790130037000,
+     "ticket": 4810544,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.287675715105,
+     "y": 30.435379577632
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 2,
+     "lat": 2037226.51828137,
+     "lon": 523170.6862901,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - under investigation",
+     "customers": 153,
+     "off": 1790062582000,
+     "etr": null,
+     "ticket": 4810880,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.281918802755,
+     "y": 30.438386766879
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 3,
+     "lat": 2032964.46633132,
+     "lon": 525171.32851117,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - lines down",
+     "customers": 45,
+     "off": 1790062694000,
+     "etr": null,
+     "ticket": 4810976,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.295431614626,
+     "y": 30.443909307219
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 4,
+     "lat": 2035760.40095798,
+     "lon": 523988.45000271,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 14,
+     "off": 1790063195000,
+     "etr": null,
+     "ticket": 4810804,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.286566179478,
+     "y": 30.440642859455
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 5,
+     "lat": 2038797.71029071,
+     "lon": 522562.39853719,
+     "region": 2,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - lines down",
+     "customers": 9,
+     "off": 1790063336000,
+     "etr": null,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.276936926081,
+     "y": 30.436705904544
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 6,
+     "lat": 2032173.27427451,
+     "lon": 521295.31750452,
+     "region": 4,
+     "status": "Unassigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 50,
+     "off": 1790063501000,
+     "etr": null,
+     "ticket": 4810455,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.29796413503,
+     "y": 30.433255980823
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 7,
+     "lat": 2031493.55442679,
+     "lon": 523425.83911073,
+     "region": 4,
+     "status": "Unassigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 6,
+     "off": 1790063514000,
+     "etr": null,
+     "ticket": 4810716,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.300109035863,
+     "y": 30.439117209819
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 8,
+     "lat": 2036714.07434302,
+     "lon": 527067.70867414,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 10,
+     "off": 1790063819000,
+     "etr": null,
+     "ticket": 4811348,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.283521393724,
+     "y": 30.449104413248
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 9,
+     "lat": 2033280.03228706,
+     "lon": 519088.9801923,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 16,
+     "off": 1790063859000,
+     "etr": null,
+     "ticket": 4810233,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.294465009711,
+     "y": 30.42718414111
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 10,
+     "lat": 2032776.55080679,
+     "lon": 527198.163254,
+     "region": 4,
+     "status": "Unassigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 41,
+     "off": 1790064736000,
+     "etr": null,
+     "ticket": 4811231,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.296016428159,
+     "y": 30.449483063411
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 11,
+     "lat": 2041046.84601064,
+     "lon": 517269.14046124,
+     "region": 2,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - lines down",
+     "customers": 26,
+     "off": 1790065091000,
+     "etr": null,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.269834074251,
+     "y": 30.422139620037
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 12,
+     "lat": 2033610.64939248,
+     "lon": 523016.32776449,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - wind damage to overhead line",
+     "customers": 34,
+     "off": 1790065160000,
+     "etr": 1790184520000,
+     "ticket": 4810776,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.293393445465,
+     "y": 30.437980869623
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 13,
+     "lat": 2035344.89482198,
+     "lon": 520212.27299949,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - wind damage to overhead line",
+     "customers": 38,
+     "off": 1790065711000,
+     "etr": null,
+     "ticket": 4810268,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.287906970147,
+     "y": 30.430262276416
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 14,
+     "lat": 2038505.71955635,
+     "lon": 528468.48886032,
+     "region": 1,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - tree on primary line",
+     "customers": 56,
+     "off": 1790065845000,
+     "etr": null,
+     "ticket": 4811410,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.277826926855,
+     "y": 30.452946410647
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 15,
+     "lat": 2030778.9324842,
+     "lon": 522097.41309685,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 78,
+     "off": 1790066215000,
+     "etr": 1790158577000,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.302383973777,
+     "y": 30.435468087552
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 16,
+     "lat": 2030343.40107716,
+     "lon": 525770.88390635,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 128,
+     "off": 1790066477000,
+     "etr": 1790195697000,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.303745883239,
+     "y": 30.445570467539
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 17,
+     "lat": 2034854.09320822,
+     "lon": 530215.96287883,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - under investigation",
+     "customers": 6,
+     "off": 1790066770000,
+     "etr": 1790137003000,
+     "ticket": 4811556,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.289405609989,
+     "y": 30.457770176024
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 18,
+     "lat": 2027483.71591173,
+     "lon": 524199.40121698,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - wind damage to overhead line",
+     "customers": 10,
+     "off": 1790066930000,
+     "etr": null,
+     "ticket": 4811448,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.312828990528,
+     "y": 30.441262855149
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 19,
+     "lat": 2034733.07435443,
+     "lon": 521821.29003543,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 47,
+     "off": 1790067596000,
+     "etr": null,
+     "ticket": 4810493,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.289838808422,
+     "y": 30.434689436549
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 20,
+     "lat": 2034265.3839984,
+     "lon": 527801.99279804,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - wind damage to overhead line",
+     "customers": 9,
+     "off": 1790067755000,
+     "etr": 1790168304000,
+     "ticket": 4811287,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.291288073736,
+     "y": 30.451135897012
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 21,
+     "lat": 2038235.06999488,
+     "lon": 520112.79594211,
+     "region": 2,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - under investigation",
+     "customers": 5,
+     "off": 1790068254000,
+     "etr": null,
+     "ticket": 4810320,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.278737331097,
+     "y": 30.429973658871
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 22,
+     "lat": 2030894.69715352,
+     "lon": 523001.85117508,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - under investigation",
+     "customers": 5,
+     "off": 1790068904000,
+     "etr": null,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.30201166047,
+     "y": 30.437954315547
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 23,
+     "lat": 2037541.30822476,
+     "lon": 524912.71587865,
+     "region": 4,
+     "status": "Unassigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - broken pole",
+     "customers": 13,
+     "off": 1790068978000,
+     "etr": null,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.280909299904,
+     "y": 30.443174865058
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 24,
+     "lat": 2030402.53201478,
+     "lon": 527408.3843046,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 97,
+     "off": 1790069390000,
+     "etr": 1790211191000,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.303549283675,
+     "y": 30.450072533305
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 25,
+     "lat": 2035554.05281231,
+     "lon": 526102.53821597,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 6,
+     "off": 1790070456000,
+     "etr": 1790151077000,
+     "ticket": 4811083,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.287208451098,
+     "y": 30.446456659445
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 26,
+     "lat": 2030870.39121133,
+     "lon": 520103.34592081,
+     "region": 4,
+     "status": "Assessing",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 11,
+     "off": 1790070746000,
+     "etr": null,
+     "ticket": 4810106,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.30210475077,
+     "y": 30.429984897477
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 27,
+     "lat": 2034741.77921527,
+     "lon": 524971.58859551,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - transformer failure",
+     "customers": 371,
+     "off": 1790071570000,
+     "etr": 1790167726000,
+     "ticket": 4811036,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.289792758034,
+     "y": 30.443351228421
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 28,
+     "lat": 2031911.84597751,
+     "lon": 520518.39888479,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - tree on primary line",
+     "customers": 52,
+     "off": 1790072630000,
+     "etr": 1790194043000,
+     "ticket": null,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.298797997866,
+     "y": 30.431121088237
+    }
+   }
+  ]
+ },
+ "update": {
+  "displayFieldName": "APS_Banner",
+  "fieldAliases": {
+   "OBJECTID": "OBJECTID",
+   "TIMESTAMP": "TIMESTAMP",
+   "APS_Banner": "APS_Banner",
+   "APS_Message": "APS_Message",
+   "TIMESTAMPINTERVAL": "TIMESTAMPINTERVAL",
+   "APP_MODE": "APP_MODE",
+   "APP_MESSAGE": "APP_MESSAGE",
+   "Ice_Legend": "Ice_Legend",
+   "Significant_Outage_Legend": "Significant_Outage_Legend"
+  },
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "type": "esriFieldTypeOID",
+    "alias": "OBJECTID"
+   },
+   {
+    "name": "TIMESTAMP",
+    "type": "esriFieldTypeDate",
+    "alias": "TIMESTAMP",
+    "length": 8
+   },
+   {
+    "name": "APS_Banner",
+    "type": "esriFieldTypeString",
+    "alias": "APS_Banner",
+    "length": 50
+   },
+   {
+    "name": "APS_Message",
+    "type": "esriFieldTypeString",
+    "alias": "APS_Message",
+    "length": 255
+   },
+   {
+    "name": "TIMESTAMPINTERVAL",
+    "type": "esriFieldTypeSmallInteger",
+    "alias": "TIMESTAMPINTERVAL"
+   },
+   {
+    "name": "APP_MODE",
+    "type": "esriFieldTypeString",
+    "alias": "APP_MODE",
+    "length": 50
+   },
+   {
+    "name": "APP_MESSAGE",
+    "type": "esriFieldTypeString",
+    "alias": "APP_MESSAGE",
+    "length": 50
+   },
+   {
+    "name": "Ice_Legend",
+    "type": "esriFieldTypeString",
+    "alias": "Ice_Legend",
+    "length": 3
+   },
+   {
+    "name": "Significant_Outage_Legend",
+    "type": "esriFieldTypeString",
+    "alias": "Significant_Outage_Legend",
+    "length": 3
+   }
+  ],
+  "features": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "TIMESTAMP": 1790088962000,
+     "APS_Banner": null,
+     "APS_Message": null,
+     "TIMESTAMPINTERVAL": 5,
+     "APP_MODE": null,
+     "APP_MESSAGE": null,
+     "Ice_Legend": null,
+     "Significant_Outage_Legend": null
+    }
+   }
+  ]
+ },
+ "config": {
+  "displayFieldName": "Key",
+  "fieldAliases": {
+   "OBJECTID": "OBJECTID",
+   "Key": "Key",
+   "Value": "Value"
+  },
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "type": "esriFieldTypeOID",
+    "alias": "OBJECTID"
+   },
+   {
+    "name": "Key",
+    "type": "esriFieldTypeString",
+    "alias": "Key",
+    "length": 50
+   },
+   {
+    "name": "Value",
+    "type": "esriFieldTypeString",
+    "alias": "Value",
+    "length": 2000
+   }
+  ],
+  "features": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "Key": "TITLE",
+     "Value": "SIMULATED EXERCISE: Hurricane Kestrel"
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 2,
+     "Key": "BODY",
+     "Value": "SIMULATED EXERCISE: storm restoration is under way; outage counts are simulated for a replay drill."
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 11,
+     "Key": "FOOTER",
+     "Value": ""
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 12,
+     "Key": "DISMISSIBLE",
+     "Value": ""
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 13,
+     "Key": "MODE",
+     "Value": "storm"
+    }
+   }
+  ]
+ }
+}

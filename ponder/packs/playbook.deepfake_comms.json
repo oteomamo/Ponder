@@ -1,0 +1,310 @@
+{
+ "title": "Deepfake crisis communication",
+ "problem": "During a grid emergency a fabricated executive video, look-alike accounts and scam texts spread false shutdown, price and restoration claims. Tell authentic official messages from fakes, measure how fast the rumour is spreading and whether the correction worked, and draft a verified, signed rebuttal.",
+ "keywords": [
+  "deepfake",
+  "video",
+  "fake",
+  "impersonation",
+  "scam",
+  "official",
+  "statement",
+  "verify code",
+  "signature",
+  "rumour"
+ ],
+ "generate": "deepfake_comms",
+ "data": [
+  "messages",
+  "official",
+  "media",
+  "reports",
+  "history",
+  "truth (only for scoring)"
+ ],
+ "params": {
+  "prefix": {
+   "default": "comms",
+   "meaning": "handle prefix of the tables ('<prefix>.reports', ...)"
+  },
+  "rumour": {
+   "default": "video of an executive announcing multi-day shutdowns and a 40 percent price increase",
+   "meaning": "the rumour to find facts against, in plain words"
+  },
+  "area": {
+   "default": "Brightwater",
+   "meaning": "place named in the public text",
+   "synthetic_only": true
+  },
+  "next_update": {
+   "default": "6 PM",
+   "meaning": "next update time, quoted as given",
+   "synthetic_only": true
+  },
+  "sender": {
+   "default": "@SunshinePower",
+   "meaning": "official source named in the public text",
+   "synthetic_only": true
+  },
+  "issue_time": {
+   "default": "2026-11-13T18:00:00Z",
+   "meaning": "ISO time the text is issued",
+   "synthetic_only": true
+  }
+ },
+ "steps": [
+  {
+   "tool": "check_authenticity",
+   "as": "auth",
+   "needs": [
+    "messages",
+    "official"
+   ],
+   "args": {
+    "messages": "{prefix}.messages",
+    "registry": "{prefix}.official",
+    "media": "{prefix}.media",
+    "save_as": "{prefix}.authenticity"
+   },
+   "why": "Check every circulating message against the signed official registry: signature, sender, wording, scam red flags. Provenance, not deepfake detection."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "auth_score",
+   "needs": [
+    "messages",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$auth.handle",
+    "truth": "{prefix}.truth"
+   },
+   "why": "Score the authenticity verdicts against the planted fakes."
+  },
+  {
+   "tool": "retrieve",
+   "as": "facts",
+   "needs": [
+    "official"
+   ],
+   "args": {
+    "corpus": "{prefix}.official",
+    "query": "{rumour}",
+    "mode": "hybrid",
+    "output": "context",
+    "top_k": 4,
+    "current_only": true,
+    "save_as": "{prefix}.facts"
+   },
+   "why": "Pull the official statements in force that bear on the rumour, as a cited context pack for whoever writes the reply (read the citations, not the head text)."
+  },
+  {
+   "tool": "query_data",
+   "as": "correction",
+   "needs": [
+    "official"
+   ],
+   "args": {
+    "data": "{prefix}.official",
+    "where": "topic == \"correction\"",
+    "select": [
+     "statement_id",
+     "time",
+     "text"
+    ],
+    "sort_by": "time",
+    "descending": false,
+    "limit": 1
+   },
+   "why": "When did the official correction go out?"
+  },
+  {
+   "tool": "forecast_trend",
+   "as": "spread",
+   "needs": [
+    "reports",
+    "official"
+   ],
+   "args": {
+    "data": "{prefix}.reports",
+    "where": "contains(text, \"video\")",
+    "bucket": "5min",
+    "intervention_at": "$correction.rows.0.time"
+   },
+   "why": "How fast posts about the video grew, and whether growth changed after the correction."
+  },
+  {
+   "tool": "detect_coordination",
+   "as": "coord",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "posts": "{prefix}.reports",
+    "save_as": "{prefix}.coordination"
+   },
+   "why": "Groups of accounts pushing near-identical text within seconds: amplification, not independent witnesses."
+  },
+  {
+   "tool": "extract_signals",
+   "as": "sig",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "data": "{prefix}.reports",
+    "save_as": "{prefix}.signals"
+   },
+   "why": "Read each post: what it claims (shutdown, price, restoration time) and how certain it sounds."
+  },
+  {
+   "tool": "cluster_reports",
+   "as": "inc",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "reports": "$sig.handle",
+    "save_as": "{prefix}.claims"
+   },
+   "why": "Collapse the posts into distinct claims and count independent sources behind each."
+  },
+  {
+   "tool": "assess_stance",
+   "as": "official",
+   "needs": [
+    "reports",
+    "official"
+   ],
+   "args": {
+    "claims": "$inc.handle",
+    "evidence": "{prefix}.official",
+    "source_type": "official",
+    "save_as": "{prefix}.evidence"
+   },
+   "why": "Does a signed official statement confirm or rebut each claim?"
+  },
+  {
+   "tool": "assess_stance",
+   "as": "said",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "claims": "$inc.handle",
+    "evidence": "$sig.handle",
+    "append_to": "$official.handle"
+   },
+   "why": "What other posts and calls say about each claim."
+  },
+  {
+   "tool": "score_sources",
+   "as": "rel",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "history": "{prefix}.history",
+    "sources": "{prefix}.reports",
+    "save_as": "{prefix}.reliability"
+   },
+   "why": "Weight each account by its track record."
+  },
+  {
+   "tool": "verify_claims",
+   "as": "ver",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "evidence": "$official.handle",
+    "claims": "$inc.handle",
+    "reliability": "$rel.handle",
+    "decay": false,
+    "save_as": "{prefix}.verified"
+   },
+   "why": "One verdict per claim; an official rebuttal outweighs any number of reposts."
+  },
+  {
+   "tool": "compose_brief",
+   "as": "brief",
+   "needs": [
+    "reports",
+    "official"
+   ],
+   "args": {
+    "findings": "$ver.handle",
+    "audience": "pio",
+    "channel": "social",
+    "kind": "rumor_control",
+    "facts": "{prefix}.official",
+    "sender": "{sender}",
+    "area": "{area}",
+    "next_update": "{next_update}"
+   },
+   "why": "Draft the rumour-control post: fact first, the rumour once, the official source, what to do."
+  },
+  {
+   "tool": "sign_message",
+   "as": "signed",
+   "needs": [
+    "official"
+   ],
+   "args": {
+    "text": "$brief.text",
+    "sender": "{sender}",
+    "channel": "social",
+    "topic": "correction",
+    "time": "{issue_time}",
+    "registry": "{prefix}.outbox"
+   },
+   "why": "Sign the draft and give it a short verify code. In this rehearsal it goes to an outbox registry: nothing is published."
+  },
+  {
+   "tool": "check_authenticity",
+   "as": "proof",
+   "needs": [
+    "official"
+   ],
+   "args": {
+    "message": "$brief.text",
+    "sender": "{sender}",
+    "channel": "social",
+    "time": "{issue_time}",
+    "signature": "$signed.signature",
+    "registry": "{prefix}.outbox"
+   },
+   "why": "Round trip: the signed text verifies; any altered copy would not."
+  }
+ ],
+ "gates": [
+  "A communications officer approves the wording before anything is published; compose_brief only drafts.",
+  "sign_message is run on the live registry only after that approval.",
+  "No tool says a video or voice is synthetic: authenticity here means a valid signature from an official sender."
+ ],
+ "kpis": {
+  "messages checked": "$auth.total",
+  "verified official": "$auth.verdicts.verified_official",
+  "authenticity precision": "$auth_score.metrics.precision",
+  "authenticity recall": "$auth_score.metrics.recall_all",
+  "fakes caught vs trusting all": "$auth_score.baseline.false_dispatches_avoided",
+  "rumour growth after correction": "$spread.intervention.effect",
+  "change specific to the correction time": "$spread.intervention.timing_specific",
+  "beats a smooth curve": "$spread.intervention.beats_smooth",
+  "mean rate after / before": "$spread.intervention.rate_ratio",
+  "mean-rate change p": "$spread.intervention.p_mean",
+  "coordinated groups": "$coord.total",
+  "claims refuted": "$ver.verdicts.refuted",
+  "verify code on the reply": "$signed.verify_code",
+  "signed reply checks as": "$proof.verdict"
+ },
+ "headline": [
+  "authenticity precision",
+  "authenticity recall",
+  "claims refuted",
+  "signed reply checks as"
+ ],
+ "board": {
+  "claims": "$ver"
+ }
+}

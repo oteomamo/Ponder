@@ -1,0 +1,12 @@
+{
+  "_about": "Checks that could be run before acting, used by decide to say whether waiting for one is worth it, and by verify_claims to name the next check. These numbers are assumptions, not measurements: edit them to match your systems. minutes = how long the answer takes; cost = what running it costs, in the same unit as the action losses (unit below must match the actions pack, or decide warns); sensitivity = chance the check says 'true' when the claim is true; specificity = chance it says 'false' when the claim is false. A check with sensitivity + specificity = 1 tells you nothing. claim_types = the claim types the check can answer (verify_claims offers it only for those); layer = the evidence layer its answer arrives as (meters, scada, drone, crew, official). wait_loss_per_min_if_true is what each minute of waiting costs when the claim is in fact true (multiplied by the life-safety multiplier of the actions pack for life-safety items).",
+  "unit": "crew-hours",
+  "wait_loss_per_min_if_true": 0.03,
+  "checks": {
+    "ping_meters":         {"minutes": 2,  "cost": 0.02, "sensitivity": 0.90, "specificity": 0.95, "claim_types": ["outage", "restored"], "layer": "meters", "meaning": "ping the smart meters behind the asset"},
+    "scada_status":        {"minutes": 1,  "cost": 0.01, "sensitivity": 0.70, "specificity": 0.98, "claim_types": ["outage", "restored"], "layer": "scada", "meaning": "read breaker status and load from SCADA"},
+    "drone_pass":          {"minutes": 25, "cost": 0.5,  "sensitivity": 0.90, "specificity": 0.90, "claim_types": ["outage", "damage", "hazard"], "layer": "drone", "meaning": "fly a drone over the location"},
+    "send_assessor":       {"minutes": 60, "cost": 1.5,  "sensitivity": 0.98, "specificity": 0.98, "claim_types": ["outage", "restored", "damage", "hazard"], "layer": "crew", "meaning": "send a damage assessor to look"},
+    "ask_official_source": {"minutes": 15, "cost": 0.05, "sensitivity": 0.90, "specificity": 0.90, "claim_types": ["shutdown", "etr", "price"], "layer": "official", "meaning": "ask the utility's official channel whether it announced this"}
+  }
+}

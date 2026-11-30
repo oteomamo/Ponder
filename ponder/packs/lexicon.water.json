@@ -1,0 +1,137 @@
+{
+  "_about": "Drinking-water vocabulary for extract_signals (boil-water notices, pressure, contamination, main breaks), English and Spanish. Use it with lexicon=\"water\". It replaces the hazards, claim types, asset-id families and classify settings of the default pack and inherits everything else (negation, all_clear, urgency, certainty, evidentiality, languages, typos, times) through \"extends\". The generic life-safety hazards of the default pack (entrapment, injury, fire, explosion, gas_leak, carbon_monoxide) are inherited too and checked after the water hazards below, so a driver trapped in a flooded car is still life-safety; set \"inherit_generic_hazards\": false in a pack that extends this one to turn that off. Same rules as lexicon.default.json: terms are plain phrases matched as whole words ignoring case and accents, a trailing * matches any ending, and a life_safety hazard term always sets sig_life_safety.",
+  "extends": "default",
+
+  "hazards": {
+    "_about": "Listed most severe first, and a specific hazard before the general one it is a kind of (sewage before contamination: 'sewage got into the drinking water, do not drink it' is a sewage report). Contamination and sewage are public-health hazards (public_health: true): a claim that the water is unsafe is held for review and kept visible, but unlike life safety it can be refuted by an authoritative source and rebutted publicly. Medical need (a hospital or dialysis without water) is life safety; a boil-water notice is an advisory and is neither. if_cleared: a text saying the hazard was lifted in the same sentence ('boil water notice has been lifted') is typed restored, keeping the hazard name. embed_needs: the embedding may name medical_need only when one of these words occurs.",
+    "sewage": {
+      "life_safety": false,
+      "public_health": true,
+      "claim_type": "hazard",
+      "describe": "Sewage or wastewater is overflowing, backing up into homes or reaching the water supply.",
+      "terms": ["sewage", "sewer overflow*", "sewer backup*", "sewage backup*", "sewage spill*", "raw sewage", "wastewater spill*", "wastewater overflow*", "aguas negras", "aguas residuales", "desborde de alcantarilla*", "alcantarilla desbordada", "drenaje desbordado"]
+    },
+    "contamination": {
+      "life_safety": false,
+      "public_health": true,
+      "claim_type": "hazard",
+      "if_cleared": "restored",
+      "describe": "The tap water is contaminated or unsafe: bacteria, chemicals, a bad smell or colour, or people getting sick from drinking it.",
+      "terms": ["contaminated", "contamination", "e coli", "e. coli", "ecoli", "coliform", "bacteria in the water", "chemical spill", "chemicals in the water", "toxic water", "poisoned water", "water is poisoned", "unsafe to drink", "not safe to drink", "do not drink", "don't drink the water", "dont drink the water", "sick from the water", "got sick from the water", "water smells like", "water smells", "brown water", "cloudy water", "discolored water", "discoloured water", "lead in the water", "contaminad*", "contaminacion", "agua contaminada", "no beban el agua", "no tomen el agua", "no es segura para beber", "agua turbia", "agua marron", "agua con mal olor", "enfermos por el agua", "poison*", "envenen*", "veneno", "agua amarilla", "sale amarilla", "yellow water", "are sick", "got sick", "getting sick", "enfermos", "enfermas", "se enfermaron", "unsafe water", "undrinkable", "no tomen agua", "no beban agua", "no la tomen", "no la beban", "yellowish water", "brownish water", "murky water", "milky water", "rusty water", "agua sucia", "huele a cloro", "sabe a cloro", "olor a cloro", "agua cafe", "sale cafe", "agua color cafe", "agua oscura"],
+      "regex": [
+        "\\b(water|tap|taps|faucet|faucets|sink|agua|grifo|llave)\\s+(is\\s+|was\\s+|looks\\s+|tastes\\s+|smells\\s+|comes out\\s+|is coming out\\s+|coming out\\s+|running\\s+|runs\\s+|turned\\s+|has turned\\s+|esta\\s+|sale\\s+|viene\\s+|salio\\s+)?(so\\s+|very\\s+|really\\s+|all\\s+|kind of\\s+|kinda\\s+|muy\\s+|toda\\s+)?(unsafe|undrinkable|toxic|poison\\w*|contaminat\\w*|cloudy|murky|milky|rusty|brown|brownish|yellow|yellowish|discolou?red|turbia|amarill\\w*|marron|cafe|oscura|sucia|apesta|envenen\\w*|contaminad\\w*)\\b",
+        "\\b(water|tap water|drinking water|agua)\\s+(is\\s+|es\\s+)?(still\\s+)?(not safe|isn'?t safe|no es segura|no es potable)\\b"
+      ]
+    },
+    "medical_need": {
+      "life_safety": true,
+      "claim_type": "hazard",
+      "describe": "A hospital, dialysis centre or person on home medical care has no safe water.",
+      "terms": ["dialysis", "hospital has no water", "hospital without water", "hospital sin agua", "clinic has no water", "nursing home has no water", "no water for dialysis", "dialisis", "asilo sin agua", "evacuating the hospital", "hospital is being evacuated", "evacuando el hospital", "estan evacuando el hospital"],
+      "regex": [
+        "\\b(hospital|clinic|clinica|nursing home|care home|asilo|dialysis (center|centre)|centro de dialisis)s?\\b[^.!?]{0,60}?\\b(no water|without water|sin agua|low pressure|low water pressure|no pressure|trickle|trickling|hilito|baja presion|poca presion|sin presion|dry|pressure\\s+(is\\s+|was\\s+|has\\s+)?(been\\s+)?(too\\s+|very\\s+|really\\s+|so\\s+)?(low|weak|gone|dropping|dropped)|(weak|low|poor)\\s+(flow|pressure))\\b",
+        "\\b(no water|without water|sin agua|low pressure|no pressure|trickle|hilito|baja presion|poca presion|sin presion|dry)\\b[^.!?]{0,60}?\\b(hospital|clinic|clinica|nursing home|care home|asilo|dialysis (center|centre)|centro de dialisis)\\b",
+        "\\b(hospital|clinic|clinica|nursing home|care home|asilo|dialysis (center|centre)|centro de dialisis)s?\\b[^.!?]{0,60}?\\b(evacu\\w*|desaloj\\w*)",
+        "\\b(evacu|desaloj)\\w*\\s+(\\w+\\s+){0,3}?(hospital|clinic|clinica|nursing home|care home|asilo|patients|pacientes)\\b",
+        "\\b(patients|pacientes)\\b[^.!?;]{0,30}?\\b(evacu\\w*|desaloj\\w*|moved out|being moved|trasladad\\w*)\\b"
+      ],
+      "embed_needs": ["hospital", "clinic", "clinica", "dialysis", "dialisis", "nursing home", "asilo", "oxygen", "oxigeno", "patient*", "paciente*", "medical", "insulin*", "care home"]
+    },
+    "boil_water": {
+      "life_safety": false,
+      "claim_type": "hazard",
+      "if_cleared": "restored",
+      "describe": "A boil-water notice or advisory: residents are told to boil tap water before drinking it.",
+      "terms": ["boil water", "boil your water", "boil the water", "boil advisory", "boil notice", "boil order", "boil water advisory", "boil water notice", "boil water order", "precautionary boil", "hervir el agua", "hiervan el agua", "hierva el agua", "aviso de hervir", "orden de hervir", "sigan hirviendo", "hirviendo el agua", "hiervan"]
+    },
+    "main_break": {
+      "life_safety": false,
+      "claim_type": "damage",
+      "describe": "A water main or pipe has broken or burst and water is gushing out.",
+      "terms": ["main break*", "water main break*", "water main broke*", "main burst", "water main burst", "broken main", "broken water main", "burst pipe*", "pipe burst", "broken pipe*", "pipe broke*", "ruptured main", "water gushing", "geyser", "tuberia rota", "tuberias rotas", "tubo roto", "rotura de tuberia", "fuga de agua", "fuga grande", "tubo matriz", "se rompio un tubo", "se rompio la tuberia", "tubo reventado", "tuberia reventada", "se reviento", "se revento"]
+    },
+    "low_pressure": {
+      "life_safety": false,
+      "claim_type": "outage",
+      "if_cleared": "restored",
+      "describe": "Water pressure is very low: only a trickle comes out of the tap.",
+      "terms": ["low pressure", "low water pressure", "no pressure", "no water pressure", "lost pressure", "pressure dropped", "pressure is low", "barely a trickle", "just a trickle", "trickle", "poca presion", "baja presion", "sin presion", "no hay presion", "sale un hilito", "trickling", "barely any water", "hardly any water", "barely running", "barely coming out", "barely comes out", "hardly coming out", "casi no sale agua", "apenas sale agua"],
+      "regex": [
+        "\\b(water\\s+)?pressure\\s+(is\\s+|was\\s+|has\\s+|keeps\\s+)?(been\\s+)?(too\\s+|very\\s+|really\\s+|so\\s+|super\\s+)?(low|weak|dropping|dropped|gone)\\b",
+        "\\b(weak|low|poor)\\s+(water\\s+)?(flow|pressure|stream)\\b"
+      ]
+    },
+    "no_water": {
+      "life_safety": false,
+      "claim_type": "outage",
+      "if_negated": "restored",
+      "if_cleared": "restored",
+      "describe": "There is no running water at all: the taps are dry.",
+      "terms": ["no water", "without water", "water is out", "water is off", "water went out", "water outage*", "taps are dry", "tap is dry", "dry taps", "no running water", "water shut off", "sin agua", "no hay agua", "no tenemos agua", "se fue el agua", "no sale agua", "cortaron el agua"],
+      "regex": [
+        "\\b(water|taps?)\\b[^.!?,;]{0,20}?\\b(out|off|gone|dry)\\b"
+      ]
+    }
+  },
+
+  "claim_types": {
+    "_about": "Cue phrases for sig_claim_type in a water system. Same closed set as the default pack: outage | restored | damage | hazard | etr | price | shutdown | other.",
+    "etr": {
+      "terms": ["etr", "estimated restoration", "restoration time*", "when will water", "when will the water", "how long until", "advisory will be lifted", "expected to be lifted", "tiempo estimado", "cuando vuelve el agua", "cuando regresa el agua", "volvera el agua"],
+      "regex": [
+        "\\b(will|would|should|could|may|might|expect to|expects to|expected to|estimated to|going to|gonna|is to|are to|set to|about to|plans? to|planning to)\\b[^.!?]{0,25}?\\b(be\\s+)?(restored|back|lifted|repaired|fixed)\\b",
+        "\\b(restor\\w+|back(\\s+on)?|lifted|repaired|fixed)\\s+(by|within|in)\\s+(about\\s+|the next\\s+|the\\s+)?(\\d|an?\\s|one|two|three|four|five|six|noon|midnight|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of)"
+      ]
+    },
+    "shutdown": {
+      "terms": ["planned shutoff*", "planned shut off*", "scheduled shutoff*", "scheduled outage*", "shut off water", "shut off the water", "shutting off water", "shutting off the water", "turn off the water", "turning off the water", "water will be shut off", "water will be off", "water rationing", "rationing", "corte programado", "van a cortar el agua", "cortaran el agua", "racionamiento"]
+    },
+    "price": {
+      "terms": ["price gouging", "gouging", "overcharg*", "price hike*", "rate hike*", "rate increase*", "surcharge*", "reconnection fee*", "per bottle", "per gallon", "per case", "especulacion", "sobreprecio*", "cobrando", "aumento de tarifa*"],
+      "regex": [
+        "\\bcharg\\w+\\s+\\$?\\d",
+        "\\$\\s?\\d[\\d,.]*\\s*(fee|charge|deposit|per|a|each|for)\\b",
+        "\\b\\d[\\d,.]*\\s*(dollars|bucks|dolares|pesos)\\b"
+      ]
+    },
+    "damage": {
+      "terms": ["destroyed", "damaged", "damage", "collapsed", "washed out", "ruptured", "cracked", "sinkhole*", "destruid*", "danad*", "dano", "danos", "colapso", "colapsad*", "socavon*"]
+    },
+    "restored": {
+      "if_negated": "outage",
+      "not_yet": ["waiting for", "waiting on", "wait for", "when will", "when is", "until", "till", "hoping", "hope", "once", "if", "as soon as", "any word on", "any update on", "esperando", "cuando", "hasta que", "ojala", "apenas"],
+      "terms": ["water restored", "water has been restored", "water was restored", "service restored", "service has been restored", "has been restored", "been restored", "pressure restored", "pressure is back", "we have water", "have water again", "got water back", "advisory lifted", "advisory has been lifted", "notice lifted", "notice has been lifted", "order lifted", "order has been lifted", "safe to drink again", "ya hay agua", "ya tenemos agua", "ya llego el agua", "volvio el agua", "regreso el agua", "llego el agua", "tenemos agua", "se levanto el aviso"],
+      "regex": [
+        "\\b(water|pressure|service)\\b[^.!?,;]{0,25}?\\b(back|restored|on again)\\b",
+        "\\b(water|taps?)\\b[^.!?,;]{0,12}?\\b(is|are|came|comes|coming)\\s+(back\\s+)?on\\b",
+        "\\b(advisory|notice|order)\\b[^.!?,;]{0,30}?\\b(lifted|cancell?ed|over|ended)\\b",
+        "\\b(advisory|notice|order|aviso|orden|alerta)\\b(?:(?!\\b(?:still|remains?|remain|in effect|sigue|siguen|vigente|continua)\\b)[^.!?,;]){0,60}?\\b(lifted|cancell?ed|rescinded|withdrawn|revoked|levantad\\w*|cancelad\\w*|retirad\\w*|suspendid\\w*|anulad\\w*)\\b",
+        "\\b(advisory|notice|order)\\s+(is\\s+|was\\s+)?(now\\s+)?no longer in (effect|place|force)\\b",
+        "\\b(advisory|notice|order|aviso|orden)\\b(?:(?!\\b(?:still|remains?|remain|in effect|sigue|siguen|vigente|continua|not|no)\\b)[^.!?;]){0,100}?\\b(is|has|was|has been|ha|fue)\\s+(now\\s+|officially\\s+|finally\\s+|oficialmente\\s+)?(over|ended|lifted|cancell?ed|rescinded|levantad\\w*|cancelad\\w*|retirad\\w*)\\b",
+        "\\b(lifted|cancell?ed|rescinded|withdrew|withdrawn|revoked|levantaron|levanto|quitaron|retiraron|cancelaron|suspendieron|anularon)\\b[^.!?,;]{0,30}?\\b(advisory|notice|order|aviso|orden|alerta)\\b",
+        "\\b(water|taps?|faucets?|pressure|service|flow|agua|presion|servicio)\\b[^.!?,;]{0,30}?\\b(running|flowing|working|coming out|back to|corre|sale|funciona)\\s+(normally|normal|fine|ok|okay|again|normalmente|bien|de nuevo|otra vez)\\b(?!\\s+(slow|low|weak|brown|cloudy|dirty))"
+      ]
+    },
+    "outage": {
+      "terms": []
+    }
+  },
+
+  "classify": {
+    "_about": "Same as the default pack (this section replaces it, so every key is repeated), plus min_similarity_over_term: a life-safety hazard is added by embedding on top of a matched water term only at this similarity or more, so an ordinary no-water report is not upgraded to medical need.",
+    "min_similarity": 0.66,
+    "min_margin": 0.02,
+    "min_similarity_over_term": 0.78,
+    "skip_claim_types": ["restored", "etr", "price", "shutdown"]
+  },
+
+  "asset_ids": {
+    "_about": "Regex families for water-system asset ids written in text.",
+    "treatment_plant": "WTP\\d+",
+    "pump_station": "PS[\\d-]+",
+    "pressure_zone": "PZ[\\d-]+",
+    "main": "WM[\\d-]+",
+    "tank": "TK[\\d-]+",
+    "hydrant": "HYD[\\d-]+"
+  }
+}

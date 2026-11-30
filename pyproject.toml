@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ponder"
+version = "0.1.0"
+description = "MCP server of sharp, GPU-accelerated tools for determining the truth during an extreme event"
+requires-python = ">=3.11"
+license = "CC-BY-4.0"
+license-files = ["LICENSE"]
+dependencies = [
+    "mcp[cli]>=2,<3",
+    "torch>=2.4",
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.2",
+    "scikit-learn>=1.4",
+    "networkx>=3.2",
+    "sentence-transformers>=3",
+    "pillow>=10",
+    "cryptography>=42",
+]
+
+
+[project.scripts]
+ponder = "ponder.server:main"
+
+[tool.setuptools.packages.find]
+include = ["ponder*"]
+
+[tool.setuptools.package-data]
+ponder = ["packs/*.json"]

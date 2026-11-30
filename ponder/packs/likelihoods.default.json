@@ -1,0 +1,254 @@
+{
+  "_about": "Likelihood ratios crosscheck_reports uses to turn a reference reading into evidence about a report. EVERY NUMBER IN THIS FILE IS AN ASSUMED DEFAULT, not a measurement: edit freely, or calibrate against scored history. lr = how many times more likely this reference state is when the report is TRUE than when it is FALSE: above 1 supports the report, below 1 goes against it, 1 says nothing. Assertions: 'out' = the report says power is out; 'energized' = it says power is on or restored; 'damage' = it says equipment is broken; 'hazard' = it says something is dangerous. Where an assertion holds the name of another one (\"hazard\": \"damage\") it uses the same numbers. A layer may also carry tables for one hazard: 'hazard:contamination' (any assertion) or 'out:contamination' are used for reports whose hazard or sig_hazard is 'contamination'. hazards (optional, a list): the hazards a layer can bear on; only reports whose hazard or sig_hazard is one of them are checked, e.g. a chlorine layer with 'hazards': ['contamination'] leaves a main-break or wire-down report alone. origin: the dependence group written on the evidence rows; rows sharing a claim and an origin count once in verify_claims (default: the layer name; outage_state is derived from the meters, so it carries 'meters'). columns: what the reference table must hold, shown in error hints. Two rules are NOT editable here: a life-safety report, or one whose life safety is unknown, is never contradicted by any layer, and missing or stale reference data never counts against a report.",
+  "claim_types": {
+    "_about": "What a claim of each claim_type asserts when asserts='auto' (assumed default). Damage and hazards have ratios of their own in every layer, because a leaning pole, a tree on a line or a leaking transformer often leaves the power on: power-on telemetry is only weak evidence against them, while lost power supports them. To treat damage or hazards exactly like an outage instead, write \"damage\": \"out\". Types not listed here (etr, price, shutdown, other) cannot be checked against these layers and are skipped.",
+    "outage": "out",
+    "restored": "energized",
+    "damage": "damage",
+    "hazard": "hazard"
+  },
+  "defaults": {
+    "_about": "Assumed defaults for any layer that does not set its own. radius_km and window_min: how near in space and time a reference row must be to count as in range. stale_min: a reference row further than this many minutes from the report time is not used. earlier_stale_min (optional, at most stale_min): the same limit for a reading taken BEFORE the report; an explicit stale_min= argument sets both. min_refs: how many reference devices (witnesses) must be in range, and fresh, before the layer says anything; 1 unless a layer sets its own (meters 3). earlier_readings: what a reading taken BEFORE the report may do. 'support_only' = it can support the report but never count against it, because the state may have changed after the reading (a ping answered four minutes before an outage report does not refute it; the same ping after the report does). 'both' = it counts either way, for layers that describe conditions rather than the state of the thing reported (weather). settle_min (optional, default 0): a reading up to this many minutes AFTER the report that supports it outranks a nearer reading that does not, because a report dated by its first sign (the first last gasp of a burst, the first call) can come a sample or two before the device it is checked against changes state; a device that keeps its state for settle_min still counts against the report.",
+    "radius_km": 0.3,
+    "window_min": 30,
+    "stale_min": 15,
+    "min_refs": 1,
+    "earlier_readings": "support_only"
+  },
+  "aggregate": {
+    "_about": "Assumed defaults. All reference devices near one report are combined into ONE ratio: exp(mean(log lr) * min(n, max_witnesses)), limited to 1/clip .. clip, because many meters on one transformer are not independent witnesses. A report is labelled consistent at or above consistent_at and contradicted at or below contradicted_at. When the caller passes an asset tree, the devices of each asset are combined this way and the report's ratio is the AVERAGE over the assets on or beneath its own, counting an asset with no usable reading as 1: the report may be true of any one of them, each as likely as the next, so one silent transformer among sixty energized ones cannot support a report about the whole substation, and a street is not contradicted while half of it is unheard. whole_area_terms: words that make a report about an inner asset (a substation, a feeder) a claim about ALL of it ('all of SUB1 is dark'); such a report, or one whose asset id is named in its text (resolve_reason 'ID_IN_TEXT', e.g. 'substation SUB04 exploded'), is compared with the GEOMETRIC mean over the units beneath it, and is held at or below 1 when more than half of the units that answered read against it (majority rule). local_terms: street-scale words; a text naming one of them ('the whole block on Lighthouse St') is about that place, so its whole-area words do not count.",
+    "max_witnesses": 3,
+    "clip": 50,
+    "consistent_at": 2,
+    "contradicted_at": 0.5,
+    "whole_area_terms": [
+      "all of",
+      "whole",
+      "entire",
+      "everything",
+      "everyone",
+      "total blackout",
+      "all dark",
+      "todo"
+    ],
+    "local_terms": [
+      "block",
+      "street",
+      "st",
+      "road",
+      "rd",
+      "avenue",
+      "ave",
+      "lane",
+      "ln",
+      "drive",
+      "dr",
+      "court",
+      "ct",
+      "house",
+      "home",
+      "building",
+      "apartment",
+      "apartments",
+      "complex",
+      "floor",
+      "cuadra",
+      "calle",
+      "casa",
+      "edificio",
+      "apartamento"
+    ]
+  },
+  "layers": {
+    "meters": {
+      "_about": "Smart-meter events (columns: meter_id, asset_id, event_type, time). Each meter votes once, with its event closest in time to the report; an event from before the report can support it but not count against it. Assumed defaults. PING_NO_RESPONSE is weak on purpose: in a storm the radio network fails too, so for 'energized' it is kept above 0.794 (0.5 to the power 1/3), which means silence alone can never contradict a report. For 'damage' and 'hazard' the power-on states are kept above 0.794 for the same reason: power still on makes damage less likely but never rules it out. tree: when the caller passes the assets table, meters on every transformer beneath the report's asset (a lateral, a feeder) count as its own.",
+      "state_field": "event_type",
+      "witness_field": "meter_id",
+      "source_type": "meters",
+      "tree": [
+        "beneath"
+      ],
+      "stale_min": 15,
+      "min_refs": 3,
+      "labels": {
+        "PING_OK": "answering energized",
+        "POWER_RESTORE": "reporting power restored",
+        "LAST_GASP": "sent last gasp (lost power)",
+        "PING_NO_RESPONSE": "not answering"
+      },
+      "lr": {
+        "out": {
+          "PING_OK": 0.02,
+          "POWER_RESTORE": 0.05,
+          "LAST_GASP": 20,
+          "PING_NO_RESPONSE": 1.5
+        },
+        "energized": {
+          "PING_OK": 20,
+          "POWER_RESTORE": 20,
+          "LAST_GASP": 0.05,
+          "PING_NO_RESPONSE": 0.8
+        },
+        "damage": {
+          "PING_OK": 0.8,
+          "POWER_RESTORE": 0.8,
+          "LAST_GASP": 8,
+          "PING_NO_RESPONSE": 1.3
+        },
+        "hazard": "damage"
+      },
+      "columns": "meter_id, asset_id (or lat/lon), time, and event_type with values PING_OK | POWER_RESTORE | LAST_GASP | PING_NO_RESPONSE"
+    },
+    "outage_state": {
+      "_about": "An outage-state table: one row per asset (and time) with state out, energized or unknown, for example from infer_outage or an outage management system. It already holds a state for every level of the asset tree, so a report is compared with the row of its own asset only (no 'tree'). Assumed defaults. source_type says which row of the priors pack verify_claims uses for authority and staleness: outage state is derived from telemetry, so it borrows 'meters'; change it if your table is entered by hand. origin 'meters': its rows and the meters layer's rows for one claim are one witness in verify_claims, which keeps the stronger; set origin to the layer name for a table that does not come from the meters.",
+      "state_field": [
+        "state",
+        "outage_state",
+        "status"
+      ],
+      "witness_field": "asset_id",
+      "source_type": "meters",
+      "stale_min": 15,
+      "min_refs": 1,
+      "lr": {
+        "out": {
+          "out": 15,
+          "energized": 0.05,
+          "unknown": 1
+        },
+        "energized": {
+          "out": 0.05,
+          "energized": 15,
+          "unknown": 1
+        },
+        "damage": {
+          "out": 6,
+          "energized": 0.8,
+          "unknown": 1
+        },
+        "hazard": "damage"
+      },
+      "origin": "meters",
+      "columns": "asset_id and state with values out | energized | unknown (infer_outage's table)"
+    },
+    "scada": {
+      "_about": "SCADA status points (columns: point_id, asset_id, kind, time, value, quality; value 1 = closed, 0 = open). Only rows passing 'only' are used, so analog points and points whose communication is lost or forced are ignored. Each point votes once, with its sample closest in time to the report; a sample from before the report can support it but not count against it. settle_min 5: a breaker that trips and locks out within 5 minutes after the report supports it, since a burst of last gasps or a first call can precede the next status sample showing the change. Assumed defaults. tree: when the caller passes the assets table, points beneath the report's asset count as its own, and a point on an asset that feeds it ('above') counts only when it says the supply is dead: an open feeder breaker supports an outage report downstream and refutes a restoration report, while a closed one says nothing about one street.",
+      "state_field": "value",
+      "witness_field": "point_id",
+      "source_type": "scada",
+      "tree": [
+        "beneath",
+        "above"
+      ],
+      "only": {
+        "kind": [
+          "status"
+        ],
+        "quality": [
+          "ONLINE"
+        ]
+      },
+      "stale_min": 15,
+      "settle_min": 5,
+      "min_refs": 1,
+      "labels": {
+        "0": "open",
+        "1": "closed"
+      },
+      "lr": {
+        "out": {
+          "0": 10,
+          "1": 0.1
+        },
+        "energized": {
+          "0": 0.1,
+          "1": 10
+        },
+        "damage": {
+          "0": 5,
+          "1": 0.8
+        },
+        "hazard": "damage"
+      },
+      "columns": "point_id, asset_id, kind, quality, time, and value with values 0 (open) | 1 (closed)"
+    },
+    "crew": {
+      "_about": "Crew notes with a 'finding' column: confirmed (the crew saw what the report says) or not_found (the crew looked and it was not there). A crew visit answers the report itself, whatever it asserts, and a visit up to 4 hours after the report still counts; a visit that found nothing BEFORE the report was made does not count against it. A confirmation made BEFORE the report supports it only within earlier_stale_min (1 hour): crews fix what they confirm, so a report that retells an incident hours after a crew saw it may describe something already repaired. Assumed defaults.",
+      "state_field": "finding",
+      "source_type": "crew",
+      "window_min": 240,
+      "stale_min": 240,
+      "earlier_stale_min": 60,
+      "min_refs": 1,
+      "labels": {
+        "confirmed": "confirmed by crew",
+        "not_found": "not found by crew"
+      },
+      "lr": {
+        "out": {
+          "confirmed": 30,
+          "not_found": 0.05
+        },
+        "energized": "out",
+        "damage": "out",
+        "hazard": "out"
+      },
+      "columns": "asset_id or lat/lon, time, and finding with values confirmed | not_found"
+    },
+    "weather": {
+      "_about": "Weather observations (columns: station_id, time, lat, lon, gust_mph). PLAUSIBILITY ONLY: strong gusts make storm damage plausible and calm air makes it less so, but weather can never confirm or rule out a report, so the combined ratio is held inside 'limit'. Bands are read top down: gust at least 50 mph -> 2, 30 to 50 -> 1, under 30 -> 0.4. Says nothing about 'energized'. The wind that breaks a pole blows before the report is made, so readings from before the report count both ways (earlier_readings 'both'). Assumed defaults.",
+      "state_field": "gust_mph",
+      "witness_field": "station_id",
+      "source_type": "weather",
+      "earlier_readings": "both",
+      "radius_km": 25,
+      "window_min": 60,
+      "stale_min": 60,
+      "min_refs": 1,
+      "limit": [
+        0.4,
+        2
+      ],
+      "lr": {
+        "damage": [
+          {
+            "at_least": 50,
+            "lr": 2
+          },
+          {
+            "at_least": 30,
+            "lr": 1
+          },
+          {
+            "lr": 0.4
+          }
+        ],
+        "out": "damage",
+        "hazard": "damage"
+      },
+      "columns": "station_id, lat, lon, time, and gust_mph (a number)"
+    },
+    "customer_count": {
+      "_about": "Checks a number of customers named in a report ('16,100 customers dark') against an outage table with customers_out per asset (the table infer_outage saves). A report whose asset id is named in its text (resolve_reason 'ID_IN_TEXT') is compared with that asset's customers_out (rolled up from the assets beneath it when the caller passes the assets table and the asset has no row); any other report with the system total (the sum over the top assets). r = count claimed / max(1, reference). bands are read top down: r above 3 -> 0.1, above 1.5 -> 0.4, else 1 (a plausible number proves nothing). Reports naming no count are skipped. Assumed defaults.",
+      "mode": "count",
+      "state_field": "customers_out",
+      "source_type": "meters",
+      "origin": "customer_count",
+      "min_refs": 1,
+      "columns": "asset_id and customers_out (infer_outage's table); reports need text naming a count such as '16,100 customers'",
+      "bands": [
+        {
+          "above": 3,
+          "lr": 0.1
+        },
+        {
+          "above": 1.5,
+          "lr": 0.4
+        },
+        {
+          "lr": 1
+        }
+      ]
+    }
+  }
+}

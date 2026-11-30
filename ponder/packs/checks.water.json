@@ -1,0 +1,11 @@
+{
+  "_about": "Checks for a water utility, used by decide (checks='water') and verify_claims. The numbers are assumptions, not measurements: replace them with your own. minutes = how long the answer takes; cost = what running it costs, in the unit below (match the actions pack); sensitivity = chance the check says 'true' when the claim is true; specificity = chance it says 'false' when the claim is false. claim_types = the claim types the check can answer; hazards = the hazards it is meant for; layer = the evidence layer its answer arrives as (sensor, lab, crew). wait_loss_per_min_if_true is what each minute of waiting costs when the claim is in fact true.",
+  "unit": "crew-hours",
+  "wait_loss_per_min_if_true": 0.03,
+  "checks": {
+    "pressure_reading": {"minutes": 5,   "cost": 0.05, "sensitivity": 0.85, "specificity": 0.90, "claim_types": ["outage", "restored", "hazard"], "hazards": ["low_pressure", "no_water", "main_break"], "layer": "sensor", "meaning": "read the pressure sensors in the zone"},
+    "chlorine_reading": {"minutes": 5,   "cost": 0.05, "sensitivity": 0.85, "specificity": 0.90, "claim_types": ["hazard"], "hazards": ["contamination", "boil_water"], "layer": "sensor", "meaning": "read the chlorine residual analysers in the zone"},
+    "lab_sample":       {"minutes": 240, "cost": 1.0,  "sensitivity": 0.98, "specificity": 0.98, "claim_types": ["hazard"], "hazards": ["contamination", "boil_water", "sewage"], "layer": "lab", "meaning": "take a water sample and have the laboratory test it"},
+    "field_check":      {"minutes": 45,  "cost": 1.0,  "sensitivity": 0.95, "specificity": 0.95, "claim_types": ["outage", "damage", "hazard"], "layer": "crew", "meaning": "send a field crew to look"}
+  }
+}

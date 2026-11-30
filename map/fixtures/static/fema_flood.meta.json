@@ -1,0 +1,7 @@
+{
+  "source": "fema_flood",
+  "captured_at": "2026-11-13T18:07:35Z",
+  "url": "https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query",
+  "query": {"where": "1=1", "geometry": "-84.31783,30.41745,-84.26577,30.46255", "geometryType": "esriGeometryEnvelope", "inSR": "4326", "spatialRel": "esriSpatialRelIntersects", "outFields": "FLD_ZONE,ZONE_SUBTY,SFHA_TF", "returnGeometry": "true", "outSR": "4326", "f": "geojson", "geometryPrecision": "6", "maxAllowableOffset": "0.00003", "orderByFields": "OBJECTID", "resultRecordCount": "2000"},
+  "note": "Box centre 30.4400,-84.2918 widened by 1 km. 145 features. 11 of 89 res-9 cells are in the SFHA (centroid inside or >= 30% of area)."
+}

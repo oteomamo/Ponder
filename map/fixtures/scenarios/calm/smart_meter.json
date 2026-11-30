@@ -1,0 +1,451 @@
+{
+ "generated_at": "2026-09-19T15:00:00Z",
+ "simulated": true,
+ "meters": [
+  {
+   "h3": "8944e04b403ffff",
+   "responding": 101,
+   "total": 102
+  },
+  {
+   "h3": "8944e04b407ffff",
+   "responding": 164,
+   "total": 165
+  },
+  {
+   "h3": "8944e04b40bffff",
+   "responding": 116,
+   "total": 119
+  },
+  {
+   "h3": "8944e04b40fffff",
+   "responding": 71,
+   "total": 72
+  },
+  {
+   "h3": "8944e04b413ffff",
+   "responding": 125,
+   "total": 128
+  },
+  {
+   "h3": "8944e04b417ffff",
+   "responding": 70,
+   "total": 72
+  },
+  {
+   "h3": "8944e04b41bffff",
+   "responding": 148,
+   "total": 148
+  },
+  {
+   "h3": "8944e04b433ffff",
+   "responding": 173,
+   "total": 176
+  },
+  {
+   "h3": "8944e04b437ffff",
+   "responding": 163,
+   "total": 163
+  },
+  {
+   "h3": "8944e04b43bffff",
+   "responding": 150,
+   "total": 153
+  },
+  {
+   "h3": "8944e04b443ffff",
+   "responding": 71,
+   "total": 73
+  },
+  {
+   "h3": "8944e04b447ffff",
+   "responding": 161,
+   "total": 163
+  },
+  {
+   "h3": "8944e04b44bffff",
+   "responding": 147,
+   "total": 147
+  },
+  {
+   "h3": "8944e04b44fffff",
+   "responding": 111,
+   "total": 114
+  },
+  {
+   "h3": "8944e04b453ffff",
+   "responding": 117,
+   "total": 119
+  },
+  {
+   "h3": "8944e04b457ffff",
+   "responding": 81,
+   "total": 83
+  },
+  {
+   "h3": "8944e04b45bffff",
+   "responding": 96,
+   "total": 97
+  },
+  {
+   "h3": "8944e04b463ffff",
+   "responding": 153,
+   "total": 157
+  },
+  {
+   "h3": "8944e04b473ffff",
+   "responding": 156,
+   "total": 157
+  },
+  {
+   "h3": "8944e04b477ffff",
+   "responding": 135,
+   "total": 135
+  },
+  {
+   "h3": "8944e04b47bffff",
+   "responding": 146,
+   "total": 149
+  },
+  {
+   "h3": "8944e04b483ffff",
+   "responding": 80,
+   "total": 82
+  },
+  {
+   "h3": "8944e04b487ffff",
+   "responding": 171,
+   "total": 172
+  },
+  {
+   "h3": "8944e04b48bffff",
+   "responding": 76,
+   "total": 76
+  },
+  {
+   "h3": "8944e04b48fffff",
+   "responding": 125,
+   "total": 128
+  },
+  {
+   "h3": "8944e04b493ffff",
+   "responding": 117,
+   "total": 118
+  },
+  {
+   "h3": "8944e04b497ffff",
+   "responding": 77,
+   "total": 79
+  },
+  {
+   "h3": "8944e04b49bffff",
+   "responding": 71,
+   "total": 71
+  },
+  {
+   "h3": "8944e04b4a3ffff",
+   "responding": 93,
+   "total": 95
+  },
+  {
+   "h3": "8944e04b4a7ffff",
+   "responding": 120,
+   "total": 123
+  },
+  {
+   "h3": "8944e04b4abffff",
+   "responding": 140,
+   "total": 144
+  },
+  {
+   "h3": "8944e04b4afffff",
+   "responding": 79,
+   "total": 80
+  },
+  {
+   "h3": "8944e04b4b3ffff",
+   "responding": 170,
+   "total": 172
+  },
+  {
+   "h3": "8944e04b4b7ffff",
+   "responding": 106,
+   "total": 108
+  },
+  {
+   "h3": "8944e04b4bbffff",
+   "responding": 147,
+   "total": 147
+  },
+  {
+   "h3": "8944e04b4c3ffff",
+   "responding": 81,
+   "total": 83
+  },
+  {
+   "h3": "8944e04b4c7ffff",
+   "responding": 120,
+   "total": 122
+  },
+  {
+   "h3": "8944e04b4cbffff",
+   "responding": 77,
+   "total": 78
+  },
+  {
+   "h3": "8944e04b4cfffff",
+   "responding": 72,
+   "total": 74
+  },
+  {
+   "h3": "8944e04b4d3ffff",
+   "responding": 84,
+   "total": 85
+  },
+  {
+   "h3": "8944e04b4d7ffff",
+   "responding": 117,
+   "total": 119
+  },
+  {
+   "h3": "8944e04b4dbffff",
+   "responding": 138,
+   "total": 142
+  },
+  {
+   "h3": "8944e04b5dbffff",
+   "responding": 173,
+   "total": 173
+  },
+  {
+   "h3": "8944e04b687ffff",
+   "responding": 83,
+   "total": 84
+  },
+  {
+   "h3": "8944e04b693ffff",
+   "responding": 60,
+   "total": 60
+  },
+  {
+   "h3": "8944e04b697ffff",
+   "responding": 78,
+   "total": 80
+  },
+  {
+   "h3": "8944e04b6a3ffff",
+   "responding": 109,
+   "total": 111
+  },
+  {
+   "h3": "8944e04b6abffff",
+   "responding": 134,
+   "total": 136
+  },
+  {
+   "h3": "8944e04b6b3ffff",
+   "responding": 126,
+   "total": 128
+  },
+  {
+   "h3": "8944e04b6b7ffff",
+   "responding": 91,
+   "total": 91
+  },
+  {
+   "h3": "8944e04b6bbffff",
+   "responding": 130,
+   "total": 132
+  },
+  {
+   "h3": "8944e059a07ffff",
+   "responding": 163,
+   "total": 165
+  },
+  {
+   "h3": "8944e059a0fffff",
+   "responding": 112,
+   "total": 113
+  },
+  {
+   "h3": "8944e059a23ffff",
+   "responding": 122,
+   "total": 124
+  },
+  {
+   "h3": "8944e059a27ffff",
+   "responding": 139,
+   "total": 142
+  },
+  {
+   "h3": "8944e059a2bffff",
+   "responding": 110,
+   "total": 111
+  },
+  {
+   "h3": "8944e059a2fffff",
+   "responding": 72,
+   "total": 74
+  },
+  {
+   "h3": "8944e059a33ffff",
+   "responding": 78,
+   "total": 80
+  },
+  {
+   "h3": "8944e059a37ffff",
+   "responding": 143,
+   "total": 147
+  },
+  {
+   "h3": "8944e059a3bffff",
+   "responding": 168,
+   "total": 169
+  },
+  {
+   "h3": "8944e059a4fffff",
+   "responding": 125,
+   "total": 126
+  },
+  {
+   "h3": "8944e059a63ffff",
+   "responding": 91,
+   "total": 91
+  },
+  {
+   "h3": "8944e059a67ffff",
+   "responding": 62,
+   "total": 63
+  },
+  {
+   "h3": "8944e059a6bffff",
+   "responding": 66,
+   "total": 67
+  },
+  {
+   "h3": "8944e059a6fffff",
+   "responding": 169,
+   "total": 173
+  },
+  {
+   "h3": "8944e059a73ffff",
+   "responding": 129,
+   "total": 132
+  },
+  {
+   "h3": "8944e059a77ffff",
+   "responding": 176,
+   "total": 177
+  },
+  {
+   "h3": "8944e059a7bffff",
+   "responding": 179,
+   "total": 179
+  },
+  {
+   "h3": "8944e059b4bffff",
+   "responding": 169,
+   "total": 174
+  },
+  {
+   "h3": "8944e059b4fffff",
+   "responding": 69,
+   "total": 70
+  },
+  {
+   "h3": "8944e059b5bffff",
+   "responding": 65,
+   "total": 66
+  },
+  {
+   "h3": "8944e296903ffff",
+   "responding": 174,
+   "total": 179
+  },
+  {
+   "h3": "8944e296907ffff",
+   "responding": 101,
+   "total": 101
+  },
+  {
+   "h3": "8944e296913ffff",
+   "responding": 121,
+   "total": 122
+  },
+  {
+   "h3": "8944e296917ffff",
+   "responding": 105,
+   "total": 106
+  },
+  {
+   "h3": "8944e296923ffff",
+   "responding": 155,
+   "total": 156
+  },
+  {
+   "h3": "8944e296927ffff",
+   "responding": 130,
+   "total": 132
+  },
+  {
+   "h3": "8944e29692bffff",
+   "responding": 100,
+   "total": 102
+  },
+  {
+   "h3": "8944e29692fffff",
+   "responding": 122,
+   "total": 123
+  },
+  {
+   "h3": "8944e296933ffff",
+   "responding": 118,
+   "total": 120
+  },
+  {
+   "h3": "8944e296937ffff",
+   "responding": 83,
+   "total": 84
+  },
+  {
+   "h3": "8944e29693bffff",
+   "responding": 95,
+   "total": 96
+  },
+  {
+   "h3": "8944e2969a3ffff",
+   "responding": 71,
+   "total": 72
+  },
+  {
+   "h3": "8944e2969a7ffff",
+   "responding": 139,
+   "total": 141
+  },
+  {
+   "h3": "8944e2969abffff",
+   "responding": 148,
+   "total": 151
+  },
+  {
+   "h3": "8944e2969afffff",
+   "responding": 160,
+   "total": 162
+  },
+  {
+   "h3": "8944e2969b3ffff",
+   "responding": 74,
+   "total": 75
+  },
+  {
+   "h3": "8944e2969b7ffff",
+   "responding": 84,
+   "total": 86
+  },
+  {
+   "h3": "8944e2969bbffff",
+   "responding": 120,
+   "total": 122
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+fastapi==0.162.6
+starlette==1.10.0
+uvicorn==0.54.0
+apscheduler==3.11.3
+httpx==0.28.1
+h3==4.5.0
+shapely==2.2.0
+numpy==2.5.4
+python-multipart==0.0.33
+pillow==13.0.0

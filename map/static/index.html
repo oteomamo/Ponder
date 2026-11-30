@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tallahassee danger map</title>
+<meta name="description" content="Neighborhood danger scores (1-10) for central Tallahassee, recomputed every 5 minutes from public feeds, with sources, times and confidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='%23d73027' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/vendor/leaflet/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=">
+<style>
+:root {
+  --ink: #111111;
+  --ink-2: #3c4043;
+  --muted: #5f6368;
+  --surface: #ffffff;
+  --surface-2: #f4f4f1;
+  --line: #d6d6d0;
+  --good: #1e7b34;
+  --warn: #8a5a00;
+  --warn-bg: #fff4d6;
+  --bad: #b3261e;
+  --bad-bg: #fdecea;
+  --focus: #1a5fd0;
+  --sim: #ffd60a;
+  --link: #0b57d0;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--surface);
+  color: var(--ink);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh;
+  overflow: hidden;
+}
+a { color: var(--link); }
+button, input, summary { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.narrow { display: none; }
+@media (max-width: 600px) { .wide { display: none; } .narrow { display: inline; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+#sim {
+  background: var(--sim);
+  color: var(--ink);
+  border-bottom: 3px solid var(--ink);
+  padding: 6px 12px 8px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px;
+}
+#sim[hidden] { display: none; }
+.sim-flag {
+  font-weight: 800; font-size: 16px; letter-spacing: .02em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.sim-flag::before {
+  content: ""; width: 22px; height: 14px; flex: none;
+  background: repeating-linear-gradient(135deg, var(--ink) 0 4px, transparent 4px 8px);
+}
+.sim-title { font-weight: 600; }
+.sim-desc { flex-basis: 100%; font-size: 13px; color: var(--ink); max-width: 80ch; }
+.sim-ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sim-ctrl .lbl { font-weight: 600; margin-right: 2px; }
+.btn {
+  appearance: none; border: 2px solid var(--ink); background: var(--surface); color: var(--ink);
+  border-radius: 6px; padding: 5px 11px; min-height: 36px; cursor: pointer; font-weight: 600;
+}
+.btn:hover { background: #fff8cc; }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.btn:disabled { opacity: .55; cursor: progress; }
+.btn-sm { min-height: 30px; padding: 2px 9px; font-size: 13px; border-width: 1.5px; }
+.btn-kill { border-color: var(--bad); color: var(--bad); }
+.btn-kill:hover { background: var(--bad-bg); }
+.btn-revive { border-color: var(--good); color: var(--good); }
+.btn-revive:hover { background: #e7f4ea; }
+#sim-status { font-size: 13px; font-weight: 600; }
+
+#top { background: var(--surface); border-bottom: 1px solid var(--line); padding: 6px 12px; flex: none; position: relative; z-index: 2; }
+.top-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+h1 { font-size: 17px; margin: 0; font-weight: 750; letter-spacing: -.01em; }
+#conf { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+#conf b { font-weight: 700; }
+.conf-High { color: var(--good); }
+.conf-Medium { color: var(--warn); }
+.conf-Low { color: var(--bad); }
+#times { font-size: 13px; color: var(--ink-2); display: inline-flex; flex-wrap: wrap; gap: 0 12px; }
+#times b { color: var(--ink); font-weight: 600; }
+#notice { font-size: 13px; }
+#notice:empty { display: none; }
+.note { margin: 4px 0 0; padding: 4px 8px; border-radius: 4px; border-left: 4px solid; }
+.note-warn { background: var(--warn-bg); border-color: #b07400; color: #5c3d00; }
+.note-error { background: var(--bad-bg); border-color: var(--bad); color: #7a1a14; }
+.note-info { background: #eef3fb; border-color: var(--link); color: #0b3a82; }
+.note .btn { margin-left: 6px; min-height: 26px; padding: 0 8px; font-size: 12px; border-width: 1.5px; }
+
+#sources { margin-top: 4px; }
+#sources > summary {
+  cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px;
+  font-size: 13px; color: var(--ink-2); padding: 2px 0; border-radius: 4px;
+}
+#sources > summary::-webkit-details-marker { display: none; }
+#sources > summary::before { content: "\25B8"; color: var(--muted); width: 10px; }
+#sources[open] > summary::before { content: "\25BE"; }
+.strip { display: inline-flex; flex-wrap: wrap; gap: 2px 10px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.chip-name { display: none; }
+@media (min-width: 900px) { .chip-name { display: inline; } }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; border: 2px solid transparent; }
+.dot-fresh { background: var(--good); }
+.dot-stale { background: var(--bad); }
+.dot-off { background: transparent; border-color: #757575; }
+.counts { color: var(--ink-2); }
+.counts .c-stale { color: var(--bad); font-weight: 600; }
+.panel {
+  position: absolute; top: calc(100% + 4px); right: 8px; width: min(440px, calc(100vw - 16px));
+  max-height: min(70vh, 640px); overflow-y: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 24px rgba(0,0,0,.25); padding: 8px 12px 6px;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#source-list { list-style: none; margin: 4px 0 2px; padding: 0; border-top: 1px solid var(--line); }
+#source-list li {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 0 10px; align-items: start;
+  padding: 5px 2px; border-bottom: 1px solid #ecebe6;
+}
+#source-list input[type=checkbox] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--ink); }
+.src-main { min-width: 0; }
+.src-title { font-weight: 600; overflow-wrap: anywhere; }
+.src-meta { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.src-err { font-size: 12.5px; color: var(--bad); overflow-wrap: anywhere; }
+.src-off { color: var(--muted); }
+.src-off .src-title { text-decoration: line-through; text-decoration-color: #9a9a9a; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 0 6px; border-radius: 9px; vertical-align: 1px; }
+.tag-fresh { background: #e3f1e6; color: #145523; }
+.tag-stale { background: var(--bad-bg); color: #8c1d16; }
+.tag-off { background: #ececec; color: #3c4043; }
+.tag-sim { background: #fff1b8; color: #4d3b00; }
+.src-help { font-size: 12.5px; color: var(--muted); margin: 4px 2px 2px; }
+
+#mapwrap { position: relative; z-index: 1; flex: 1 1 auto; min-height: 240px; }
+#map { position: absolute; inset: 0; background: #eceae4; }
+#mapwrap.sim::after {
+  content: ""; position: absolute; inset: 0; border: 5px solid var(--sim); pointer-events: none; z-index: 900;
+}
+#simtag {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 901; pointer-events: none;
+  background: var(--sim); color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: .06em;
+  padding: 3px 10px; border: 2px solid var(--ink); border-radius: 4px; white-space: nowrap;
+}
+#simtag[hidden], .popup-open #simtag { display: none; }
+.popup-open .leaflet-bottom.leaflet-left { display: none; }
+.maperr { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--ink-2); }
+.leaflet-container { font: inherit; }
+.leaflet-tile-pane { filter: grayscale(.9) brightness(1.03) contrast(.9); }
+.leaflet-container a { color: var(--link); }
+
+.hexlbl-wrap { background: none; border: 0; }
+.hexlbl {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  font-weight: 800; font-size: 13px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.45);
+}
+
+.ctl { background: var(--surface); border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.35); padding: 6px 9px; color: var(--ink); }
+.ctl label { display: flex; gap: 6px; align-items: center; cursor: pointer; font-weight: 600; font-size: 13px; }
+.ctl input { width: 16px; height: 16px; margin: 0; accent-color: var(--ink); }
+.ctl small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; margin-left: 22px; }
+.legend { max-width: 260px; font-size: 12px; }
+.lg-title { font-weight: 700; font-size: 12.5px; margin-bottom: 3px; }
+.lg-title small { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.lg-ramp, .lg-bands { display: grid; grid-template-columns: repeat(10, 22px); gap: 2px; }
+.lg-ramp span { height: 20px; display: grid; place-items: center; font-weight: 700; font-size: 11px; border-radius: 2px; }
+.lg-bands span { font-size: 11px; color: var(--ink-2); border-top: 2px solid #9a9a9a; padding-top: 1px; text-align: center; }
+.lg-keys { display: flex; flex-wrap: wrap; gap: 3px 12px; margin-top: 5px; }
+.lg-keys > span { display: inline-flex; align-items: center; gap: 5px; }
+.sw { width: 18px; height: 13px; display: inline-block; flex: none; }
+.sw-nodata { background: repeating-linear-gradient(45deg, #8a8a8a 0 2px, #e6e6e6 2px 5px); border: 1px solid #6b6b6b; }
+.sw-low { background: rgba(244,109,67,.28); border: 2px dashed #333; }
+.lg-markers { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 3px 10px; }
+.lg-markers[hidden] { display: none; }
+.lg-markers span { display: inline-flex; align-items: center; gap: 4px; }
+.legend .btn { margin-top: 6px; min-height: 28px; padding: 1px 8px; font-size: 12px; border-width: 1.5px; }
+@media (max-width: 600px) {
+  .leaflet-bottom.leaflet-left { bottom: 16px; }
+  .leaflet-control-attribution { font-size: 10px; }
+}
+
+.place-wrap { background: none; border: 0; }
+.place {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-weight: 800; font-size: 13px; color: #111;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 8px #fff; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.place::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #111; box-shadow: 0 0 0 2px #fff; }
+
+.mk-wrap { background: none; border: 0; }
+.mk-wrap svg { display: block; filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+
+.leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.4; }
+.leaflet-popup-content p { margin: 0; }
+.pop-head { display: flex; align-items: center; gap: 10px; }
+.pop-score {
+  width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  font-size: 24px; font-weight: 800; border: 2px solid rgba(0,0,0,.25);
+}
+.pop-score.nodata { background: repeating-linear-gradient(45deg, #8a8a8a 0 3px, #e6e6e6 3px 7px); color: var(--ink); font-size: 13px; }
+.pop-band { font-size: 16px; font-weight: 750; }
+.pop-sub { color: var(--muted); font-size: 12px; }
+.pop-next {
+  margin: 10px 0 8px; padding: 8px 10px; background: var(--surface-2); border-left: 5px solid var(--ink);
+  border-radius: 4px; font-size: 14.5px; font-weight: 650; line-height: 1.35;
+}
+.pop-next .k { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 1px; }
+.pop-floor { margin-top: 8px !important; padding: 5px 8px; background: var(--bad-bg); color: #7a1a14; border-radius: 4px; font-weight: 600; }
+.k2 { font-weight: 700; }
+.pop-sec { margin-top: 8px !important; }
+.subs { margin-top: 6px; display: grid; gap: 6px; }
+.sub-top { display: flex; justify-content: space-between; gap: 8px; }
+.sub-label { font-weight: 650; }
+.sub-label small { color: var(--muted); font-weight: 400; }
+.sub-val { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sub-val.na { color: var(--bad); font-weight: 600; font-size: 12px; }
+.sub-val.off { color: var(--muted); font-weight: 600; font-size: 12px; }
+.bar { height: 8px; background: #e6e5df; border-radius: 4px; overflow: hidden; margin-top: 2px; }
+.bar > span { display: block; height: 100%; border-radius: 4px; }
+.bar.na { background: repeating-linear-gradient(45deg, #b8b8b8 0 2px, #ededed 2px 5px); }
+.sub-detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.srcs { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 3px; }
+.srcs li { display: grid; grid-template-columns: 12px 1fr; gap: 6px; align-items: start; font-size: 12.5px; }
+.srcs .dot { margin-top: 4px; }
+.srcs .when { color: var(--ink-2); }
+.srcs .use { color: var(--muted); }
+.pop-src > summary { cursor: pointer; font-weight: 700; margin-top: 8px; }
+.pop-id { margin-top: 8px !important; font-size: 11.5px; color: var(--muted); }
+.mkpop h3 { font-size: 14px; margin: 0 0 4px; }
+.mkpop dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; font-size: 12.5px; }
+.mkpop dt { color: var(--muted); }
+.mkpop dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  body { font-size: 13.5px; }
+  h1 { font-size: 16px; }
+  #top { padding: 4px 10px 3px; }
+  .top-row { gap: 0 10px; }
+  #conf, #times { font-size: 12.5px; }
+  #times { gap: 0 8px; }
+  .strip { gap: 2px 5px; }
+  #sim { padding: 4px 10px 6px; gap: 3px 10px; }
+  .sim-flag { font-size: 13px; letter-spacing: 0; }
+  .sim-title { font-size: 13px; }
+  .sim-desc, .sim-ctrl .lbl { display: none; }
+  .sim-ctrl { gap: 4px; }
+  #sim .btn { min-height: 32px; padding: 2px 8px; font-size: 13px; }
+  .next-word { display: none; }
+  .popup-open .leaflet-top, .popup-open .leaflet-bottom.leaflet-left { display: none; }
+}
+@media (max-width: 380px) {
+  #sim .btn { padding: 2px 5px; font-size: 12.5px; }
+  .sim-ctrl { gap: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="nodata-hatch" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#e6e6e6"></rect>
+      <line x1="1" y1="0" x2="1" y2="8" stroke="#8a8a8a" stroke-width="2.5"></line>
+    </pattern>
+  </defs>
+</svg>
+
+<section id="sim" hidden aria-label="Simulated scenario">
+  <div class="sim-flag" role="alert">SIMULATED SCENARIO - not real conditions</div>
+  <div class="sim-title" id="sim-title"></div>
+  <div class="sim-ctrl" role="group" aria-label="Choose a scenario">
+    <span class="lbl" aria-hidden="true">Jump to:</span>
+    <span id="sim-buttons" style="display:contents"></span>
+  </div>
+  <div id="sim-status" role="status" aria-live="polite"></div>
+  <div class="sim-desc" id="sim-desc"></div>
+</section>
+
+<header id="top">
+  <div class="top-row">
+    <h1>Tallahassee danger map</h1>
+    <span id="conf" aria-live="polite">Loading&hellip;</span>
+    <span id="times"></span>
+  </div>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <details id="sources">
+    <summary id="sources-summary"><span>Sources</span></summary>
+    <div class="panel" id="src-panel">
+      <div class="panel-head"><b>Sources</b><button type="button" class="btn btn-sm" id="src-close">Close</button></div>
+      <p class="src-help" id="src-help">Untick a source to leave it out of your map (only for you). A red dot means the feed is stale: its last fetch failed or is too old, so it is not used.</p>
+      <ul id="source-list"></ul>
+    </div>
+  </details>
+</header>
+
+<main id="mapwrap" aria-label="Danger map">
+  <div id="map"></div>
+  <div id="simtag" hidden>SIMULATED</div>
+</main>
+
+<noscript><p style="padding:12px">This map needs JavaScript. The raw scores are at <a href="/cells">/cells</a>.</p></noscript>
+
+<script src="static/vendor/leaflet/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="></script>
+<script src="static/vendor/h3/h3-js.umd.js" integrity="sha256-CHDZTeOFA732tj3OjEgSpC3ENWXxWuNWlK7fT5fq9Ug="></script>
+<script>
+(function () {
+  'use strict';
+
+  var RAMP = ['#1a9850', '#66bd63', '#a6d96a', '#d9ef8b', '#fee08b', '#fdae61', '#f46d43', '#d73027', '#a50026', '#67001f'];
+  function inkOn(score) { return score >= 8 ? '#ffffff' : '#111111'; }
+  var BAND_TEXT = { low: 'Low danger', moderate: 'Moderate danger', high: 'High danger', extreme: 'Extreme danger', no_data: 'No data' };
+  var SCENARIOS = ['calm', 'approach', 'landfall', 'aftermath'];
+  var SUB_ORDER = ['alerts', 'wind', 'flood', 'outage', 'roads'];
+  var DEFAULT_BBOX = [-84.307416, 30.426469, -84.276184, 30.453531];
+  var REFRESH_MS = 60000, DEMO_REFRESH_MS = 15000, WAIT_MS = 5000, RETRY_MS = 15000;
+  var LABEL_ZOOM = 15, FLOOR_SCORE = 9;
+  var TZ = 'America/New_York';
+  var LAYER_INFO = {
+    incidents: { name: 'Road incident', color: '#212121', shape: 'square' },
+    outages: { name: 'Power outage', color: '#6a1b9a', shape: 'circle' },
+    gauges: { name: 'Water gauge', color: '#0d47a1', shape: 'diamond' },
+    reports: { name: 'Storm report', color: '#00695c', shape: 'triangle' },
+    storms: { name: 'Tropical storm', color: '#424242', shape: 'ring' }
+  };
+  var PLACES = [
+    { name: 'Capitol', lat: 30.4381, lon: -84.2816 },
+    { name: 'FSU', lat: 30.4419, lon: -84.2950 },
+    { name: 'Lake Bradford Rd floodplain', lat: 30.4300, lon: -84.3030 }
+  ];
+  var BLANK_TILE = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  var BASE = location.pathname.replace(/\/(index\.html|demo\.html|map)?$/, '');
+  var H3OK = !!(window.h3 && typeof window.h3.cellToBoundary === 'function');
+  var LOK = !!(window.L && typeof window.L.map === 'function');
+
+  var ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(v) { return v == null ? '' : String(v).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function num(v) { var x = Number(v); return v === null || v === '' || !isFinite(x) ? null : x; }
+  function fmt1(x) { var s = (Math.round(x * 10) / 10).toFixed(1); return s.replace(/\.0$/, ''); }
+  function scoreInt(v) { var x = num(v); return x === null ? null : Math.max(1, Math.min(10, Math.round(x))); }
+  function rampFor(v) { var x = num(v); if (x === null) return null; return RAMP[Math.max(0, Math.min(9, Math.round(x) - 1))]; }
+  function safeHref(u) {
+    if (typeof u !== 'string') return null;
+    u = u.trim();
+    if (/^https?:\/\//i.test(u)) return u;
+    if (u.charAt(0) === '/' && u.charAt(1) !== '/') return BASE + u;
+    return null;
+  }
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+  var store = {
+    get: function (k, d) { try { var v = window.localStorage.getItem('danger_map.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { window.localStorage.setItem('danger_map.' + k, JSON.stringify(v)); } catch (e) { } }
+  };
+
+  var fHM = new Intl.DateTimeFormat('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' });
+  var fDay = new Intl.DateTimeFormat('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+  var fYMD = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  var fZone = new Intl.DateTimeFormat('en-US', { timeZone: TZ, timeZoneName: 'short' });
+  function serverNow() { return Date.now() + S.skew; }
+  function toDate(iso) { if (!iso) return null; var t = Date.parse(iso); return isNaN(t) ? null : new Date(t); }
+  function zoneName(d) {
+    try { var p = fZone.formatToParts(d).filter(function (x) { return x.type === 'timeZoneName'; })[0]; return p ? p.value : ''; }
+    catch (e) { return ''; }
+  }
+  function localTime(iso, withZone) {
+    var d = toDate(iso);
+    if (!d) return 'unknown';
+    var s = fHM.format(d);
+    if (fYMD.format(d) !== fYMD.format(new Date(serverNow()))) s = fDay.format(d) + ', ' + s;
+    if (withZone) { var z = zoneName(d); if (z) s += ' ' + z; }
+    return s;
+  }
+  function ago(iso) {
+    var d = toDate(iso);
+    if (!d) return '';
+    var sec = (serverNow() - d.getTime()) / 1000, fut = sec < 0, a = Math.abs(sec), txt;
+    if (a < 45) return fut ? 'in a moment' : 'just now';
+    if (a < 90) txt = '1 min';
+    else if (a < 3600) txt = Math.round(a / 60) + ' min';
+    else if (a < 48 * 3600) txt = fmt1(a / 3600) + ' h';
+    else txt = Math.round(a / 86400) + ' days';
+    return fut ? 'in ' + txt : txt + ' ago';
+  }
+  function whenHTML(iso) {
+    if (!iso) return 'never';
+    return esc(localTime(iso)) + ', <span data-ago="' + esc(iso) + '">' + esc(ago(iso)) + '</span>';
+  }
+  function tickAges() {
+    var els = document.querySelectorAll('[data-ago]');
+    for (var i = 0; i < els.length; i++) els[i].textContent = ago(els[i].getAttribute('data-ago'));
+  }
+
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var S = {
+    cells: null, health: null, replay: null, layersFC: null,
+    excluded: new Set((store.get('excluded', []) || []).filter(function (x) { return typeof x === 'string'; })),
+    markers: hash.get('markers') === '1' || !!store.get('markers', false),
+    basemap: hash.get('basemap') === '0' ? false : store.get('basemap', true) !== false, tilesFailed: false,
+    skew: 0, error: null, waiting: false, busy: false, actionError: null,
+    gen: 0, timer: null, fitted: false,
+    pendingCell: hash.get('cell'), pendingZoom: num(hash.get('z'))
+  };
+  function isReplay() {
+    var m = S.cells && S.cells.meta;
+    return !!((m && (m.mode === 'replay' || m.simulated)) || (S.replay && S.replay.mode === 'replay'));
+  }
+  function sourceRows() {
+    var meta = {}, out = [];
+    ((S.cells && S.cells.meta && S.cells.meta.sources) || []).forEach(function (s) { meta[s.name] = s; });
+    var hs = (S.health && S.health.sources) || [];
+    if (!hs.length) hs = (S.cells && S.cells.meta && S.cells.meta.sources) || [];
+    hs.forEach(function (h) {
+      var m = meta[h.name] || {};
+      out.push({
+        name: String(h.name), title: h.title || h.name, kind: h.kind || m.kind || '',
+        fresh: !!h.fresh, killed: !!h.killed, error: h.error, fetched_at: h.fetched_at, last_ok_at: h.last_ok_at,
+        url: h.source_url || h.url, used_for: m.used_for || h.primary_for || [], scored: m.scored !== false,
+        primary_for: h.primary_for || [], excluded: S.excluded.has(String(h.name))
+      });
+    });
+    return out;
+  }
+  function sourceTitle(name) {
+    var r = sourceRows().filter(function (x) { return x.name === name; })[0];
+    return r ? r.title : name;
+  }
+
+  function getJSON(url, opts) {
+    if (url.charAt(0) === '/') url = BASE + url;
+    opts = opts || {};
+    opts.cache = 'no-store';
+    opts.headers = { Accept: 'application/json' };
+    return fetch(url, opts).then(function (r) {
+      return r.text().then(function (t) {
+        var body = null;
+        try { body = t ? JSON.parse(t) : null; } catch (e) { body = null; }
+        if (!r.ok) {
+          var msg = body && body.detail ? (typeof body.detail === 'string' ? body.detail : JSON.stringify(body.detail)) : 'HTTP ' + r.status;
+          var err = new Error(msg); err.status = r.status; throw err;
+        }
+        if (body === null) { var e2 = new Error('the server sent something that is not JSON'); e2.status = r.status; throw e2; }
+        return body;
+      });
+    });
+  }
+  function excludeQuery() {
+    var names = Array.from(S.excluded);
+    var known = sourceRows().map(function (r) { return r.name; });
+    if (known.length) names = names.filter(function (n) { return known.indexOf(n) >= 0; });
+    return names.length ? '?exclude=' + encodeURIComponent(names.sort().join(',')) : '';
+  }
+
+  function refresh() {
+    clearTimeout(S.timer); S.timer = null;
+    var gen = ++S.gen;
+    var q = excludeQuery();
+    var jobs = [getJSON('/cells' + q), getJSON('/health'), getJSON('/replay'),
+                S.markers ? getJSON('/layers' + q) : Promise.resolve(null)];
+    return Promise.allSettled(jobs).then(function (res) {
+      if (gen !== S.gen) return;
+      var c = res[0], h = res[1], r = res[2], l = res[3];
+      if (h.status === 'fulfilled') {
+        S.health = h.value;
+        var now = toDate(S.health.now);
+        if (now) S.skew = now.getTime() - Date.now();
+      }
+      if (r.status === 'fulfilled') S.replay = r.value;
+      if (l.status === 'fulfilled' && l.value) S.layersFC = l.value;
+      var delay = nextDelay();
+      if (c.status === 'fulfilled') {
+        S.cells = c.value; S.error = null; S.waiting = false;
+        renderCells();
+      } else {
+        var e = c.reason || {};
+        if (e.status === 503) { S.waiting = true; S.error = null; delay = WAIT_MS; }
+        else if (e.status === 400 && S.excluded.size) {
+          S.excluded.clear(); store.set('excluded', []);
+          return refresh();
+        } else {
+          S.error = (e.status ? 'The server returned an error (' : 'Cannot reach the server (') + ((e && e.message) || 'network error') + ').';
+          delay = RETRY_MS;
+        }
+      }
+      if (S.markers && S.layersFC) renderMarkers();
+      renderChrome();
+      S.timer = setTimeout(refresh, delay);
+    });
+  }
+  function nextDelay() {
+    var base = (S.replay && S.replay.demo) ? DEMO_REFRESH_MS : REFRESH_MS;
+    var m = S.cells && S.cells.meta, nx = toDate(m && m.next_recompute_at) || toDate(S.health && S.health.next_recompute_at);
+    if (nx) {
+      var t = nx.getTime() - serverNow() + 3000;
+      if (t > 4000 && t < base) base = t;
+    }
+    return base;
+  }
+
+  function act(path, label, focusId) {
+    if (S.busy) return;
+    S.busy = true; S.actionError = null;
+    $('sim-status').textContent = label + '…';
+    setBusy(true);
+    getJSON(path, { method: 'POST' }).then(function () {
+      $('sim-status').textContent = '';
+    }, function (e) {
+      S.actionError = 'Could not ' + label.toLowerCase() + ': ' + (e && e.message ? e.message : 'request failed');
+      $('sim-status').textContent = '';
+    }).then(function () {
+      S.busy = false;
+      return refresh();
+    }).then(function () {
+      setBusy(false);
+      var f = focusId && $(focusId);
+      if (f) f.focus();
+    });
+  }
+  function setBusy(on) {
+    var bs = document.querySelectorAll('[data-act]');
+    for (var i = 0; i < bs.length; i++) bs[i].disabled = on;
+  }
+
+  var map = null, hexLayer = null, labelLayer = null, markerLayer = null, lineRenderer = null, legendEl = null;
+  var hexes = new Map();
+  var openId = null;
+
+  function bboxBounds(b) { return L.latLngBounds([[b[1], b[0]], [b[3], b[2]]]); }
+
+  function initMap() {
+    if (!LOK) {
+      $('map').innerHTML = '<p class="maperr">The map library could not be loaded (no internet connection?). ' +
+        'Scores are still available as data at <a href="/cells">/cells</a>.</p>';
+      return;
+    }
+    map = L.map('map', { zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 11, maxZoom: 19, keyboard: true });
+    map.createPane('lines'); map.getPane('lines').style.zIndex = 430;
+    map.createPane('places'); map.getPane('places').style.zIndex = 445; map.getPane('places').style.pointerEvents = 'none';
+    lineRenderer = L.svg({ pane: 'lines' });
+    setBasemap(S.basemap);
+    PLACES.forEach(function (pl) {
+      L.marker([pl.lat, pl.lon], { pane: 'places', interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'place-wrap', html: '<span class="place">' + esc(pl.name) + '</span>', iconSize: [0, 0] }) }).addTo(map);
+    });
+    map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a>');
+    map.fitBounds(bboxBounds(DEFAULT_BBOX), { padding: [6, 6] });
+    map.setMaxBounds(bboxBounds(DEFAULT_BBOX).pad(1.5));
+
+    hexLayer = L.layerGroup().addTo(map);
+    labelLayer = L.layerGroup();
+    markerLayer = L.layerGroup().addTo(map);
+    map.on('zoomend', syncLabels);
+    map.on('popupclose', function (e) {
+      if (openId && hexes.has(openId) && e.popup === hexes.get(openId).layer.getPopup()) {
+        var h = hexes.get(openId);
+        h.layer.setStyle(hexStyle(h.props));
+        openId = null;
+        setHash(null);
+      }
+    });
+
+    var Toggle = L.Control.extend({
+      options: { position: 'topright' },
+      onAdd: function () {
+        var d = L.DomUtil.create('div', 'ctl');
+        d.innerHTML = '<label><input type="checkbox" id="mk-toggle"' + (S.markers ? ' checked' : '') + '> Show markers</label>' +
+          '<small>incidents, outages, gauges, reports</small>' +
+          '<label style="margin-top:4px"><input type="checkbox" id="base-toggle"' + (S.basemap ? ' checked' : '') + '> Basemap</label>' +
+          '<small>OpenStreetMap tiles</small>';
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.disableScrollPropagation(d);
+        return d;
+      }
+    });
+    map.addControl(new Toggle());
+    $('mk-toggle').addEventListener('change', function (e) {
+      S.markers = e.target.checked;
+      store.set('markers', S.markers);
+      if (!S.markers) { markerLayer.clearLayers(); S.layersFC = null; renderLegendMarkers(); }
+      else refresh();
+    });
+    $('base-toggle').addEventListener('change', function (e) {
+      S.basemap = e.target.checked;
+      store.set('basemap', S.basemap);
+      setBasemap(S.basemap);
+      renderChrome();
+    });
+
+    var Legend = L.Control.extend({
+      options: { position: 'bottomleft' },
+      onAdd: function () {
+        var d = L.DomUtil.create('div', 'ctl legend');
+        var ramp = RAMP.map(function (c, i) { return '<span style="background:' + c + ';color:' + inkOn(i + 1) + '">' + (i + 1) + '</span>'; }).join('');
+        d.innerHTML = '<div class="lg-title">Danger score</div>' +
+          '<div class="lg-ramp" aria-hidden="true">' + ramp + '</div>' +
+          '<div class="lg-bands" aria-hidden="true"><span style="grid-column:span 3">Low</span><span style="grid-column:span 3">Moderate</span>' +
+          '<span style="grid-column:span 2">High</span><span style="grid-column:span 2">Extreme</span></div>' +
+          '<p class="sr-only">Scores 1 to 3 are low, 4 to 6 moderate, 7 and 8 high, 9 and 10 extreme. Colours run from green (1) to dark red (10).</p>' +
+          '<div class="lg-keys"><span><i class="sw sw-nodata"></i>No data</span><span><i class="sw sw-low"></i>Low confidence</span></div>' +
+          '<div class="lg-markers" id="lg-markers" hidden></div>' +
+          '<button type="button" class="btn" id="worst">Open the highest-score cell</button>';
+        L.DomEvent.disableClickPropagation(d);
+        L.DomEvent.disableScrollPropagation(d);
+        legendEl = d;
+        return d;
+      }
+    });
+    map.addControl(new Legend());
+    $('worst').addEventListener('click', openWorst);
+    var onResize = function () {
+      map.invalidateSize({ pan: false });
+      var o = popupOpts();
+      hexes.forEach(function (h) { var p = h.layer.getPopup(); if (p) Object.assign(p.options, o); });
+      if (openId && hexes.has(openId)) hexes.get(openId).layer.getPopup().update();
+    };
+    if (window.ResizeObserver) new ResizeObserver(onResize).observe($('mapwrap'));
+    else window.addEventListener('resize', onResize);
+    map.on('popupopen', function () { $('mapwrap').classList.add('popup-open'); });
+    map.on('popupclose', function () { $('mapwrap').classList.remove('popup-open'); });
+  }
+
+  var tiles = null, tileStats = { ok: 0, err: 0, timer: null };
+  function setBasemap(on) {
+    if (!map) return;
+    clearTimeout(tileStats.timer);
+    if (tiles) { map.removeLayer(tiles); tiles = null; }
+    S.tilesFailed = false;
+    if (!on) return;
+    tileStats.ok = 0; tileStats.err = 0;
+    tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, errorTileUrl: BLANK_TILE,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
+    });
+    tiles.on('tileload', function () { tileStats.ok++; });
+    tiles.on('tileerror', function () { tileStats.err++; if (tileStats.ok === 0 && tileStats.err >= 3) tileFallback(); });
+    tiles.addTo(map);
+    tileStats.timer = setTimeout(function () { if (tiles && tileStats.ok === 0) tileFallback(); }, 12000);
+  }
+  function tileFallback() {
+    if (!tiles) return;
+    clearTimeout(tileStats.timer);
+    map.removeLayer(tiles); tiles = null;
+    S.tilesFailed = true;
+    renderChrome();
+  }
+
+  function popupOpts() {
+    var w = window.innerWidth, hgt = (map && map.getSize().y) || 500;
+    return { maxWidth: Math.min(340, w - 48), minWidth: Math.min(270, w - 60), maxHeight: Math.max(200, hgt - 110),
+             autoPanPadding: [12, 12], className: 'cellpop' };
+  }
+
+  function hexLatLngs(id, geom) {
+    if (H3OK) {
+      try { var b = window.h3.cellToBoundary(id); if (b && b.length >= 5) return b; } catch (e) { }
+    }
+    if (geom && geom.type === 'Polygon' && geom.coordinates && geom.coordinates[0]) {
+      return geom.coordinates[0].map(function (c) { return [c[1], c[0]]; });
+    }
+    return null;
+  }
+
+  function isLow(p) { return !!(p.confidence && p.confidence.label === 'Low'); }
+
+  function hexStyle(p) {
+    var s = scoreInt(p.score), low = isLow(p);
+    if (s === null) {
+      return { fill: true, fillColor: 'url(#nodata-hatch)', fillOpacity: 0.85, color: '#5f6368', weight: low ? 1.5 : 1,
+               opacity: 0.9, dashArray: low ? '5 4' : null };
+    }
+    return { fill: true, fillColor: RAMP[s - 1], fillOpacity: low ? 0.3 : 0.62,
+             color: low ? '#222222' : '#ffffff', weight: low ? 1.6 : 1, opacity: low ? 0.95 : 0.85,
+             dashArray: low ? '5 4' : null };
+  }
+  var SELECTED = { color: '#000000', weight: 3.5, opacity: 1, dashArray: null };
+
+  function labelIcon(p) {
+    var s = scoreInt(p.score);
+    var html = s === null
+      ? '<span class="hexlbl" style="background:#e6e6e6;color:#111">&ndash;</span>'
+      : '<span class="hexlbl" style="background:' + RAMP[s - 1] + ';color:' + inkOn(s) + '">' + s + '</span>';
+    return L.divIcon({ className: 'hexlbl-wrap', html: html, iconSize: [24, 24], iconAnchor: [12, 12] });
+  }
+
+  function renderCells() {
+    if (!map || !S.cells) return;
+    var fc = S.cells, seen = new Set();
+    (fc.features || []).forEach(function (f) {
+      var p = f.properties || {}, id = String(p.h3 || f.id || '');
+      if (!id) return;
+      seen.add(id);
+      var h = hexes.get(id);
+      if (!h) {
+        var ll = hexLatLngs(id, f.geometry);
+        if (!ll) return;
+        var layer = L.polygon(ll, hexStyle(p));
+        var c = Array.isArray(p.centroid) && p.centroid.length === 2 ? [p.centroid[1], p.centroid[0]] : layer.getBounds().getCenter();
+        h = { layer: layer, props: p, center: c, label: null, key: null };
+        layer.bindPopup(function () { return popupHTML(hexes.get(id).props); }, popupOpts());
+        layer.on('popupopen', function () { openId = id; layer.setStyle(SELECTED); layer.bringToFront(); setHash(id); });
+        layer.addTo(hexLayer);
+        hexes.set(id, h);
+      } else {
+        h.props = p;
+        if (h.layer.isPopupOpen()) { h.layer.setStyle(SELECTED); h.layer.getPopup().update(); }
+        else h.layer.setStyle(hexStyle(p));
+      }
+      var key = String(p.score);
+      if (h.key !== key) {
+        if (!h.label) { h.label = L.marker(h.center, { icon: labelIcon(p), interactive: false, keyboard: false }); h.label.addTo(labelLayer); }
+        else h.label.setIcon(labelIcon(p));
+        h.key = key;
+      }
+      var el = h.layer.getElement && h.layer.getElement();
+      if (el) {
+        var s = scoreInt(p.score);
+        el.setAttribute('aria-label', s === null ? 'Cell with no data' : 'Cell score ' + s + ', ' + (BAND_TEXT[p.band] || ''));
+      }
+    });
+    hexes.forEach(function (h, id) {
+      if (!seen.has(id)) { hexLayer.removeLayer(h.layer); if (h.label) labelLayer.removeLayer(h.label); hexes.delete(id); }
+    });
+    var m = fc.meta || {};
+    if (!S.fitted) {
+      S.fitted = true;
+      if (Array.isArray(m.bbox) && m.bbox.length === 4) {
+        map.setMaxBounds(bboxBounds(m.bbox).pad(1.5));
+        map.fitBounds(bboxBounds(m.bbox), { padding: [6, 6] });
+      }
+      if (S.pendingZoom !== null) map.setZoom(Math.max(11, Math.min(19, S.pendingZoom)));
+    }
+    syncLabels();
+    if (S.pendingCell) {
+      var target = hexes.get(S.pendingCell);
+      S.pendingCell = null;
+      if (target) {
+        if (S.pendingZoom !== null) map.setView(target.center, map.getZoom(), { animate: false });
+        target.layer.openPopup(target.center);
+      }
+    }
+  }
+
+  function syncLabels() {
+    if (!map) return;
+    var want = map.getZoom() >= LABEL_ZOOM;
+    if (want && !map.hasLayer(labelLayer)) labelLayer.addTo(map);
+    if (!want && map.hasLayer(labelLayer)) map.removeLayer(labelLayer);
+  }
+
+  function openWorst() {
+    var best = null;
+    hexes.forEach(function (h) {
+      var s = num(h.props.score);
+      if (s !== null && (!best || s > num(best.props.score) || (s === num(best.props.score) && num(h.props.hazard) > num(best.props.hazard)))) best = h;
+    });
+    if (best) { map.panTo(best.center); best.layer.openPopup(best.center); }
+  }
+
+  function setHash(id) {
+    try {
+      var hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+      if (id) hs.set('cell', id); else hs.delete('cell');
+      var s = hs.toString();
+      history.replaceState(null, '', s ? '#' + s : location.pathname + location.search);
+    } catch (e) { }
+  }
+
+  function subUnavailableText(key, sub) {
+    var detail = String(sub.detail || '');
+    var off = /unchecked/i.test(detail) || sourceRows().some(function (r) { return r.excluded && r.primary_for.indexOf(key) >= 0; });
+    return off ? { cls: 'off', text: 'not used (unchecked)' } : { cls: 'na', text: 'stale / no data' };
+  }
+
+  function popupHTML(p) {
+    if (!p) return '';
+    var s = scoreInt(p.score), band = String(p.band || (s === null ? 'no_data' : ''));
+    var out = [];
+    out.push('<div class="pop">');
+    out.push('<div class="pop-head">');
+    if (s === null) out.push('<span class="pop-score nodata" aria-hidden="true">n/a</span>');
+    else out.push('<span class="pop-score" style="background:' + RAMP[s - 1] + ';color:' + inkOn(s) + '" aria-hidden="true">' + s + '</span>');
+    out.push('<div><div class="pop-band">' + esc(BAND_TEXT[band] || band) + '</div><div class="pop-sub">' +
+      (s === null ? 'No score: no fresh data for this cell' : 'Danger score ' + s + ' of 10') + '</div></div></div>');
+
+    var floor = p.floor_applied || (p.top_factor && p.top_factor.floor);
+    out.push('<div class="pop-next" style="border-left-color:' + (s === null ? '#5f6368' : RAMP[s - 1]) + '"><span class="k">What to do</span>' + esc(p.next_step || '') + '</div>');
+    if (floor) out.push('<p class="pop-floor">' + esc(floor) + ' covers this cell, so the score is at least ' + FLOOR_SCORE + '.</p>');
+
+    var t = p.top_factor;
+    if (t && t.label && t.value != null) {
+      out.push('<p class="pop-sec"><span class="k2">Top factor:</span> ' + esc(t.label) + ' ' + esc(fmt1(num(t.value) || 0)) + '/10' +
+        (t.detail ? ' &ndash; ' + esc(t.detail) : '') + '</p>');
+    } else if (s !== null) {
+      out.push('<p class="pop-sec"><span class="k2">Top factor:</span> none; no hazard is raising this score.</p>');
+    }
+
+    out.push('<div class="subs">');
+    var subs = p.subscores || {};
+    var keys = SUB_ORDER.filter(function (k) { return subs[k]; }).concat(Object.keys(subs).filter(function (k) { return SUB_ORDER.indexOf(k) < 0; }));
+    keys.forEach(function (k) {
+      var sub = subs[k] || {}, v = num(sub.value), w = num(sub.weight);
+      var lab = esc(sub.label || k) + (w !== null ? ' <small>weight ' + Math.round(w * 100) + '%</small>' : '');
+      out.push('<div class="sub">');
+      if (v === null || sub.available === false) {
+        var u = subUnavailableText(k, sub);
+        out.push('<div class="sub-top"><span class="sub-label">' + lab + '</span><span class="sub-val ' + u.cls + '">' + u.text + '</span></div>');
+        out.push('<div class="bar na" role="img" aria-label="' + esc(sub.label || k) + ': ' + u.text + '"></div>');
+      } else {
+        var pct = Math.max(0, Math.min(100, v * 10));
+        var note = sub.fresh === false ? ' <small>(modifier only)</small>' : '';
+        out.push('<div class="sub-top"><span class="sub-label">' + lab + note + '</span><span class="sub-val">' + esc(fmt1(v)) + '<small style="font-weight:400;color:#5f6368">/10</small></span></div>');
+        out.push('<div class="bar" role="img" aria-label="' + esc(sub.label || k) + ' ' + esc(fmt1(v)) + ' of 10"><span style="width:' + pct + '%;background:' + (v > 0 ? rampFor(Math.max(1, v)) : 'transparent') + '"></span></div>');
+      }
+      if (sub.detail) out.push('<div class="sub-detail">' + esc(sub.detail) + '</div>');
+      out.push('</div>');
+    });
+    out.push('</div>');
+
+    var cf = p.confidence || {}, cv = num(cf.value);
+    out.push('<p class="pop-sec"><span class="k2">Confidence:</span> <b class="conf-' + esc(cf.label) + '">' + esc(cf.label || 'unknown') + '</b>' +
+      (cv !== null ? ' (' + Math.round(cv * 100) + '%)' : '') + ' &ndash; share of the score weight backed by fresh data.</p>');
+    if (cf.label === 'Low') out.push('<p class="src-err">Low confidence: several feeds are stale or unused here. Check official sources before acting.</p>');
+
+    var ctx = [];
+    var fz = p.flood_zone;
+    if (fz) {
+      if (fz.in_sfha) ctx.push('In a FEMA flood zone' + (fz.zone ? ' (' + esc(fz.zone) + ')' : ''));
+      else if (num(fz.fraction) > 0) ctx.push('Partly in a FEMA flood zone (' + Math.round(num(fz.fraction) * 100) + '% of the cell)');
+      else ctx.push('Not in a FEMA flood zone');
+    }
+    var svi = num(p.svi_percentile), vul = num(p.vulnerability);
+    if (svi !== null) ctx.push('Social vulnerability ' + ordinal(Math.round(svi * 100)) + ' percentile (score &times;' + esc(vul !== null ? vul.toFixed(2) : '1.00') + ')');
+    else if (vul !== null) ctx.push('No vulnerability data (score &times;' + esc(vul.toFixed(2)) + ')');
+    if (ctx.length) out.push('<p class="pop-sec sub-detail">' + ctx.join(' &middot; ') + '</p>');
+
+    var srcs = Array.isArray(p.sources) ? p.sources : [];
+    if (srcs.length) {
+      out.push('<details class="pop-src" open><summary>Last verified</summary><ul class="srcs">');
+      srcs.forEach(function (x) {
+        var off = !!x.excluded || S.excluded.has(String(x.name));
+        var cls = off ? 'dot-off' : x.fresh ? 'dot-fresh' : 'dot-stale';
+        var href = safeHref(x.url);
+        var name = href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + esc(x.title || x.name) + '</a>' : esc(x.title || x.name);
+        var state = off ? ' <span class="tag tag-off">not used</span>' : x.fresh ? '' : ' <span class="tag tag-stale">stale</span>';
+        var uses = Array.isArray(x.used_for) && x.used_for.length ? 'Used for ' + x.used_for.join(', ') : '';
+        out.push('<li title="' + esc(uses) + '"><span class="dot ' + cls + '" aria-hidden="true"></span><span>' + name + state + ' <span class="when">' +
+          (x.fetched_at ? whenHTML(x.fetched_at) : 'not fetched yet') + '</span></span></li>');
+      });
+      out.push('</ul></details>');
+    }
+    out.push('<p class="pop-id">Cell ' + esc(p.h3) + (isReplay() ? ' &middot; simulated scenario' : '') + '</p>');
+    out.push('</div>');
+    return out.join('');
+  }
+
+  function markerSVG(layer) {
+    var info = LAYER_INFO[layer] || { color: '#333', shape: 'circle' }, c = info.color, sh;
+    if (info.shape === 'square') sh = '<rect x="3" y="3" width="12" height="12" rx="1.5" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+    else if (info.shape === 'diamond') sh = '<polygon points="9,1.5 16.5,9 9,16.5 1.5,9" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+    else if (info.shape === 'triangle') sh = '<polygon points="9,1.5 17,16 1,16" fill="' + c + '" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>';
+    else if (info.shape === 'ring') sh = '<circle cx="9" cy="9" r="6.5" fill="#fff" stroke="' + c + '" stroke-width="3"/><circle cx="9" cy="9" r="2.2" fill="' + c + '"/>';
+    else sh = '<circle cx="9" cy="9" r="6.8" fill="' + c + '" stroke="#fff" stroke-width="2"/>';
+    return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">' + sh + '</svg>';
+  }
+  var MK_FIELDS = {
+    incidents: [['type', 'Type'], ['road', 'Road'], ['direction', 'Direction'], ['description', 'Details'], ['lanes', 'Lanes'],
+                ['severity', 'Severity'], ['is_closure', 'Closed'], ['flood_related', 'Flooding'], ['start', 'Started', 't'], ['updated', 'Updated', 't']],
+    outages: [['customers_out', 'Customers out'], ['start', 'Started', 't'], ['estimated_restore', 'Est. restore', 't'], ['cause', 'Cause'], ['status', 'Status']],
+    gauges: [['name', 'Gauge'], ['flood_category', 'Flood category'], ['observed_stage_ft', 'Stage (ft)'], ['observed_time', 'Observed', 't'],
+             ['gauge_height_ft', 'Gauge height (ft)'], ['time', 'Reading', 't'], ['in_service', 'In service']],
+    reports: [['type_text', 'Report'], ['magnitude', 'Magnitude'], ['unit', 'Unit'], ['remark', 'Remark'], ['city', 'Place'], ['time', 'Time', 't'], ['source', 'Reported by']],
+    storms: [['name', 'Name'], ['classification', 'Class'], ['intensity_kt', 'Winds (kt)'], ['pressure_mb', 'Pressure (mb)'], ['movement_dir', 'Moving'], ['last_update', 'Updated', 't']]
+  };
+  function markerTitle(p) {
+    var info = LAYER_INFO[p.layer] || { name: p.layer };
+    var what = p.type_text || p.name || p.type || p.road || '';
+    return info.name + (what ? ': ' + what : '');
+  }
+  function markerPopup(p) {
+    var info = LAYER_INFO[p.layer] || { name: String(p.layer || 'Item') };
+    var rows = (MK_FIELDS[p.layer] || []).filter(function (f) { var v = p[f[0]]; return v !== null && v !== undefined && v !== ''; });
+    var html = '<div class="mkpop"><h3>' + esc(info.name) + '</h3><dl>';
+    rows.forEach(function (f) {
+      var v = p[f[0]], txt;
+      if (f[2] === 't') txt = esc(localTime(v)) + ' (<span data-ago="' + esc(v) + '">' + esc(ago(v)) + '</span>)';
+      else if (typeof v === 'boolean') txt = v ? 'yes' : 'no';
+      else txt = esc(v);
+      html += '<dt>' + esc(f[1]) + '</dt><dd>' + txt + '</dd>';
+    });
+    html += '<dt>Source</dt><dd>' + esc(sourceTitle(p.source)) + '</dd></dl></div>';
+    return html;
+  }
+  function renderMarkers() {
+    if (!map) return;
+    markerLayer.clearLayers();
+    var fc = S.layersFC;
+    if (!fc || !Array.isArray(fc.features)) { renderLegendMarkers(); return; }
+    var feats = fc.features.filter(function (f) { return f && f.geometry && f.properties; });
+    L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+      renderer: lineRenderer,
+      pointToLayer: function (f, ll) {
+        var lay = f.properties.layer;
+        return L.marker(ll, {
+          icon: L.divIcon({ className: 'mk-wrap', html: markerSVG(lay), iconSize: [18, 18], iconAnchor: [9, 9] }),
+          title: markerTitle(f.properties), alt: markerTitle(f.properties), keyboard: true, riseOnHover: true, zIndexOffset: 1000
+        });
+      },
+      style: function (f) { var i = LAYER_INFO[f.properties.layer]; return { color: i ? i.color : '#333', weight: 4, opacity: 0.9, fill: false }; },
+      onEachFeature: function (f, layer) {
+        layer.bindPopup(function () { return markerPopup(f.properties); }, { maxWidth: Math.min(300, window.innerWidth - 48) });
+      }
+    }).addTo(markerLayer);
+    renderLegendMarkers(feats);
+  }
+  function renderLegendMarkers(feats) {
+    var el = $('lg-markers');
+    if (!el) return;
+    if (!S.markers) { el.hidden = true; el.innerHTML = ''; return; }
+    var counts = {};
+    (feats || []).forEach(function (f) { var l = f.properties.layer; counts[l] = (counts[l] || 0) + 1; });
+    el.innerHTML = Object.keys(LAYER_INFO).filter(function (k) { return k !== 'storms' || counts.storms; }).map(function (k) {
+      return '<span>' + markerSVG(k) + esc(LAYER_INFO[k].name) + ' (' + (counts[k] || 0) + ')</span>';
+    }).join('');
+    el.hidden = false;
+  }
+
+  function keepFocus(fn) {
+    var a = document.activeElement, id = a && a.id;
+    fn();
+    if (id && document.activeElement !== a) { var b = $(id); if (b) b.focus(); }
+  }
+
+  function renderChrome() {
+    var m = (S.cells && S.cells.meta) || {}, replay = isReplay();
+    document.title = (replay ? 'SIMULATED - ' : '') + 'Tallahassee danger map';
+
+    var cf = m.confidence || {};
+    $('conf').innerHTML = S.cells
+      ? '<span class="wide">Overall c</span><span class="narrow">C</span>onfidence <b class="conf-' + esc(cf.label) + '">' + esc(cf.label || '?') + '</b>' + (num(cf.value) !== null ? ' (' + Math.round(num(cf.value) * 100) + '%)' : '') +
+        (num(m.max_score) !== null ? ' &middot; highest score <b>' + esc(m.max_score) + '</b>' : '')
+      : (S.waiting ? 'Waiting for the first scores&hellip;' : S.error ? 'No data' : 'Loading&hellip;');
+
+    var t = [];
+    if (m.data_time) t.push('<span>' + (replay ? 'Scenario time' : 'Data time') + ' <b>' + esc(localTime(m.data_time, true)) + '</b></span>');
+    if (m.computed_at) t.push('<span>Computed <b>' + esc(localTime(m.computed_at)) + '</b> (<span data-ago="' + esc(m.computed_at) + '">' + esc(ago(m.computed_at)) + '</span>)</span>');
+    if (m.next_recompute_at) t.push('<span>Next update ' + esc(localTime(m.next_recompute_at)) + '</span>');
+    $('times').innerHTML = t.join('');
+
+    var n = [];
+    if (S.waiting) n.push(['info', 'The server is computing the first scores. This page retries every few seconds.']);
+    if (S.error) n.push(['error', esc(S.error) + (S.cells ? ' Showing the map computed at ' + esc(localTime(m.computed_at)) + '.' : '') + ' Retrying&hellip;']);
+    if (S.actionError) n.push(['error', esc(S.actionError)]);
+    if (S.basemap && S.tilesFailed) n.push(['warn', 'Basemap tiles did not load, so the map shows a plain background. The danger hexes are drawn locally and are complete.']);
+    if (m.restored_from_snapshot) n.push(['warn', 'Restored from the last saved run; fresh scores follow after the next recompute.']);
+    var comp = toDate(m.computed_at), every = num(m.recompute_seconds) || 300;
+    if (comp && !S.error && serverNow() - comp.getTime() > (3 * every + 60) * 1000) {
+      n.push(['warn', 'These scores were computed ' + esc(ago(m.computed_at)) + '. The server may have stopped updating.']);
+    }
+    var rows = sourceRows();
+    var staleScored = rows.filter(function (r) { return r.scored && !r.fresh && !r.excluded; });
+    var primStale = staleScored.filter(function (r) { return r.primary_for && r.primary_for.length; });
+    if (primStale.length) {
+      n.push(['warn', 'Not scoring ' + primStale.map(function (r) { return esc(r.primary_for.join(' and ')); }).join(', ') +
+        ': ' + primStale.map(function (r) { return esc(r.title); }).join(', ') + (primStale.length > 1 ? ' are' : ' is') + ' stale. Confidence is lower.']);
+    }
+    var offScored = (m.excluded_scored || []).map(String);
+    if (offScored.length) {
+      n.push(['info', 'Custom source selection: scores leave out ' + offScored.map(function (x) { return esc(sourceTitle(x)); }).join(', ') +
+        '. Not the full picture. <button type="button" class="btn" id="use-all">Use all sources</button>']);
+    }
+    keepFocus(function () {
+      $('notice').innerHTML = n.map(function (x) { return '<p class="note note-' + x[0] + '">' + x[1] + '</p>'; }).join('');
+    });
+    var ua = $('use-all');
+    if (ua) ua.addEventListener('click', function () { S.excluded.clear(); store.set('excluded', []); refresh(); });
+
+    renderSources(rows, replay);
+    renderBanner(replay, m);
+  }
+
+  function renderSources(rows, replay) {
+    var fresh = 0, stale = 0, off = 0;
+    var strip = rows.map(function (r) {
+      var st = r.excluded ? 'off' : r.fresh ? 'fresh' : 'stale';
+      if (st === 'off') off++; else if (st === 'fresh') fresh++; else stale++;
+      var tip = r.title + ': ' + (st === 'off' ? 'not used (unticked by you)' : st === 'fresh' ? 'fresh' : 'stale - ' + (r.error || 'no recent data'));
+      return '<span class="chip" title="' + esc(tip) + '"><span class="dot dot-' + st + '" aria-hidden="true"></span><span class="chip-name">' + esc(shortName(r)) + '</span></span>';
+    }).join('');
+    var staleNames = rows.filter(function (r) { return !r.excluded && !r.fresh; }).map(shortName);
+    var counts = rows.length
+      ? '<span class="counts">' + fresh + ' fresh' +
+        (stale ? ', <span class="c-stale">' + stale + ' stale' + (staleNames.length <= 3 ? ' (' + esc(staleNames.join(', ')) + ')' : '') + '</span>' : '') +
+        (off ? ', ' + off + ' not used' : '') + '</span>'
+      : '<span class="counts">loading&hellip;</span>';
+    $('sources-summary').innerHTML = '<span><b>Sources</b></span><span class="strip">' + strip + '</span>' + counts;
+
+    $('src-help').textContent = replay
+      ? 'Untick a source to leave it out of your map (only for you). Kill makes a feed fail for everyone, to show how the map copes (simulated outage); Revive brings it back.'
+      : 'Untick a source to leave it out of your map (only for you). A red dot means the feed is stale: its last fetch failed or is too old, so its data is not used.';
+
+    keepFocus(function () {
+      $('source-list').innerHTML = rows.map(function (r) {
+        var st = r.excluded ? 'off' : r.fresh ? 'fresh' : 'stale';
+        var href = safeHref(r.url);
+        var tag = st === 'off' ? '<span class="tag tag-off">not used</span>' : st === 'fresh' ? '<span class="tag tag-fresh">fresh</span>' : '<span class="tag tag-stale">stale</span>';
+        var kind = r.kind === 'simulated' ? ' <span class="tag tag-sim">simulated</span>' : '';
+        var uses = (r.used_for && r.used_for.length ? r.used_for.join(', ') : 'map layer');
+        var meta = 'Last verified ' + (r.fetched_at ? whenHTML(r.fetched_at) : 'never') + ' &middot; ' + esc(uses);
+        if (!r.fresh && r.last_ok_at && r.last_ok_at !== r.fetched_at) meta += ' &middot; last good ' + esc(localTime(r.last_ok_at));
+        var err = '';
+        if (!r.fresh && !r.excluded) err = '<div class="src-err">' + (r.killed ? 'Killed for the resilience demo (simulated outage).' : esc(r.error || 'No recent data.')) + '</div>';
+        else if (r.fresh && r.error) err = '<div class="src-meta">' + esc(r.error) + '</div>';
+        var link = href ? ' <a href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + esc(r.title) + ' feed in a new tab">feed</a>' : '';
+        var cid = 'src-use-' + r.name.replace(/[^a-z0-9_-]/gi, '_');
+        var kill = '';
+        if (replay) {
+          kill = r.killed
+            ? '<button type="button" class="btn btn-sm btn-revive" data-act="1" data-revive="' + esc(r.name) + '" id="src-kr-' + esc(cid) + '" aria-label="Revive ' + esc(r.title) + '">Revive</button>'
+            : '<button type="button" class="btn btn-sm btn-kill" data-act="1" data-kill="' + esc(r.name) + '" id="src-kr-' + esc(cid) + '" aria-label="Kill ' + esc(r.title) + ' (simulated outage)">Kill</button>';
+        }
+        return '<li class="' + (r.excluded ? 'src-off' : '') + '">' +
+          '<input type="checkbox" id="' + esc(cid) + '" data-src="' + esc(r.name) + '"' + (r.excluded ? '' : ' checked') + ' aria-label="Use ' + esc(r.title) + ' in my map">' +
+          '<div class="src-main"><label class="src-title" for="' + esc(cid) + '"><span class="dot dot-' + st + '" aria-hidden="true"></span> ' + esc(r.title) + '</label> ' + tag + kind + link +
+          '<div class="src-meta">' + meta + '</div>' + err + '</div>' + (kill || '<span></span>') + '</li>';
+      }).join('');
+    });
+    if (S.busy) setBusy(true);
+  }
+
+  var SHORT = { nws_alerts: 'NWS alerts', open_meteo: 'Open-Meteo', talgov_outages: 'City outages', fl511: 'FL511',
+                fema_flood: 'FEMA flood zones', nwps_stages: 'NWPS gauges', smart_meter: 'Smart meters', svi: 'SVI',
+                usgs_gauges: 'USGS gauges', nhc_storms: 'NHC storms', iem_lsr: 'Storm reports', empower: 'emPOWER',
+                talquin_outages: 'Talquin outages' };
+  function shortName(r) {
+    if (SHORT[r.name]) return SHORT[r.name];
+    var t = String(r.title || r.name);
+    return t.length > 20 ? t.slice(0, 18) + '\u2026' : t;
+  }
+
+  function renderBanner(replay, m) {
+    var el = $('sim');
+    el.hidden = !replay;
+    $('mapwrap').classList.toggle('sim', replay);
+    $('simtag').hidden = !replay;
+    if (!replay) { $('sim-buttons').innerHTML = ''; return; }
+    var info = (S.replay && S.replay.info) || {};
+    var cur = m.scenario || (S.replay && S.replay.scenario) || '';
+    var title = m.scenario_title || info.title || cur;
+    $('sim-title').textContent = title || '';
+    $('sim-desc').textContent = info.description || '';
+    var names = (S.replay && Array.isArray(S.replay.scenarios) && S.replay.scenarios.length) ? S.replay.scenarios : SCENARIOS;
+    keepFocus(function () {
+      $('sim-buttons').innerHTML = names.map(function (nm) {
+        nm = String(nm);
+        return '<button type="button" class="btn" data-act="1" data-scn="' + esc(nm) + '" id="scn-' + esc(nm.replace(/[^a-z0-9_-]/gi, '_')) + '" aria-pressed="' + (nm === cur) + '">' +
+          esc(nm.charAt(0).toUpperCase() + nm.slice(1)) + '</button>';
+      }).join('') + '<button type="button" class="btn" data-act="1" data-next="1" id="scn-next" aria-label="Next scenario"><span class="next-word">Next </span>&rarr;</button>';
+    });
+    if (S.replay && S.replay.demo && S.replay.demo_step_seconds) {
+      if (!S.busy) $('sim-status').textContent = 'Auto demo: the scenario advances every ' + S.replay.demo_step_seconds + ' s.';
+    }
+    if (S.busy) setBusy(true);
+  }
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-act]');
+    if (!b || b.disabled) return;
+    var id = b.id;
+    if (b.hasAttribute('data-scn')) { var nm = b.getAttribute('data-scn'); act('/replay/' + encodeURIComponent(nm), 'Switching to ' + nm, id); }
+    else if (b.hasAttribute('data-next')) act('/replay/next', 'Moving to the next scenario', id);
+    else if (b.hasAttribute('data-kill')) { var k = b.getAttribute('data-kill'); act('/sources/' + encodeURIComponent(k) + '/kill', 'Killing ' + sourceTitle(k), id); }
+    else if (b.hasAttribute('data-revive')) { var r = b.getAttribute('data-revive'); act('/sources/' + encodeURIComponent(r) + '/revive', 'Reviving ' + sourceTitle(r), id); }
+  });
+  document.addEventListener('change', function (e) {
+    var cb = e.target;
+    if (!cb || !cb.matches || !cb.matches('input[type=checkbox][data-src]')) return;
+    var nm = cb.getAttribute('data-src');
+    if (cb.checked) S.excluded.delete(nm); else S.excluded.add(nm);
+    store.set('excluded', Array.from(S.excluded));
+    refresh();
+  });
+
+  initMap();
+  if (hash.get('sources') === '1') $('sources').open = true;
+  window.addEventListener('hashchange', function () {
+    var hs = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (hs.get('sources') === '1') $('sources').open = true;
+    var id = hs.get('cell');
+    if (id && id !== openId && hexes.has(id)) { var h = hexes.get(id); h.layer.openPopup(h.center); }
+  });
+  $('src-close').addEventListener('click', function () { $('sources').open = false; $('sources-summary').focus(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && $('sources').open) { $('sources').open = false; $('sources-summary').focus(); }
+  });
+  renderChrome();
+  refresh();
+  setInterval(tickAges, 30000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && S.cells) {
+      var c = toDate(S.cells.meta && S.cells.meta.computed_at);
+      if (!c || serverNow() - c.getTime() > REFRESH_MS) refresh();
+    }
+  });
+})();
+</script>
+</body>
+</html>

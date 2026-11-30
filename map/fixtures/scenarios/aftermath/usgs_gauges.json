@@ -1,0 +1,162 @@
+{
+ "note": "SIMULATED EXERCISE: Hurricane Kestrel (fictional storm) replay fixture. Gauge heights and times are invented; the site id, position and metadata are real USGS records. Not a real observation.",
+ "latest": {
+  "type": "FeatureCollection",
+  "features": [
+   {
+    "type": "Feature",
+    "properties": {
+     "time_series_id": "31f327406bb94bdaa8f5c4f88613bbe2",
+     "monitoring_location_id": "USGS-02329000",
+     "parameter_code": "00065",
+     "statistic_id": "00011",
+     "time": "2026-09-24T14:15:00+00:00",
+     "value": "21.36",
+     "unit_of_measure": "ft",
+     "approval_status": "Provisional",
+     "qualifier": null,
+     "last_modified": "2026-09-24T14:30:14.095382+00:00",
+     "method_category": "UNKWN"
+    },
+    "id": "5fb52d49-46e2-56f8-b3a6-65951f208ad6",
+    "geometry": {
+     "type": "Point",
+     "coordinates": [
+      -84.3840715085,
+      30.5540864381768
+     ]
+    }
+   }
+  ],
+  "numberReturned": 1,
+  "links": [
+   {
+    "type": "application/geo+json",
+    "rel": "self",
+    "title": "This document as GeoJSON",
+    "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=json&bbox=-84.5156%2C30.2461%2C-84.0680%2C30.6339&parameter_code=00065&time=P1D&limit=100"
+   },
+   {
+    "rel": "alternate",
+    "type": "application/ld+json",
+    "title": "This document as RDF (JSON-LD)",
+    "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=jsonld&bbox=-84.5156%2C30.2461%2C-84.0680%2C30.6339&parameter_code=00065&time=P1D&limit=100"
+   },
+   {
+    "type": "text/html",
+    "rel": "alternate",
+    "title": "This document as HTML",
+    "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=html&bbox=-84.5156%2C30.2461%2C-84.0680%2C30.6339&parameter_code=00065&time=P1D&limit=100"
+   },
+   {
+    "type": "text/csv; charset=utf-8",
+    "rel": "alternate",
+    "title": "This document as CSV",
+    "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous/items?f=csv&bbox=-84.5156%2C30.2461%2C-84.0680%2C30.6339&parameter_code=00065&time=P1D&limit=100"
+   },
+   {
+    "type": "application/json",
+    "title": "Latest continuous",
+    "rel": "collection",
+    "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/latest-continuous"
+   }
+  ],
+  "timeStamp": "2026-09-24T14:59:49.095382Z"
+ },
+ "locations": {
+  "USGS-02329000": {
+   "type": "Feature",
+   "properties": {
+    "id": "USGS-02329000",
+    "agency_code": "USGS",
+    "agency_name": "U.S. Geological Survey",
+    "monitoring_location_number": "02329000",
+    "monitoring_location_name": "OCHLOCKONEE RIVER NR HAVANA, FLA.",
+    "district_code": "123",
+    "country_code": "US",
+    "country_name": "United States of America",
+    "state_code": "12",
+    "state_name": "Florida",
+    "county_code": "073",
+    "county_name": "Leon County",
+    "minor_civil_division_code": null,
+    "site_type_code": "ST",
+    "site_type": "Stream",
+    "hydrologic_unit_code": "031200030302",
+    "basin_code": null,
+    "altitude": 59.36,
+    "altitude_accuracy": 0.01,
+    "altitude_method_code": "L",
+    "altitude_method_name": "Level or other surveyed method.",
+    "vertical_datum": "NGVD29",
+    "vertical_datum_name": "National Geodetic Vertical Datum of 1929",
+    "horizontal_positional_accuracy_code": "S",
+    "horizontal_positional_accuracy": "Accurate to + or - 1 sec.",
+    "horizontal_position_method_code": "M",
+    "horizontal_position_method_name": "Interpolated from MAP.",
+    "original_horizontal_datum": "NAD27",
+    "original_horizontal_datum_name": "North American Datum of 1927",
+    "drainage_area": 1140.0,
+    "contributing_drainage_area": 1140.0,
+    "time_zone_abbreviation": "EST",
+    "uses_daylight_savings": "Y",
+    "construction_date": null,
+    "aquifer_code": null,
+    "national_aquifer_code": null,
+    "aquifer_type_code": null,
+    "well_constructed_depth": null,
+    "hole_constructed_depth": null,
+    "depth_source_code": null,
+    "revision_note": "WSP 822: 1929 (M). WSP 1504: 1928. WSP 1905: Drainage area.",
+    "revision_created": "2017-11-13T06:00:00+00:00",
+    "revision_modified": null
+   },
+   "id": "USGS-02329000",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -84.3840715085,
+     30.5540864381768
+    ]
+   },
+   "links": [
+    {
+     "type": "application/json",
+     "rel": "root",
+     "title": "The landing page of this server as JSON",
+     "href": "https://api.waterdata.usgs.gov/ogcapi/v1?f=json"
+    },
+    {
+     "type": "text/html",
+     "rel": "root",
+     "title": "The landing page of this server as HTML",
+     "href": "https://api.waterdata.usgs.gov/ogcapi/v1?f=html"
+    },
+    {
+     "rel": "self",
+     "type": "application/geo+json",
+     "title": "This document as JSON",
+     "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items/USGS-02329000?f=json"
+    },
+    {
+     "rel": "alternate",
+     "type": "application/ld+json",
+     "title": "This document as RDF (JSON-LD)",
+     "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items/USGS-02329000?f=jsonld"
+    },
+    {
+     "rel": "alternate",
+     "type": "text/html",
+     "title": "This document as HTML",
+     "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations/items/USGS-02329000?f=html"
+    },
+    {
+     "rel": "collection",
+     "type": "application/json",
+     "title": "Monitoring locations",
+     "href": "https://api.waterdata.usgs.gov/ogcapi/v1/collections/monitoring-locations"
+    }
+   ]
+  }
+ }
+}

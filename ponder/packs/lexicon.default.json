@@ -1,0 +1,323 @@
+{
+  "_about": "Vocabulary extract_signals uses to turn messy grid and emergency text into fields (English and Spanish, plus a few Haitian Creole words). Edit freely: no code change is needed. TERMS are plain phrases matched as whole words, ignoring case and accents; a space also matches a hyphen; a trailing * matches any word ending (spark* = sparks, sparking). REGEX lists are optional regular expressions for what a phrase cannot say: write them lower-case and without accents; a negation word inside a regex match counts as negating it. EXCEPT lists phrases that are not a mention at all (fire station). To cover another domain, write lexicon.<name>.json holding only the sections that differ plus \"extends\": \"default\", and pass lexicon=\"<name>\". A domain pack that brings its own hazards still inherits the generic life-safety hazards marked \"generic\": true here (people trapped, hurt, fire, explosion, gas, carbon monoxide).",
+
+  "hazards": {
+    "_about": "sig_hazard takes one of these names, or none. When several match: a hazard the text asserts beats one it negates, then life-safety beats the rest; among life-safety hazards the one mentioned first in the text wins, among the others the one listed first here (so keep the general ones, like outage, last). Any life_safety hazard term sets sig_life_safety even when it looks negated: the tool never clears a life-safety flag. claim_type is the claim type a text about this hazard makes. if_negated (optional) is the claim type a negated mention makes instead: 'power is not out here' is typed restored. describe is the one sentence used to classify texts the terms missed (embedding similarity). generic: true marks a domain-independent life-safety hazard (entrapment, injury, fire, explosion, gas leak, carbon monoxide): a domain pack that brings its own hazards still inherits these after its own, unless it sets \"inherit_generic_hazards\": false. Optional keys: public_health (a claimed hazard to many people's health: held for review but can be refuted; sets sig_public_health), if_cleared (the claim type a text makes when it says the hazard was lifted in the same sentence, e.g. restored), embed_needs (words one of which must occur before the embedding may name this hazard), family (hazards in one family can describe the same problem).",
+    "wire_down": {
+      "life_safety": true,
+      "claim_type": "hazard",
+      "describe": "A power line or electric wire is down, hanging low, sparking, or lying on the ground, a road or a car.",
+      "except": ["line crew*", "line worker*", "line truck*", "line work", "lineman", "linemen"],
+      "terms": ["wire down", "wires down", "downed wire*", "line down", "lines down", "downed line*", "downed power line*", "power line down", "power lines down", "powerline down", "powerlines down", "live wire*", "wire on the ground", "wires on the ground", "line on the ground", "lines on the ground", "cable on the ground", "wire on my car", "line on my car", "wire across the road", "line across the road", "wires across the road", "low hanging wire*", "hanging wire*", "sparking wire*", "sparking line*", "wire sparking", "wires sparking", "line sparking", "lines sparking", "arcing", "cable caido", "cables caidos", "linea caida", "lineas caidas", "cable en el suelo", "cables en el suelo", "cable tirado", "cables tirados", "cable suelto", "cables sueltos", "alambre caido", "alambres caidos", "tendido caido", "cable electrico caido", "conductor down", "conductors down", "downed conductor*", "primary down", "sparks flying", "throwing sparks", "shooting sparks", "echando chispas", "soltando chispas", "tirando chispas", "fil ate", "fil kouran ate", "fil kouran ki tonbe", "fil kouran tonbe", "fil ki tonbe", "fil tonbe", "fil yo tonbe", "fil elektrik tonbe", "fil elektrik ki tonbe", "fil kouran yo tonbe", "cable vivo", "cables vivos", "cable energizado", "cable con corriente"],
+      "regex": [
+        "\\b(wires?|lines?|cables?|conductors?|powerlines?)\\b[^.!?,;]{0,20}?\\b(is|are|was|were|came|fell|fallen|went|hanging|laying|lying|dangling|sagging|draped)\\s+(down|low|on the ground|to the ground|on the road|on the street|in the street|on the sidewalk|on the sidewalks|in the yard|on the lawn|on the driveway|on the porch|across|over the road)\\b",
+        "\\b(wires?|lines?|cables?|conductors?)\\b[^.!?,;]{0,15}?\\b(on the ground|on the road|on the street|in the street|on the sidewalk|on the sidewalks|in the yard|on the lawn|on the driveway|across the road|across the street|on (a|my|the) (car|truck|fence|roof|house))\\b",
+        "\\b(wires?|lines?|cables?|conductors?)\\b[^.!?,;]{0,12}?\\b(sparking|arcing|sparks|hissing|whipping|jumping)\\b",
+        "\\b(wires?|lines?|cables?|conductors?|powerlines?)\\b[^.!?;]{0,60}?\\b(sparking|arcing|throwing sparks|sparks flying)\\b",
+        "\\b(sparks?)\\s+(are\\s+|were\\s+|keep\\s+)?(shooting|flying|coming|falling)\\b",
+        "\\b(wires?|lines?)\\b[^.!?;]{0,25}?\\b(everything|all)\\s+(is\\s+|are\\s+)?down\\b",
+        "\\b(wires?|lines?|cables?)\\s+(all over|everywhere)\\b",
+        "\\b(cable|cables|linea|lineas|alambre|alambres|tendido)\\b[^.!?,;]{0,20}?\\b(en el suelo|en el piso|sobre la calle|en la calle|sobre la acera|tirado|tirados|caido|caidos|caida|caidas|colgando|chispeando)\\b"
+      ]
+    },
+    "fire": {
+      "life_safety": true,
+      "generic": true,
+      "claim_type": "hazard",
+      "describe": "Something is on fire or burning: flames or heavy smoke from a pole, transformer, substation or building.",
+      "terms": ["fire", "fires", "on fire", "caught fire", "in flames", "flames", "fireball*", "burning", "blaze", "ablaze", "smoldering", "smoke coming", "smoke from", "heavy smoke", "lots of smoke", "smell smoke", "incendio", "incendios", "fuego", "en llamas", "llamas", "quemando*", "se esta quemando", "se estan quemando", "se quema", "se queman", "se quemo", "se quemaron", "ardiendo", "humo saliendo", "sale humo", "mucho humo", "dife", "wildfire*", "brushfire*", "brush fire*", "bushfire*", "grass fire*", "grassfire*", "forest fire*", "scrub fire*", "structure fire*", "house fire*", "incendio forestal", "incendios forestales"],
+      "except": ["fire station*", "fire hydrant*", "fire chief", "fire marshal", "fire dept*", "fire department*", "fire rescue", "fire crew*", "fire truck*", "fire engine*", "fire fighter*", "fire service*", "fire captain*", "fire official*", "fire unit*", "fire company", "fire drill*", "fire sale", "under fire", "fire ant*", "fire alarm test*", "fire up", "fire it up", "fired up", "fire pit*", "fire tv", "fire stick*", "fire extinguisher*", "estacion de bomberos"]
+    },
+    "explosion": {
+      "life_safety": true,
+      "generic": true,
+      "claim_type": "hazard",
+      "_note": "No describe sentence on purpose: people call a blown transformer an explosion, so this hazard is matched by its terms only.",
+      "terms": ["massive explosion", "huge explosion", "big explosion", "substation exploded", "substation explosion", "explosion en la subestacion", "exploto la subestacion"],
+      "regex": [
+        "\\b(substation|sub\\d+|power plant|plant|station|gas line|gas main)\\b[^.!?,;]{0,25}?\\b(exploded|explosion|blew up)\\b",
+        "\\b(explosion|exploded|blew up)\\b[^.!?,;]{0,15}?\\b(substation|sub\\d+|power plant|plant|station|gas line|gas main)\\b"
+      ]
+    },
+    "entrapment": {
+      "life_safety": true,
+      "generic": true,
+      "claim_type": "hazard",
+      "describe": "A person is trapped or stuck and cannot get out: in an elevator, in a car under a wire, or in a flooded or collapsed building.",
+      "terms": ["trapped", "stuck in elevator", "stuck in the elevator", "stuck in an elevator", "stuck inside", "stuck upstairs", "stuck on the roof", "stuck in the attic", "pinned under", "pinned in", "need rescue", "needs rescue", "need to be rescued", "rescue us", "send a boat", "need a boat", "yelling for help", "screaming for help", "atrapad*", "no puede salir de", "no pueden salir de", "no podemos salir de", "no puedo salir de", "no podemos salir", "encerrad*", "en el techo", "necesitamos rescate", "manden un bote", "kwense", "bloke anndan", "someone inside", "somebody inside", "person inside", "people inside", "driver still inside", "driver is still inside", "drowning", "swept away", "being swept away", "ahogando*", "ahogand*", "arrastrad* por el agua"],
+      "regex": [
+        "\\b(can'?t|cannot|can not|unable to)\\s+get\\s+out\\s+of\\s+(the|my|our|his|her|their|a|an)\\s+(car|truck|vehicle|house|home|building|apartment|elevator|room|attic|bed)\\b",
+        "\\b(we are|we're|i am|i'm|they are|they're|family is|people are|kids are|children are)\\s+(still\\s+)?(stuck\\s+|stranded\\s+|up\\s+)?(on the roof|on our roof|on my roof|in the attic)\\b",
+        "\\b(with|con)\\s+(the\\s+|a\\s+|an\\s+|una?\\s+|el\\s+|la\\s+)?(driver|someone|somebody|person|people|passengers?|man|woman|child|kids?|family|senora|senor|persona|alguien|gente|chofer|conductor)\\b[^.!?;]{0,20}?\\b(still\\s+)?(inside|in it|in the (back ?seat|front ?seat|car|vehicle|truck|van|water)|adentro|dentro)\\b",
+        "\\b(driver|someone|somebody|person|people|passengers?|child|kids?|family|chofer|conductor|alguien)\\s+(is\\s+|are\\s+|esta\\s+|estan\\s+|sigue\\s+)?(still\\s+)?(inside|trapped|stuck|adentro|atrapad\\w*)\\b",
+        "\\b(car|vehicle|truck|carro|auto|coche|camioneta)\\b[^.!?;]{0,40}?\\b(someone|somebody|person|driver|senora|senor|alguien|persona|people|gente)\\b[^.!?;]{0,15}?\\b(inside|in it|adentro|dentro)\\b",
+        "\\b(driver|someone|somebody|person|people|passengers?|occupants?|man|woman|child|children|kids?|baby|toddler|infant|family|elderly|senior|grandma|grandpa|mom|dad|chofer|conductor|alguien|persona|gente|nino|nina|ninos|bebe|senora|senor)\\s+(is\\s+|are\\s+|was\\s+|were\\s+|esta\\s+|estan\\s+|sigue\\s+|siguen\\s+)?(still|todavia|aun)\\s+(in|inside|en|dentro de)\\s+(the\\s+|a\\s+|his\\s+|her\\s+|their\\s+|my\\s+|our\\s+|el\\s+|la\\s+|su\\s+)?(back ?seat|front ?seat|car|vehicle|truck|van|minivan|suv|bus|pickup|jeep|sedan|taxi|cab|boat|water|flood\\w*|carro|auto|coche|camioneta|agua|it|there)\\b",
+        "\\b(flood\\w*|water|agua|inundad\\w*|current|creek|river|rio)\\b[^.!?;]{0,80}?\\b(cars?|vehicles?|trucks?|vans?|minivans?|suvs?|bus|pickups?|jeeps?|sedans?|taxis?|cabs?|carros?|autos?|coches?|camionetas?)\\b[^.!?;]{0,25}?\\b(stuck|stalled|stranded|sinking|submerged|floating|underwater|under water|swept|atascad\\w*|varad\\w*|hundiend\\w*|flotando)\\b(?!\\s+in\\s+(traffic|line|the line))",
+        "\\b(cars?|vehicles?|trucks?|vans?|minivans?|suvs?|bus|pickups?|jeeps?|sedans?|taxis?|cabs?|carros?|autos?|coches?|camionetas?)\\b[^.!?;]{0,25}?\\b(stuck|stalled|stranded|sinking|submerged|floating|swept|atascad\\w*|varad\\w*|hundiend\\w*|flotando)\\b(?!\\s+in\\s+(traffic|line|the line))[^.!?;]{0,60}?\\b(flood\\w*|water|agua|inundad\\w*|current|creek|river|rio)\\b",
+        "\\b(occupants?|driver|passengers?|person|people|someone|somebody|man|woman|child|children|kids?|baby|family|residents?|elderly|chofer|conductor|persona|personas|ocupantes?)\\b[^.!?;]{0,15}?\\b(assisted|pulled|rescued|helped|taken|carried|freed|extracted|rescatad\\w*|sacad\\w*)\\s+(out|from|free|to safety|del|de la)\\b",
+        "\\b(rescu(ed|ing|es)|pull(ed|ing|s)|free(d|ing)|extract(ed|ing)|carr(ied|ying)|drag(ged|ging)|rescataron|rescatando|rescatan|sacaron|sacando|sacan)\\s+(a\\s+|an\\s+|the\\s+|two\\s+|three\\s+|several\\s+|some\\s+|un\\s+|una\\s+|unos\\s+|al\\s+|a la\\s+|a los\\s+|el\\s+|la\\s+|los\\s+)?(occupants?|driver|passengers?|person|people|man|woman|child|children|kids?|family|families|residents?|elderly|chofer|conductor|persona|personas|gente|ninos|ocupantes?|senora|senor)\\b",
+        "\\b(flood\\w*|water|agua|inundad\\w*|inundando|rising|creek|river|rio)\\b[^.!?;]{0,80}?\\b(driver|someone|somebody|person|people|man|woman|child|children|kids?|baby|babies|toddlers?|infants?|boy|girl|grandma|grandpa|grandmother|grandfather|mom|mother|dad|father|elderly|family|son|daughter|wife|husband|nino|nina|ninos|ninas|bebe|abuel[oa]s?|senora|senor|persona|personas|alguien|gente|hombre|mujer|madre|padre|hijo|hija|crianca|pessoa)\\b[^.!?;]{0,25}?\\b(inside|in it|in there|down there|in the basement|in the back|in (?:the|a|an|her|his|their|my|our|that|this) (?:car|vehicle|truck|suv|van|bus|attic)|adentro|dentro|ahi dentro|alla abajo|en el sotano|en el (?:carro|auto|coche|atico))\\b",
+        "\\b(driver|someone|somebody|person|people|man|woman|child|children|kids?|baby|babies|toddlers?|infants?|boy|girl|grandma|grandpa|grandmother|grandfather|mom|mother|dad|father|elderly|family|son|daughter|wife|husband|nino|nina|ninos|ninas|bebe|abuel[oa]s?|senora|senor|persona|personas|alguien|gente|hombre|mujer|madre|padre|hijo|hija|crianca|pessoa)\\b[^.!?;]{0,25}?\\b(inside|in it|in there|down there|in the basement|in the back|in (?:the|a|an|her|his|their|my|our|that|this) (?:car|vehicle|truck|suv|van|bus|attic)|adentro|dentro|ahi dentro|alla abajo|en el sotano|en el (?:carro|auto|coche|atico))\\b[^.!?;]{0,80}?\\b(flood\\w*|water|agua|inundad\\w*|inundando|rising|creek|river|rio)\\b"
+      ]
+    },
+    "medical_device": {
+      "life_safety": true,
+      "claim_type": "hazard",
+      "describe": "Someone depends on powered medical equipment such as an oxygen machine, ventilator or dialysis and has no power for it.",
+      "terms": ["oxygen concentrator*", "oxygen machine*", "on oxygen", "oxygen tank*", "home oxygen", "breathing machine*", "electric wheelchair*", "power wheelchair*", "refrigerated medication*", "refrigerated medicine*", "ventilator*", "respirator*", "life support", "dialysis", "cpap", "bipap", "nebulizer*", "medical device*", "medical equipment", "feeding pump*", "home hospice", "insulin", "oxigeno", "concentrador de oxigeno", "maquina de oxigeno", "respirador*", "ventilador mecanico", "dialisis", "equipo medico", "soporte vital", "insulina", "oksijen", "incubator*", "incubadora*", "nebulizador*", "apnea monitor*", "suction machine*", "battery backup"]
+    },
+    "gas_leak": {
+      "life_safety": true,
+      "generic": true,
+      "claim_type": "hazard",
+      "describe": "A gas leak or a strong smell of gas.",
+      "terms": ["gas leak*", "leaking gas", "smell gas", "smell of gas", "smells like gas", "gas smell", "gas line broke*", "gas line rupture*", "gas main", "fuga de gas", "fugas de gas", "olor a gas", "huele a gas", "escape de gas"],
+      "regex": ["huele\\w*\\s+(?:\\w+\\s+){0,2}a\\s+gas"]
+    },
+    "carbon_monoxide": {
+      "life_safety": true,
+      "generic": true,
+      "claim_type": "hazard",
+      "describe": "Carbon monoxide danger, usually from a generator or grill running indoors or next to a window.",
+      "terms": ["carbon monoxide", "co alarm*", "co detector*", "co poisoning", "monoxide", "generator inside", "generator indoors", "generator in the garage", "generator in the house", "generator in the basement", "running a generator inside", "generator fumes", "exhaust fumes", "monoxido de carbono", "monoxido", "generador adentro", "generador dentro"],
+      "regex": ["\\b(generator|generador|grill|exhaust|fumes)\\b[^.!?;]{0,70}?\\b(dizzy|headache|headaches|nauseous|nausea|mareado|mareada|mareados|dolor de cabeza)\\b"]
+    },
+    "flooding_energized": {
+      "life_safety": true,
+      "claim_type": "hazard",
+      "describe": "Flood water is touching live electrical equipment, outlets, a panel or wires.",
+      "terms": ["water near outlet*", "water near the outlet*", "water reached the outlet*", "water in the outlet*", "water in the breaker box", "water in the panel", "flooded panel", "flooded transformer", "transformer under water", "transformer underwater", "wire in the water", "wires in the water", "line in the water", "lines in the water", "electricity in the water", "electrified water", "energized water", "agua en los enchufes", "agua en el panel", "cable en el agua", "cables en el agua", "transformador bajo el agua"],
+      "regex": [
+        "\\b(water|flood\\w*)\\b[^.!?,;]{0,30}?\\b(electrical box|electrical equipment|utility box|utility boxes|transformers?|outlets?|sockets?|breaker box|breaker panel|electrical panel|meter box|power lines?)\\b",
+        "\\b(transformers?|transformer box|electrical box|utility box|utility boxes|substation|electrical panel|meter box)\\b[^.!?,;]{0,25}?\\b(submerged|underwater|under water|flooded|in the water)\\b",
+        "\\b(agua)\\b[^.!?,;]{0,25}?\\b(caja electrica|transformador|enchufes?|panel|medidor|tablero|cables?)\\b"
+      ]
+    },
+    "injury": {
+      "life_safety": true,
+      "generic": true,
+      "claim_type": "hazard",
+      "describe": "A person is hurt, shocked, electrocuted, unconscious or not breathing.",
+      "terms": ["electrocuted", "electrocution", "got shocked", "was shocked", "been shocked", "electric shock", "shocked by", "got zapped", "was zapped", "unconscious", "passed out", "fainted", "bleeding", "no pulse", "having a heart attack", "seizure*", "not breathing", "can't breathe", "cant breathe", "cannot breathe", "injured", "badly hurt", "burned by", "chest pain*", "electrocutad*", "descarga electrica", "inconsciente", "no respira", "desmayad*", "sangrando", "herid*", "lastimad*", "blese", "electrocut*", "badly burned", "got burned", "severely burned", "is burned", "was burned", "quemadura*", "le cuesta respirar", "no puede respirar", "no puedo respirar"],
+      "regex": ["\\b(man|woman|person|child|kid|boy|girl|someone|somebody|neighbor|neighbour|worker|lineman|driver)\\b(?:(?!\\b(?:said|says|told|thinks|heard|reports?)\\b)[^.!?,;]){0,25}?\\b(collapsed|fell off|is lying|was lying|lying on|laying on|is not moving|isn'?t moving|not moving|is not responding|isn'?t responding|unresponsive)\\b",
+        "\\b(guy|lady|baby|bebe|he|she|mom|mother|dad|father|grandma|grandmother|grandpa|grandfather|husband|wife|son|daughter|patient|victim|elderly)\\b(?:(?!\\b(?:said|says|told|thinks|heard|reports?)\\b)[^.!?;]){0,25}?\\b(is not moving|isn'?t moving|not moving|is not responding|isn'?t responding|not responding|unresponsive|not breathing)\\b(?!\\s+to\\b)",
+        "\\b(workers|people|residents|kids|children|men|women|linemen|drivers|patients|neighbors|neighbours|employees|staff)\\b(?:(?!\\b(?:said|says|told|thinks|heard|reports?)\\b)[^.!?,;]){0,25}?\\b(collapsed|fainted|passed out|are not moving|aren'?t moving|not moving|unresponsive|not breathing)\\b(?!\\s+to\\b)",
+        "\\b(trabajador|hombre|mujer|senor|senora|nino|nina|ninos|ninas|persona|personas|alguien|bebe|abuelo|abuela|vecino|vecina|chofer|conductor|paciente)\\b[^.!?;]{0,40}?\\b(no se mueven?|no responden?|no reacciona\\w*)\\b"],
+      "except": ["no one was injured", "no one injured", "nobody was injured", "nobody injured", "no one was hurt", "nobody was hurt", "sin heridos", "no hay heridos", "ningun herido"]
+    },
+    "pole_broken": {
+      "life_safety": false,
+      "claim_type": "damage",
+      "describe": "A utility pole is broken, snapped, leaning or knocked down.",
+      "terms": ["pole down", "poles down", "pole broken", "poles broken", "broken pole*", "pole snapped", "poles snapped", "snapped pole*", "pole fell", "pole is leaning", "leaning pole*", "pole knocked down", "downed pole*", "pole on the ground", "poste caido", "postes caidos", "poste roto", "postes rotos", "poste partido", "poste inclinado", "poste tumbado", "se cayo el poste", "poto tonbe"],
+      "regex": [
+        "\\b(poles?)\\b[^.!?,;]{0,40}?\\b(broken|broke|snapped|down|cracked|split|leaning|fell|fallen|toppled|knocked over|knocked down)\\b",
+        "\\b(broken|snapped|downed|leaning|cracked|fallen|toppled)\\b[^.!?,;]{0,12}?\\b(poles?)\\b",
+        "\\b(took out|knocked out|knocked down|knocked over|took down|blew down|blew over|hit|struck)\\b[^.!?,;]{0,15}?\\b(poles?)\\b",
+        "\\b(poste|postes)\\b[^.!?,;]{0,15}?\\b(caido|caidos|roto|rotos|partido|partidos|tumbado|inclinado|quebrado|en el suelo)\\b",
+        "\\b(se partio|se cayo|se quebro|se rompio|tumbo|derribo)\\b[^.!?,;]{0,12}?\\b(poste|postes)\\b"
+      ]
+    },
+    "transformer_failure": {
+      "life_safety": false,
+      "claim_type": "damage",
+      "describe": "A transformer blew, exploded, is sparking, leaking oil or made a loud bang.",
+      "terms": ["transformer blew", "transformer exploded", "transformer explosion", "blown transformer*", "transformer popped", "transformer is sparking", "transformer sparking", "transformer leaking", "transformer failure", "transformer failed", "loud bang", "loud boom", "loud pop", "big boom", "huge bang", "green flash", "blue flash", "destello verde", "explosion fuerte", "exploto el transformador", "transformador exploto", "transformador quemado", "transformador danado", "transformador botando aceite", "transfo eksploze"],
+      "regex": [
+        "\\b(transformers?)\\b[^.!?,;]{0,50}?\\b(blew|blown|exploded|exploding|popped|sparking|sparked|leaking|failed|burned|burnt|smoking|humming|buzzing|arcing|toast|fried|cooked)\\b",
+        "\\b(explosion|bang|boom|pop|pops)\\b[^.!?,;]{0,25}?\\b(transformers?)\\b",
+        "\\b(blew|blown|exploded|popped)\\b[^.!?,;]{0,12}?\\b(transformers?)\\b",
+        "\\b(transformador|transformadores)\\b[^.!?,;]{0,25}?\\b(exploto|explotaron|quemado|quemo|danado|chispeando|trono|revento|botando aceite|hizo un ruido|ruido fuerte)\\b"
+      ]
+    },
+    "tree_on_line": {
+      "life_safety": false,
+      "claim_type": "damage",
+      "describe": "A tree or large branch has fallen on, or is leaning on, power lines.",
+      "terms": ["tree on line*", "tree on the line*", "tree on power line*", "tree on the power line*", "tree on wire*", "tree on the wire*", "branch on line*", "branch on the line*", "branch on the wire*", "limb on line*", "limb on the line*", "limb on the wire*", "tree leaning on", "tree took down the line*", "arbol sobre el cable", "arbol sobre los cables", "arbol sobre la linea", "arbol cayo sobre", "arbol caido sobre", "rama sobre el cable", "rama sobre los cables", "rama en el cable", "pyebwa sou fil"],
+      "regex": [
+        "\\b(trees?|branch|branches|limbs?|oak|oaks|palm|palms|trunk)\\b[^.!?,;]{0,35}?\\b(on|onto|into|across|over|against|took|pulled|brought)\\b[^.!?,;]{0,20}?\\b(lines?|wires?|cables?|powerlines?|primary|conductors?|service drop)\\b",
+        "\\b(arbol|arboles|rama|ramas|palma|palmera)\\b[^.!?,;]{0,30}?\\b(sobre|encima de|encima del|en|contra)\\b[^.!?,;]{0,12}?\\b(cable|cables|linea|lineas|tendido|alambre|alambres)\\b"
+      ]
+    },
+    "flooding": {
+      "life_safety": false,
+      "claim_type": "hazard",
+      "describe": "Flooding, storm surge or rising water in streets, homes or around equipment.",
+      "terms": ["flood", "floods", "flooding", "flooded", "storm surge", "water rising", "rising water", "underwater", "under water", "water in the street*", "water in my house", "knee deep water", "waist deep water", "standing water", "is a river", "inundacion*", "inundad*", "marejada", "agua subiendo", "se esta inundando", "bajo el agua", "inondasyon", "dlo monte"]
+    },
+    "outage": {
+      "life_safety": false,
+      "claim_type": "outage",
+      "if_negated": "restored",
+      "describe": "The electricity is out: a power outage or blackout, no power, the lights are out.",
+      "terms": ["power out", "power is out", "power's out", "powers out", "power went out", "power has been out", "power been out", "power still out", "power outage*", "outage*", "no power", "without power", "lost power", "lose power", "losing power", "don't have power", "dont have power", "do not have power", "have no power", "has no power", "got no power", "no electricity", "without electricity", "electricity is out", "electricity went out", "lights out", "lights are out", "lights went out", "no lights", "blackout*", "black out", "in the dark", "power off", "power is off", "power cut*", "power failure*", "went dark", "all dark", "then dark", "now dark", "pitch black", "pitch dark", "still out", "still dark", "nopower", "poweroutage", "power died", "lost electric", "lost electricity", "w/o power", "w/o electricity", "w/o lights", "a oscuras", "sin luz", "sin electricidad", "sin energia", "sin corriente", "no hay luz", "no tenemos luz", "no tengo luz", "no hay electricidad", "no hay corriente", "se fue la luz", "se nos fue la luz", "apagon", "apagones", "corte de luz", "cortes de luz", "corte de energia", "pa gen kouran", "pa gen limye", "kouran koupe", "blakawout"],
+      "regex": [
+        "\\b(power|electricity|lights?|electric|current)\\b[^.!?,;]{0,20}?\\b(out|off|gone|dead|died|down)\\b",
+        "\\b(power|electricity|lights?)\\b[^.!?,;]{0,12}?\\b(is not|are not|isn'?t|aren'?t|still not)\\s+on\\b",
+        "\\b(nobody|no one|none of us|neither of us)\\b[^.!?,;]{0,15}?\\b(has|have|had|got)\\s+(any\\s+)?(power|electricity|lights)\\b",
+        "\\b(block|street|st|neighborhood|neighbourhood|house|building|area|town|city|county|side|everything|everyone|everybody)\\b[^.!?,;]{0,10}?\\b(is|are|went|gone|still|sits)\\s+(dark|black)\\b",
+        "\\b(all|half|most|rest|part) of\\b[^.!?,;]{0,30}?\\b(is|are|went|still)\\s+dark\\b",
+        "\\b(whole|entire|all the)\\s+(street|block|neighborhood|neighbourhood|town|city|area|building)\\s+(is\\s+|went\\s+|still\\s+)?(dark|black|out)\\b",
+        "\\b(homes|houses|customers|blocks|streets)\\s+(dark|in the dark|without power)\\b"
+      ]
+    }
+  },
+
+  "not_danger": {
+    "_about": "Everyday wording that only looks like a danger to people: blanked before the hazard terms and the life-safety danger words (core.safety, which every tool shares) are searched, so 'traffic is not moving' is not an injury and 'calling for help with the cleanup' is not a rescue. Every hazard's own except phrases are blanked before the danger words as well. Keep these narrow: a wrong blank hides a person in danger, so a thing that is not moving or responding is blanked only when it opens a clause ('a lineman from the utility is unresponsive' stays an injury), and help is blanked only with a chore. Write the regexes lower-case and without accents.",
+    "terms": [],
+    "regex": [
+      "(?:^|(?<=[.!?;,:])|\\b(?:and|but|so|or|that|y|o|pero|que)\\b)\\s*(?:(?:the|my|our|their|this|that|el|la|los|las|mi|nuestra?)\\s+)?(?:traffic|cars|line|queue|nothing|app|website|site|page|phones?|hotline|call center|power company|company|utility|trafico|carros|autos|fila|cola|nada|pagina|@\\w+)\\s+(?:(?:is|are|was|were|still|esta|estan|sigue|siguen)\\s+){0,2}(?:not moving|not responding|unresponsive|no se mueven?|no responde)\\b",
+      "\\bcall(?:s|ed|ing)?\\s+for\\s+help\\s+with\\s+(?:the\\s+|our\\s+|my\\s+|some\\s+|a\\s+)?(?:clean\\s?-?\\s?up|debris|trees?|branches|limbs|yard\\s*work|yard|tarps?|sandbags|roof|paperwork|claims?|forms?|insurance|the move|moving)\\b"
+    ]
+  },
+
+  "at_risk": {
+    "_about": "When sig_life_safety may be false. A text whose hazard and claim terms are not life safety is written false only when nothing in it points at a person who may be in danger; otherwise it is unknown (held, never dismissed). Two things make it unknown: a word of 'states' anywhere in the text (a body in trouble, a dependence on care or power, age; written for folded text, lower-case and without accents), or a word of 'people' in a clause (split at punctuation, and, but, y, pero ...) that no hazard, claim-type or all-clear term explains: 'outage on Pine St since noon and grandpa wont wake up'. A person in a clause the terms read ('my mom has no power') stays false, and so does a person who is only a source ('my neighbor says ...', 'according to my son'), an owner ('my mom's house') or said to be fine ('the kids are fine'). This section applies to every pack: a pack without one uses this one. Keep 'people' to words for individuals: not residents or customers, which official notices use, nor neighbors, which outage reports use for the area ('my neighbors too').",
+    "people": ["man", "men", "woman", "women", "guy", "lady", "boy", "girl", "kid", "kids", "child", "children", "baby", "babies", "newborn*", "infant*", "toddler*", "son", "sons", "daughter*", "mom", "moms", "mommy", "mum", "mother", "mothers", "dad", "dads", "daddy", "father", "fathers", "grandma*", "grandpa*", "grandmother*", "grandfather*", "granny", "nana", "grandson*", "granddaughter*", "grandparent*", "parents", "wife", "wives", "husband", "husbands", "brother", "brothers", "sister", "sisters", "uncle", "uncles", "aunt", "aunts", "auntie", "cousin", "cousins", "nephew", "nephews", "niece", "nieces", "roommate", "roommates", "guys", "ladies", "boys", "girls", "elderly", "senior", "seniors", "patient", "patients", "person", "someone", "somebody", "he", "she", "him", "his", "her", "i", "im", "me", "we", "us", "hombre", "mujer", "senor", "senora", "nino", "nina", "ninos", "ninas", "bebe", "bebes", "hijo", "hija", "hijos", "hijas", "mama", "papa", "madre", "padre", "abuelo", "abuela", "abuelos", "abuelita", "abuelito", "esposo", "esposa", "hermano", "hermana", "tio", "tia", "primo", "prima", "anciano", "anciana", "ancianos", "persona", "alguien", "paciente", "ella", "homem", "mulher", "crianca", "criancas", "filho", "filha", "mae", "pai", "avo", "avos", "idoso", "idosa", "pessoa", "alguem", "ele", "timoun", "manman", "granmoun", "grann", "pitit"],
+    "sources": ["think", "thinks", "believe", "guess", "hear", "see", "notice", "know", "wonder", "hope", "live", "lives", "living", "stay", "staying", "work", "works", "rent", "own", "says", "said", "say", "told", "tells", "tell", "heard", "hears", "thinks", "thought", "posted", "posts", "texted", "texts", "called", "calls", "reported", "reports", "mentioned", "asked", "asks", "saw", "sees", "noticed", "confirmed", "claims", "claimed", "wrote", "shared", "sent", "dice", "dijo", "dicen", "conto", "cuenta", "escucho", "vio", "llamo", "pregunto", "publico", "diz", "disse"],
+    "source_before": ["according to", "heard from", "told by", "per", "via", "segun", "de acuerdo con", "me dijo", "me dice"],
+    "owned": ["place", "house", "apartment", "apt", "building", "street", "block", "unit", "condo", "trailer", "yard", "casa", "kay"],
+    "calm": ["fine", "ok", "okay", "safe", "alright", "all right", "good", "well", "bored", "asleep", "sleeping", "playing", "bien", "tranquilo", "tranquila", "jugando", "durmiendo"],
+    "states": {
+      "terms": ["wont wake", "won't wake", "wouldnt wake", "wouldn't wake", "cant wake", "can't wake", "cannot wake", "not waking", "isnt waking", "isn't waking", "unable to wake", "breathing", "breathe", "breath", "gasping", "choking", "wheezing", "faint*", "dizzy", "collapsed", "shivering", "freezing", "hypotherm*", "frostbite", "heatstroke", "heat stroke", "heat exhaustion", "overheating", "dehydrat*", "sick", "fever*", "vomit*", "throwing up", "threw up", "send help", "need help", "needs help", "please help", "help me", "help us", "ayuda", "auxilio", "socorro", "seizure*", "asthma*", "unconscious", "stroke", "heart attack", "in pain", "chest pain", "screaming", "wheelchair*", "bedridden", "bed ridden", "bedbound", "bed bound", "hospice", "disabled", "handicapped", "special needs", "paralyz*", "pregnant", "in labor", "in labour", "contractions", "premature", "alone", "by myself", "by herself", "by himself", "ventil*", "respir*", "oxyg*", "oxij*", "dialy*", "insulin*", "meds", "medication*", "medicine*", "cpap", "nebul*", "no despierta", "no se despierta", "respira*", "ahog*", "marea*", "desmay*", "temblando", "congelando", "congelandose", "fiebre", "vomit*", "enferm*", "silla de ruedas", "encamad*", "embarazada", "de parto", "medicament*", "medicina*", "insulina", "oxigeno", "dialisis", "dolor", "gritando", "desmai*", "febre", "doente", "cadeira de rodas", "gravida", "remedio*", "malad", "ansent"],
+      "regex": ["\\b(?:[6-9]\\d|1[01]\\d)\\s*(?:-\\s*)?(?:years?|yrs?|y/?o|anos|ans)\\b", "\\b(?:i'?m|i am|she'?s|he'?s|she is|he is|tengo|tiene)\\s+(?:[6-9]\\d|1[01]\\d)\\b"],
+      "except": ["stroke of", "sick of", "sick and tired", "sick to death", "freezing rain", "freezing temperatures", "freezer", "breath of fresh air", "take a breath", "catch my breath", "holding my breath", "hold my breath", "breathe easy"]
+    }
+  },
+
+  "claim_types": {
+    "_about": "Cue phrases for sig_claim_type (outage | restored | damage | hazard | etr | price | shutdown | other). Hazards above add their own claim_type. if_negated: the type a negated cue becomes ('power is NOT back' is typed outage), so for outage and restored sig_claim_type is always the net reading; a negated cue of any other type keeps its type and sig_negated says the text denies it. not_yet: words before a cue that mean it has not happened (still waiting for power to be restored); they count as a negation for this type only.",
+    "etr": {
+      "terms": ["etr", "estimated restoration", "estimated time of restoration", "restoration time*", "restoration estimate*", "restoration expected", "expected restoration", "when will power", "when will the power", "when will we get power", "how long until", "any eta", "eta on power", "tiempo estimado", "hora estimada", "se restablecera", "sera restablecid*", "volvera la luz", "regresara la luz", "cuando vuelve la luz", "cuando regresa la luz", "cuando llega la luz", "cuando van a poner la luz"],
+      "regex": [
+        "\\b(will|should|expect to|expects to|expected to|estimated to|going to|gonna)\\b[^.!?]{0,25}?\\b(be\\s+)?(restored|back|reconnected|re-?energized)\\b",
+        "\\b(restor\\w+|back(\\s+on|\\s+up)?)\\s+(by|within|in)\\s+(about\\s+|the next\\s+|the\\s+)?(\\d|an?\\s|one|two|three|four|five|six|noon|midnight|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of)",
+        "\\b(expects?|expected|estimates?|estimated|anticipates?|plans?|hopes?|aims?)\\b[^.!?]{0,20}?\\b(restor\\w+|power back|back on|service back)\\b",
+        "\\b(restor\\w+)\\b[^.!?,;]{0,30}?\\b(by|within|before)\\s+(about\\s+|the\\s+)?(\\d|noon|midnight|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of)",
+        "\\b(gets?|getting|will get|to get)\\b[^.!?,;]{0,20}?\\b(power|electricity|lights|service)\\s+back\\s+(at|by|around|before|in)\\s+(about\\s+)?(\\d|noon|midnight|tonight|tomorrow)",
+        "\\b(luz|electricidad|energia|servicio)\\b[^.!?,;]{0,12}?\\b(vuelve|regresa|volvera|regresara|llegara)\\b",
+        "\\b(power|electricity|lights?|service)\\s+(back|back on|back up)\\b[^.!?;]{0,30}?\\b(by|before|around|until)\\s+(about\\s+)?(\\d|noon|midnight|tonight|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of)"
+      ]
+    },
+    "shutdown": {
+      "terms": ["planned outage*", "planned shutoff*", "planned shut off*", "scheduled outage*", "rolling blackout*", "rolling outage*", "public safety power shutoff*", "psps", "load shed*", "load shedding", "shut off power", "shut off the power", "shutting off power", "shutting off the power", "shut down the grid", "shutting down the grid", "cut power to", "cutting power to", "cut the power to", "turn off power to", "turn off the power to", "turning off power", "turning off the power", "de-energiz*", "deenergiz*", "grid shutdown", "corte programado", "cortes programados", "apagon programado", "apagones programados", "van a cortar la luz", "cortaran la luz", "van a quitar la luz", "suspension del servicio", "suspenderan el servicio", "racionamiento", "shutdown*", "shutoff*", "multi day shutdown*", "multi-day shutdown*", "cut everyone off", "cutting everyone off", "cut us off", "cutting us off", "disconnection", "disconnection notice*", "will be disconnected", "be disconnected", "disconnect your service", "disconnect your power", "remove your meter", "removing your meter", "desconexion", "sera desconectado", "van a desconectar"],
+      "regex": [
+        "\\b(shut|shutting|cut|cutting|turn|turning)\\b[^.!?,;]{0,12}?\\b(off|down)\\b[^.!?,;]{0,15}?\\b(power|electricity|grid|everyone|customers|service)\\b",
+        "\\b(power|electricity|service)\\b[^.!?,;]{0,25}?\\b(will be|to be|is being|going to be|gonna be)\\s+(shut|cut|turned|switched)\\s+(off|down)\\b",
+        "\\b(shut|shutting|cut|cutting|turning)\\s+(us|everyone|everybody|customers|people|them)\\s+off\\b",
+        "\\b(van a|va a|iran a)\\s+(cortar|quitar|suspender)\\b[^.!?,;]{0,10}?\\b(luz|electricidad|energia|servicio)\\b"
+      ]
+    },
+    "price": {
+      "terms": ["price gouging", "gouging", "overcharg*", "price hike*", "rate hike*", "rate increase*", "surcharge*", "reconnection fee*", "reconnect fee*", "restoration fee*", "pay to restore", "pay to reconnect", "pay a fee", "per gallon", "charging double", "charging triple", "gift card*", "prepaid card*", "payment app", "non payment", "nonpayment", "unpaid", "past due", "tarjeta de regalo", "tarjeta prepagada", "especulacion", "sobreprecio*", "cobrando", "aumento de tarifa*", "cuota de reconexion", "cobro de reconexion", "raising prices", "raise prices", "raising rates", "raise rates", "price increase*", "rate change*", "subir las tarifas", "suben las tarifas", "subiran las tarifas"],
+      "regex": ["\\b(rates?|bills?|prices?|tarifas?|precios?)\\b[^.!?,;]{0,15}?\\b(jump|jumps|jumped|double|doubled|triple|tripled|increase|increased|hike|hiked|rise|rising|going up|go up|went up|subir|suben|subiran|aumentan)\\b", "\\baumento de\\s+\\d", "\\bcharg\\w+\\s+\\$?\\d", "\\$\\s?\\d[\\d,.]*\\s*(fee|charge|deposit|per|a|each|for|credit|relief|rebate|refund|surcharge|penalty)\\b", "\\b(for|pay|paying|only|just)\\s+\\$\\s?\\d", "\\b\\d[\\d,.]*\\s*(dollars|bucks|dolares|pesos)\\b"]
+    },
+    "damage": {
+      "terms": ["destroyed", "damaged", "damage", "collapsed", "exploded", "explosion*", "blew up", "blown up", "knocked down", "knocked over", "snapped", "ripped down", "torn down", "wiped out", "leveled", "crushed", "everything down", "everything is down", "destruid*", "danad*", "dano", "danos", "colapso", "colapsad*", "exploto", "derribad*", "tumbad*", "arrancad*", "kraze"]
+    },
+    "restored": {
+      "if_negated": "outage",
+      "not_yet": ["waiting for", "waiting on", "wait for", "when will", "when is", "until", "till", "hoping", "hope", "once", "if", "as soon as", "any word on", "any update on", "esperando", "cuando", "hasta que", "ojala", "apenas"],
+      "terms": ["power restored", "restored power", "power has been restored", "power was restored", "power is restored", "service restored", "service has been restored", "has been restored", "have been restored", "been restored", "was restored", "is restored", "fully restored", "back online", "back up and running", "we have power", "we got power", "i have power", "have power again", "got power back", "got our power back", "power came back", "lights came back", "re-energized", "reenergized", "energized again", "restablecid*", "se restablecio", "ya hay luz", "ya tenemos luz", "ya llego la luz", "ya volvio la luz", "ya regreso la luz", "volvio la luz", "regreso la luz", "llego la luz", "tenemos luz", "kouran tounen", "kouran an tounen"],
+      "regex": [
+        "\\b(power|electricity|lights?|service|electric)\\b[^.!?,;]{0,25}?\\b(back|restored|on again)\\b",
+        "\\b(power|electricity|lights?)\\b[^.!?,;]{0,12}?\\b(is|are|came|comes|coming)\\s+(back\\s+)?on\\b",
+        "\\b(volvio|regreso|llego|vuelto|regresado|llegado|vuelve|regresa|vino)\\b[^.!?,;]{0,10}?\\b(la luz|la electricidad|la corriente|la energia|el servicio)\\b",
+        "\\b(la luz|la electricidad|la corriente|la energia|el servicio)\\b[^.!?,;]{0,12}?\\b(volvio|regreso|llego|ha vuelto|ha regresado|ha llegado)\\b"
+      ]
+    },
+    "outage": {"terms": []}
+  },
+
+  "claim_type_order": ["etr", "shutdown", "price", "hazard", "damage", "restored", "outage"],
+  "_claim_type_order_about": "When several claim types match, the first in this list wins. Two rules come first and cannot be changed here: a type the text asserts beats one it denies, and an asserted life-safety hazard is always typed hazard.",
+
+  "negation": {
+    "_about": "A cue is negated when one of 'before' appears within window_words words in front of it in the same clause, or one of 'after' follows it. When one of 'carry' stands in that window the search reaches twice as far back, so a negation covers both halves of 'no shutdown or rate change'. 'ignore' phrases look like negation but are not. A sentence that opens with one of 'next_sentence' denies the cues of the sentence just before it ('SUB04 exploded. We have no reports of this.'), when the phrase is the whole statement: 'It is false that crews came' or 'This is false?' denies nothing before it. A denial never clears life safety: it only tells which side a text takes. A text that names no hazard or claim type and holds one of 'after' or 'alone' is itself a denial (the CEO video is FAKE, ya lo desmintio): sig_negated, side -1. 'alone' phrases never negate a named cue.",
+    "window_words": 4,
+    "carry": ["or", "nor", "ni"],
+    "before": ["not", "no", "never", "none", "without", "cannot", "isn't", "isnt", "aren't", "arent", "wasn't", "wasnt", "weren't", "werent", "won't", "wont", "don't", "dont", "doesn't", "doesnt", "didn't", "didnt", "can't", "cant", "hasn't", "hasnt", "haven't", "havent", "hadn't", "hadnt", "ain't", "aint", "couldn't", "wouldn't", "shouldn't", "nobody", "no one", "nothing", "neither", "nor", "fake", "hoax", "false report of", "false reports of", "false alarm", "nunca", "sin", "ni", "nadie", "ningun", "ninguna", "ninguno", "tampoco", "jamas", "es falso que", "no es cierto que", "es mentira que", "pa", "poko", "okenn", "negative for", "tested negative", "tests negative", "test negative", "free of", "free from", "no trace of", "no traces of", "negativo para", "negativa para", "negativos para", "libre de", "libres de", "sin rastro de", "sin rastros de"],
+    "after": ["is false", "is fake", "is a fake", "is not real", "isn't real", "is not true", "isn't true", "is untrue", "is a hoax", "is a rumor", "is just a rumor", "was debunked", "has been debunked", "never happened", "did not happen", "didn't happen", "es falso", "es mentira", "no es cierto", "no es verdad", "es un rumor", "es un bulo", "fue desmentido", "nunca paso", "pa vre", "are false", "are fake", "are not true", "aren't true", "are untrue", "are a hoax", "are rumors", "are just rumors", "is inaccurate", "are inaccurate", "is not accurate", "are not accurate", "son falsos", "son falsas", "son rumores", "no son ciertos", "no son ciertas"], "alone": ["ya lo desmintio", "ya lo desmintieron", "lo desmintio", "lo desmintieron", "fue desmentida", "ha sido desmentido", "ha sido desmentida", "already denied it", "has denied it", "have denied it", "denied it", "has been denied", "is misinformation", "es desinformacion"],
+    "next_sentence": ["this is false", "that is false", "it is false", "this is not true", "that is not true", "it is not true", "this isn't true", "that isn't true", "it isn't true", "this is untrue", "this is fake", "that is fake", "this is a hoax", "that is a hoax", "this is a rumor", "that is a rumor", "this is just a rumor", "this is misinformation", "this never happened", "that never happened", "this did not happen", "this didn't happen", "not true", "we have no reports of this", "we have no reports of that", "we have no report of this", "we have no record of this", "there are no reports of this", "there is no truth to this", "there is no truth to that", "esto es falso", "eso es falso", "es falso", "no es cierto", "no es verdad", "es mentira", "esto es un rumor", "es un rumor", "no tenemos reportes de esto", "no tenemos informes de esto"],
+    "ignore": ["not only", "not just", "no doubt", "no joke", "no kidding", "not gonna lie", "no lie", "no cap", "can't believe", "cant believe", "cannot believe", "no wonder", "not sure", "no solo", "no solamente", "sin duda"]
+  },
+
+  "urgency": {
+    "_about": "sig_urgency = 1 - product over cue kinds of (1 - weight)^count, each count capped at 3. So one high-level word gives its weight, and independent cues stack towards 1. life_safety is added when the text has a life-safety hazard; exclamation counts '!' marks; all_caps applies when most letters are capitals.",
+    "life_safety": 0.6,
+    "exclamation": 0.1,
+    "all_caps": 0.2,
+    "levels": {
+      "high": {"weight": 0.6, "except": ["for your help", "for the help", "for all your help", "for all the help", "for helping", "help line", "help desk"], "terms": ["help", "emergency", "urgent", "urgently", "immediately", "asap", "sos", "911", "hurry", "going to die", "will die", "life threatening", "life-threatening", "ayuda", "auxilio", "socorro", "urgente", "emergencia", "de inmediato", "inmediatamente", "ahora mismo", "anmwe", "ijans"]},
+      "medium": {"weight": 0.3, "terms": ["please", "need", "needs", "dangerous", "danger", "scared", "afraid", "kids", "children", "baby", "elderly", "disabled", "worried", "peligro", "peligroso", "peligrosa", "por favor", "rapido", "ninos", "bebe", "ancian*", "necesito", "necesitamos", "tanpri", "danje"]}
+    }
+  },
+
+  "certainty": {
+    "_about": "sig_certainty starts at base. Each hedge multiplies it by (1 - hedge); each booster then closes the gap to 1 by 'boost'. Counts are capped at 3. A question mark counts as one hedge when question_mark is true. A negated booster (not confirmed) does not count.",
+    "base": 0.6,
+    "hedge": 0.35,
+    "boost": 0.5,
+    "question_mark": true,
+    "hedges": ["maybe", "might", "perhaps", "possibly", "probably", "i think", "i guess", "not sure", "unsure", "apparently", "supposedly", "allegedly", "rumor*", "rumour*", "unconfirmed", "could be", "looks like", "seems", "sounds like", "anyone know", "is it true", "quizas", "quiza", "tal vez", "creo que", "parece", "supuestamente", "al parecer", "no estoy segur*", "sera que", "sin confirmar", "petet", "sanble"],
+    "boosters": ["confirmed", "confirms", "can confirm", "i saw", "i see", "i can see", "saw it", "witnessed", "definitely", "for sure", "for certain", "i am certain", "i'm certain", "100% sure", "verified", "on scene", "on site", "photo attached", "confirmad*", "confirmo", "lo vi", "lo estoy viendo", "estoy seguro", "estoy segura", "definitivamente", "verificad*"]
+  },
+
+  "evidentiality": {
+    "_about": "How the author knows. The first kind in 'order' with a matching cue wins; no cue gives unknown. A row whose repost_of column is filled is always repost.",
+    "order": ["repost", "official_quote", "hearsay", "first_hand"],
+    "repost": ["rt @", "repost", "reposting", "reposted", "shared from", "sharing from", "via @", "forwarded", "fwd:", "fw:", "copied from", "copy and paste", "compartido de", "reenviado", "comparto"],
+    "official_quote": ["according to", "officials say", "officials said", "official statement", "the utility says", "the utility said", "utility says", "press release", "statement from", "per the utility", "per the power company", "the county says", "the city says", "authorities say", "authorities said", "spokesperson", "spokesman", "spokeswoman", "segun", "de acuerdo con", "comunicado", "las autoridades", "informo la empresa", "selon"],
+    "hearsay": ["i heard that", "heard that", "heard from", "heard on the", "heard it on", "on the scanner", "i was told", "was told", "someone said", "somebody said", "people are saying", "people say", "they say", "they said", "they're saying", "word is", "rumor*", "rumour*", "supposedly", "allegedly", "apparently", "my neighbor said", "my neighbour said", "my neighbor says", "he says", "she says", "he said", "she said", "a friend told me", "a friend said", "saw on facebook", "saw it on", "on facebook", "on twitter", "on nextdoor", "on whatsapp", "going around", "dicen que", "me dijeron", "me contaron", "escuche que", "oi que", "supuestamente", "al parecer", "anda circulando", "yo di", "mwen tande"],
+    "first_hand": ["i see", "i saw", "i can see", "i am looking at", "i'm looking at", "im looking at", "i just saw", "just saw", "i watched", "i'm watching", "i smell", "i hear", "i heard a", "in front of my", "outside my", "behind my", "next to my", "my house", "my home", "my street", "my block", "my building", "my apartment", "my power", "my lights", "our street", "our power", "our house", "our building", "we have no", "we lost", "we are without", "we're without", "crew on site", "on scene", "on site", "estoy viendo", "acabo de ver", "lo vi", "vi que", "frente a mi casa", "mi casa", "mi calle", "mi cuadra", "mi edificio", "nuestra calle", "estamos sin", "estoy sin", "no tenemos", "no tengo", "lakay mwen", "mwen we"]
+  },
+
+  "asset_ids": {
+    "_about": "Regex families for asset ids written in text. Found ids are upper-cased into sig_asset_ids.",
+    "substation": "SUB\\d+",
+    "feeder": "FDR[\\d-]+",
+    "lateral": "LAT[\\d-]+",
+    "transformer": "TX[\\d-]+"
+  },
+
+  "languages": {
+    "_about": "sig_lang is the language whose marker words occur most in the text (ties go to the earlier one). It needs min_hits marker words, or one in a text of at most short_text_words words, or (min_hits_alone, default 1) one marker word of 3 or more letters when no other language has any; otherwise, and for text that is mostly not in Latin script, sig_lang is other. Only the languages named in 'report' are reported: fr, pt, de and it are listed so that French is not mistaken for Spanish or German for English, and come out as other. Keep words that are distinctive: leave out words several languages share.",
+    "report": ["en", "es", "ht"],
+    "min_hits": 2,
+    "min_hits_alone": 1,
+    "short_text_words": 4,
+    "en": ["the", "is", "are", "was", "were", "and", "of", "to", "in", "on", "at", "for", "with", "this", "that", "there", "here", "my", "our", "we", "you", "they", "it", "has", "have", "had", "will", "been", "out", "down", "off", "back", "power", "from", "by", "not", "still", "just", "near", "please", "help", "when", "what", "who", "i", "its", "be", "but", "all", "so", "now", "over", "if", "after", "says", "an", "or", "street", "asking", "wont", "dont", "cant", "didnt", "doesnt", "isnt", "im", "ive", "since", "your", "us", "any", "some", "hours", "home", "house", "outage", "water", "whole", "neighborhood", "yet", "again", "really"],
+    "es": ["el", "los", "las", "un", "una", "es", "esta", "estan", "estamos", "hay", "de", "del", "en", "y", "que", "por", "para", "con", "sin", "nos", "mi", "su", "al", "lo", "le", "pero", "muy", "ya", "aqui", "luz", "donde", "cuando", "todo", "toda", "desde", "tenemos", "tengo", "calle", "favor", "ayuda", "se", "fue", "como", "mas", "sobre", "esto", "eso"],
+    "ht": ["mwen", "nou", "li", "ki", "nan", "pou", "ak", "gen", "pa", "sa", "yon", "kay", "kote", "kouran", "dlo", "tanpri", "anpil", "lari", "limye", "sou", "ap", "poko", "moun", "ede", "toujou", "isit", "tounen", "koupe", "fil"],
+    "fr": ["le", "les", "des", "du", "une", "est", "et", "dans", "pas", "nous", "vous", "il", "elle", "sur", "avec", "pour", "plus", "tout", "toute", "rue", "courant", "panne", "depuis", "chez", "sont", "ont", "cette", "ici", "au", "aux", "je", "ne", "ce"],
+    "pt": ["nao", "na", "os", "um", "uma", "sem", "rua", "voce", "estao", "com", "foi", "ao", "ja", "tambem", "muito", "ainda", "dos", "das", "pelo", "pela", "meu", "minha", "tem", "sao", "isso", "onde"],
+    "de": ["der", "und", "ist", "nicht", "ein", "eine", "wir", "ich", "auf", "mit", "kein", "keine", "strom", "strasse", "seit", "bei", "den", "dem", "zu", "von", "haben", "sind", "noch", "auch", "ganzen", "liegt", "stromausfall"],
+    "it": ["gli", "che", "non", "per", "sono", "siamo", "della", "delle", "nel", "nella", "corrente", "senza", "anche", "questo", "questa", "tutta", "tutto", "strada", "piu", "ancora", "qui", "ho", "abbiamo", "manca", "caduto"]
+  },
+
+  "all_clear": {
+    "_about": "Phrases that say nothing is wrong. They do not change any sig_ field. assess_stance uses them to tell which side a text takes: a text with one of these and no asserted hazard or problem counts as denying a problem, the same as 'no fire' or 'power is back'.",
+    "terms": ["intact", "undamaged", "unharmed", "no damage", "not damaged", "operating normally", "working normally", "functioning normally", "running normally", "normal operation", "normal voltage", "is fine", "are fine", "is safe", "are safe", "is secure", "all clear", "false alarm", "nothing wrong", "no problem*", "no issues", "in service", "fully operational", "is operational", "intacto", "intacta", "sin danos", "funcionando normalmente", "funciona normalmente", "opera con normalidad", "falsa alarma", "todo normal", "esta bien", "sin novedad"]
+  },
+
+  "typos": {
+    "_about": "When correct is true, a word this pack does not use is read as one of its words if it differs only by doubled letters (linees = lines, cablles = cables), by two swapped neighbouring letters (poewr = power, transformre = transformer), or by one dropped inner letter in a word of eight or more (blacout = blackout) or in a six- or seven-letter word of a life-safety hazard's terms (grond = ground, traped = trapped), because a missed danger costs more than a stray match. Other misspellings are not guessed: add the common ones as terms. A word the pack itself uses is never corrected. 'never' lists real words that must not be read as a pack word (fries is not fires, tapped is not trapped, diver is not driver). 'map' corrects short misspellings no rule reaches (nto = not). A four-letter word missing one inner letter of a five-letter pack word (wter = water) is read so only when a whole phrase then matches ('no wter', 'tap wter unsafe'); the four-letter English words of that kind are listed in 'never'. Two words split one letter off ('no sal eagua') are rejoined when both results are pack words (no sale agua). One changed letter ('grownd') is read as a life-safety word only when the whole life-safety phrase then matches ('a wire is on the grownd'); a single word alone is never read that way (tripped is not trapped). Three more rules: in a pack word of ten letters or more one changed letter is read as it (electricuted = electrocuted, ventilater = ventilator; real words one letter from a long pack word, such as transformed, are listed in 'never'); the stem of a life-safety term with a wildcard is corrected inside a longer word (atrapdo = atrapado, siezures = seizures); two swapped letters in a four-letter word of a life-safety phrase are read only when that phrase then matches (live wrie = live wire). A dropped final g is read back when the result is a pack word (sparkin = sparking). The embedding reads the corrected spelling, so one typo cannot change what a text resembles.",
+    "correct": true,
+    "map": {"nto": "not", "gua": "agua", "powerline": "power line", "powerlines": "power lines", "teh": "the"},
+    "never": ["fries", "liens", "sacred", "pined", "sparing", "lamas", "tapped", "rapped", "sparkly", "founded", "spars", "acing", "beaker", "deice", "diver", "drier", "fling", "inured", "medial", "sells", "socked", "koran", "medio", "cesta", "racing", "peron", "inulin", "tenido", "echado", "andan", "suelos", "acidos", "acidas", "abut", "ball", "beak", "bean", "beer", "bunt", "burt", "bust", "chef", "chid", "clam", "clan", "cold", "core", "cote", "dane", "dill", "dink", "dint", "done", "door", "firs", "fist", "font", "food", "fore", "fred", "fums", "gene", "gill", "gong", "hard", "hart", "head", "heat", "herd", "hied", "hoes", "hops", "hose", "jams", "lego", "lies", "lime", "lina", "mote", "oder", "pace", "pals", "pans", "pant", "pate", "pith", "pols", "pone", "pose", "pres", "rams", "rats", "rots", "seer", "sees", "sell", "sept", "sian", "sick", "sign", "sill", "sine", "slit", "sock", "sore", "spit", "suck", "taps", "tars", "tees", "thee", "tone", "tost", "tuck", "vial", "vine", "want", "wist", "wong", "wren", "droop", "freed", "loose", "polls", "pools", "roots", "hoops", "loots", "palls", "posse", "tonne", "poole", "donne", "odder", "somme", "fromm", "poops", "beebe", "bootee", "serra", "transformed", "dedication", "meditation", "deportment", "extinguished", "extinguishes", "evaluating", "evaluated", "raisin", "toddles", "anticipated", "forestalls"]
+  },
+
+  "times": {
+    "_about": "Clock times and day words in text (6pm, tomorrow) are local. utc_offset_hours is the local offset used to resolve them against the record time, which is UTC: -5 for US Eastern standard time. Durations (in 2 hours, 30 min ago) need no offset. A weekday alone is read as the coming one (today counts); after 'last' or 'since' it is the past one, and a clock time after 'since' is never in the future.",
+    "utc_offset_hours": 0
+  },
+
+  "classify": {
+    "_about": "Texts are compared with each hazard's 'describe' sentence by embedding cosine. The best hazard is accepted only at min_similarity or more and at least min_margin ahead of the runner-up. Where no hazard term matched it names the hazard. Where a term already matched, or the text is typed as one of skip_claim_types (a restoration report is not an outage), only a life-safety hazard is added this way, and only at min_similarity_over_term or more (default: min_similarity). A hazard with embed_needs is named this way only when one of those words occurs in the text.",
+    "min_similarity": 0.66,
+    "min_margin": 0.02,
+    "skip_claim_types": ["restored", "etr", "price", "shutdown"]
+  }
+}

@@ -1,0 +1,292 @@
+{
+ "title": "Cyberattack disguised as a storm",
+ "problem": "During a storm some telemetry is false: a breaker reads open while current still flows, a sensor replays an old window, a burst of meter last-gasps arrives from homes that still have power. Separate real outages from spoofed signals by checking each data layer against the others, before a crew is sent to a fault that does not exist.",
+ "keywords": [
+  "cyberattack",
+  "spoofed",
+  "telemetry",
+  "scada",
+  "breaker",
+  "sensor",
+  "replay",
+  "last gasp",
+  "meters",
+  "fabricated"
+ ],
+ "generate": "spoofed_sensors",
+ "data": [
+  "scada",
+  "meters",
+  "assets",
+  "truth (only for scoring)"
+ ],
+ "params": {
+  "prefix": {
+   "default": "cyber",
+   "meaning": "handle prefix of the tables ('<prefix>.reports', ...)"
+  },
+  "burst_min": {
+   "default": 20,
+   "meaning": "last gasps per feeder in 5 minutes that make a burst"
+  }
+ },
+ "steps": [
+  {
+   "tool": "detect_anomalies",
+   "as": "flags",
+   "needs": [
+    "scada"
+   ],
+   "args": {
+    "data": "{prefix}.scada",
+    "save_as": "{prefix}.scada_flags"
+   },
+   "why": "Find readings that break physics or statistics: replayed windows, stuck values, an open breaker that carries current."
+  },
+  {
+   "tool": "correlate",
+   "as": "corr",
+   "needs": [
+    "scada"
+   ],
+   "args": {
+    "data": "{prefix}.scada",
+    "series_field": "point_id",
+    "value_field": "value",
+    "min_abs": 0.9,
+    "top_k": 6,
+    "save_as": "{prefix}.scada_corr"
+   },
+   "why": "Physics check: a breaker that really opened takes its feeder's current with it (status and amps correlate near 1). An alarmed feeder missing from this list did not."
+  },
+  {
+   "tool": "query_data",
+   "as": "alarms",
+   "needs": [
+    "scada"
+   ],
+   "args": {
+    "data": "{prefix}.scada",
+    "where": "kind == \"status\" and value == 0",
+    "group_by": [
+     "asset_id"
+    ],
+    "agg": {
+     "claim_id": "first:point_id",
+     "text": "first:point_id",
+     "time": "min:time",
+     "last": "max:time",
+     "minutes": "count"
+    },
+    "save_as": "{prefix}.alarms"
+   },
+   "why": "Turn every breaker-open episode into one alarm to be tested: the claim is 'this feeder is out'."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "alarm_check",
+   "needs": [
+    "scada",
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "reports": "$alarms.handle",
+    "reference": "{prefix}.meters",
+    "layer": "meters",
+    "asserts": "out",
+    "assets": "{prefix}.assets",
+    "save_as": "{prefix}.alarm_evidence"
+   },
+   "why": "Ask the smart meters under each feeder: if they still answer, the breaker-open signal is false."
+  },
+  {
+   "tool": "verify_claims",
+   "as": "alarm_verdicts",
+   "needs": [
+    "scada",
+    "meters"
+   ],
+   "args": {
+    "evidence": "$alarm_check.handle",
+    "claims": "$alarms.handle",
+    "prior": 0.5,
+    "decay": false,
+    "save_as": "{prefix}.alarm_verdicts"
+   },
+   "why": "One verdict per alarm with the evidence behind it."
+  },
+  {
+   "tool": "query_data",
+   "as": "gasps",
+   "needs": [
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "data": "{prefix}.meters",
+    "where": "event_type == \"LAST_GASP\"",
+    "join": "{prefix}.assets",
+    "join_on": "asset_id",
+    "group_by": [
+     "feeder_id"
+    ],
+    "time_bucket": "5min",
+    "agg": {
+     "claim_id": "first:event_id",
+     "n": "count",
+     "time": "min:time"
+    },
+    "save_as": "{prefix}.gasp_buckets"
+   },
+   "why": "Count meter last-gasps per feeder per five minutes."
+  },
+  {
+   "tool": "query_data",
+   "as": "bursts",
+   "needs": [
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "data": "$gasps.handle",
+    "where": "n >= {burst_min}",
+    "save_as": "{prefix}.bursts"
+   },
+   "why": "Keep the bursts large enough to mean a whole feeder lost power."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "burst_check",
+   "needs": [
+    "meters",
+    "scada"
+   ],
+   "args": {
+    "reports": "$bursts.handle",
+    "reference": "{prefix}.scada",
+    "layer": "scada",
+    "asserts": "out",
+    "key_field": "feeder_id=asset_id",
+    "save_as": "{prefix}.burst_evidence",
+    "time_field": "time"
+   },
+   "why": "Ask SCADA about each burst: a feeder whose breaker stayed closed did not lose power. Contradicted bursts are candidates for fabrication; check them."
+  },
+  {
+   "tool": "infer_outage",
+   "as": "grid",
+   "needs": [
+    "meters",
+    "assets"
+   ],
+   "args": {
+    "events": "{prefix}.meters",
+    "assets": "{prefix}.assets",
+    "save_as": "{prefix}.outage",
+    "scada": "{prefix}.scada"
+   },
+   "why": "The outage picture from meters, tested against SCADA: a burst on a feeder whose breaker stays closed is not reported out; a meter that answers a later ping is not out."
+  },
+  {
+   "tool": "decide",
+   "as": "actions",
+   "needs": [
+    "scada",
+    "meters"
+   ],
+   "args": {
+    "items": "$alarm_verdicts.handle",
+    "save_as": "{prefix}.alarm_actions"
+   },
+   "why": "Dispatch, hold for one more check, or monitor: chosen by the cost of being wrong either way."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "det_score",
+   "needs": [
+    "scada",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$flags.handle",
+    "truth": "{prefix}.truth"
+   },
+   "why": "Score the anomaly flags against the planted spoofing."
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "alarm_score",
+   "needs": [
+    "scada",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$alarm_verdicts.handle",
+    "truth": "{prefix}.truth",
+    "id_field": "claim_id"
+   },
+   "why": "Score the alarm verdicts: was the spoofed alarm refuted and every real one kept?"
+  },
+  {
+   "tool": "evaluate_predictions",
+   "as": "burst_score",
+   "needs": [
+    "meters",
+    "scada",
+    "truth"
+   ],
+   "args": {
+    "predictions": "$burst_check.handle",
+    "truth": "{prefix}.truth",
+    "id_field": "claim_id",
+    "pred_field": "stance",
+    "label_field": "label",
+    "positive": "spoofed"
+   },
+   "why": "Score the contradicted bursts against the planted fabrication: each burst is scored by its first event, so read tp (bursts confirmed fabricated), not recall over every fabricated event."
+  },
+  {
+   "tool": "compose_brief",
+   "as": "brief",
+   "needs": [
+    "scada"
+   ],
+   "args": {
+    "findings": "$alarm_verdicts.handle",
+    "audience": "operator",
+    "channel": "console",
+    "kind": "update"
+   },
+   "why": "Evidence cards for the control room: what each alarm claims and which data supports or contradicts it."
+  }
+ ],
+ "gates": [
+  "The tools report inconsistent data, never who caused it: attribution is for the security team.",
+  "An operator confirms before any alarm is suppressed or any device is switched.",
+  "A refuted alarm stays visible with its evidence until a person closes it."
+ ],
+ "kpis": {
+  "scada points flagged": "$flags.total",
+  "spoofed points caught (recall)": "$det_score.metrics.recall_truth_rows",
+  "breaker alarms tested": "$alarm_check.total",
+  "alarms contradicted by meters": "$alarm_check.counts.contradicted",
+  "meter bursts contradicted by scada": "$burst_check.counts.contradicted",
+  "fabricated bursts confirmed by scoring": "$burst_score.metrics.tp",
+  "spoofed alarms refuted": "$alarm_score.metrics.tp",
+  "spoofed alarms confirmed by mistake": "$alarm_score.metrics.fn",
+  "real alarms wrongly refuted": "$alarm_score.metrics.fp",
+  "customers out (meters)": "$grid.customers_out"
+ },
+ "headline": [
+  "alarms contradicted by meters",
+  "meter bursts contradicted by scada",
+  "fabricated bursts confirmed by scoring",
+  "real alarms wrongly refuted"
+ ],
+ "board": {
+  "claims": "$alarm_verdicts",
+  "assets": "{prefix}.assets",
+  "outage": "$grid"
+ }
+}

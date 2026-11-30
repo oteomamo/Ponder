@@ -1,0 +1,31 @@
+{
+  "_about": "How far to trust each kind of source before any track record exists. Edit freely: these are assumptions, not measurements. reliability = prior probability a statement from this source type is right; strength = how many observations that prior is worth; authoritative = may by itself justify a 'confirmed' verdict; half_life_min = how fast its evidence goes stale. sensor = a field instrument reading (pressure, chlorine, flow, level) written as evidence; lab = a laboratory sample result; call_center = a call taken by the utility's own call centre; web_form = a report sent through a web or app form; media_check = media-provenance evidence written by check_authenticity (a recycled or altered image bears on the claim it was posted with).",
+  "source_types": {
+    "scada":         {"reliability": 0.97, "strength": 10, "authoritative": true,  "half_life_min": 15},
+    "meters":        {"reliability": 0.97, "strength": 10, "authoritative": true,  "half_life_min": 15},
+    "crew":          {"reliability": 0.95, "strength": 10, "authoritative": true,  "half_life_min": 120},
+    "official":      {"reliability": 0.95, "strength": 10, "authoritative": true,  "half_life_min": 240},
+    "drone":         {"reliability": 0.90, "strength": 10, "authoritative": true,  "half_life_min": 120},
+    "911":           {"reliability": 0.80, "strength": 10, "authoritative": false, "half_life_min": 60},
+    "media":         {"reliability": 0.80, "strength": 10, "authoritative": false, "half_life_min": 120},
+    "customer_call": {"reliability": 0.75, "strength": 10, "authoritative": false, "half_life_min": 60},
+    "weather":       {"reliability": 0.65, "strength": 10, "authoritative": false, "half_life_min": 30},
+    "social":        {"reliability": 0.45, "strength": 10, "authoritative": false, "half_life_min": 60},
+    "unknown":       {"reliability": 0.50, "strength": 10, "authoritative": false, "half_life_min": 60},
+    "sensor":        {"reliability": 0.95, "strength": 10, "authoritative": true,  "half_life_min": 30},
+    "lab":           {"reliability": 0.97, "strength": 10, "authoritative": true,  "half_life_min": 1440},
+    "call_center":   {"reliability": 0.75, "strength": 10, "authoritative": false, "half_life_min": 60},
+    "web_form":      {"reliability": 0.60, "strength": 10, "authoritative": false, "half_life_min": 60},
+    "media_check":   {"reliability": 0.80, "strength": 10, "authoritative": false, "half_life_min": 600}
+  },
+  "claim_priors": {
+    "_about": "Prior probability that a claim of this type is true before any evidence. denial: the prior for a claim whose negated column is true (it denies something: 'power is NOT out', 'the video is fake'), whatever its claim type.",
+    "outage": 0.6, "restored": 0.5, "damage": 0.4, "hazard": 0.5, "etr": 0.3, "price": 0.2, "shutdown": 0.2, "other": 0.5,
+    "denial": 0.5
+  },
+  "bands": {
+    "_about": "Decision bands verify_claims applies to the fused evidence score. Life-safety claims are never auto-dismissed whatever these say. auto_confirm / auto_dismiss: score at which a claim is confirmed / refuted, and only when an authoritative source type agrees. probable / unlikely: the verdict bands in between. min_independent: independent origins needed when no authoritative source has spoken. cap_lr: the most one non-authoritative source type may move the odds of a claim, however many accounts repeat it (8 = eight to one). authoritative_lr: how far an authoritative source type must itself move the odds before it can confirm or refute (2 = doubles or halves them), so a reading that says next to nothing cannot let a crowd decide. reliability_floor: a source rated below this is treated as this; at 0.5 a source no better than a coin flip (social, by the table above) carries no weight until score_sources gives it a track record. Lower it, down to 0.05, only if a bad record should count in reverse.",
+    "auto_confirm": 0.9, "auto_dismiss": 0.1, "probable": 0.7, "unlikely": 0.3, "min_independent": 2,
+    "cap_lr": 8, "authoritative_lr": 2, "reliability_floor": 0.5
+  }
+}

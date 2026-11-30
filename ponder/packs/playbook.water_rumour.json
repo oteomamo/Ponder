@@ -1,0 +1,313 @@
+{
+ "title": "Tap-water rumour after a loss of service",
+ "problem": "After a pumping station lost power, posts say the tap water is unsafe or poisoned while real low-pressure and main-break reports come in. Find what the water utility and the pressure and chlorine sensors actually say, keep real emergencies first, and draft a correction for approval.",
+ "keywords": [
+  "water",
+  "tap",
+  "boil",
+  "notice",
+  "unsafe",
+  "poisoned",
+  "contamination",
+  "rumour",
+  "pressure",
+  "pump"
+ ],
+ "generate": "none",
+ "data": [
+  "reports (report_id, time, source, source_type, text, lat, lon)",
+  "official (statement_id, time, sender, text)",
+  "assets (asset_id, parent_id, kind, lat, lon, service_connections)",
+  "sensors (sensor_id, asset_id, parameter, time, state: one row per reading, keyed to assets by asset_id)"
+ ],
+ "params": {
+  "prefix": {
+   "default": "water",
+   "meaning": "handle prefix of the tables ('<prefix>.reports', ...); load them with load_data(name=...)"
+  },
+  "lexicon": {
+   "default": "water",
+   "meaning": "lexicon pack extract_signals and assess_stance read the reports with"
+  },
+  "policy": {
+   "default": "water",
+   "meaning": "triage policy pack (tiers, crew skills, work minutes)"
+  },
+  "checks": {
+   "default": "water",
+   "meaning": "checks pack decide offers before acting (pressure, chlorine, lab, field)"
+  },
+  "area": {
+   "default": "Brightwater",
+   "meaning": "place named in the public text",
+   "synthetic_only": true
+  },
+  "next_update": {
+   "default": "6 PM",
+   "meaning": "next update time, quoted as given",
+   "synthetic_only": true
+  },
+  "sender": {
+   "default": "Brightwater Water",
+   "meaning": "official source named in the correction",
+   "synthetic_only": true
+  }
+ },
+ "steps": [
+  {
+   "tool": "extract_signals",
+   "as": "sig",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "data": "{prefix}.reports",
+    "lexicon": "{lexicon}",
+    "gazetteer": "{prefix}.assets",
+    "save_as": "{prefix}.signals"
+   },
+   "why": "Read each report with the water lexicon: main break, pressure, no water, contamination (public health), life safety."
+  },
+  {
+   "tool": "cluster_reports",
+   "as": "inc",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "reports": "$sig.handle",
+    "save_as": "{prefix}.claims"
+   },
+   "why": "Collapse copy-paste posts and repeat callers into one claim per incident; denials form their own claims."
+  },
+  {
+   "tool": "resolve_assets",
+   "as": "loc",
+   "passes": "reports",
+   "needs": [
+    "reports",
+    "assets"
+   ],
+   "args": {
+    "reports": "$inc.handle",
+    "assets": "{prefix}.assets",
+    "level": "dma",
+    "save_as": "{prefix}.located"
+   },
+   "why": "Tie each claim to a district metered area, so connections served and the zone above it are known."
+  },
+  {
+   "tool": "assess_stance",
+   "as": "official",
+   "needs": [
+    "reports",
+    "official"
+   ],
+   "args": {
+    "claims": "$loc.handle",
+    "evidence": "{prefix}.official",
+    "lexicon": "{lexicon}",
+    "source_type": "official",
+    "save_as": "{prefix}.evidence"
+   },
+   "why": "Whether a statement of the water utility confirms or rebuts each claim."
+  },
+  {
+   "tool": "assess_stance",
+   "as": "said",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "claims": "$loc.handle",
+    "evidence": "$sig.handle",
+    "lexicon": "{lexicon}",
+    "append_to": "$official.handle"
+   },
+   "why": "What other reports say about each claim; reposts of one rumour are not independent support."
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "pressure",
+   "needs": [
+    "reports",
+    "sensors",
+    "assets"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.sensors",
+    "layer": "pressure",
+    "state_field": "state",
+    "assets": "{prefix}.assets",
+    "likelihoods": {
+     "out": {
+      "LOW_PRESSURE": 10,
+      "PRESSURE_OK": 0.1
+     },
+     "energized": {
+      "PRESSURE_OK": 5,
+      "LOW_PRESSURE": 0.2
+     },
+     "hazard": {
+      "LOW_PRESSURE": 4,
+      "PRESSURE_OK": 0.3
+     },
+     "damage": {
+      "LOW_PRESSURE": 3,
+      "PRESSURE_OK": 0.5
+     },
+     "only": {
+      "parameter": [
+       "pressure_psi"
+      ]
+     },
+     "hazards": [
+      "low_pressure",
+      "no_water",
+      "main_break"
+     ],
+     "witness_field": "sensor_id",
+     "source_type": "sensor"
+    },
+    "append_to": "$official.handle"
+   },
+   "why": "Physical evidence 1: did the pressure sensors in the claim's area, or the zone feeding it, read low?"
+  },
+  {
+   "tool": "crosscheck_reports",
+   "as": "chlorine",
+   "needs": [
+    "reports",
+    "sensors",
+    "assets"
+   ],
+   "args": {
+    "reports": "$loc.handle",
+    "reference": "{prefix}.sensors",
+    "layer": "chlorine",
+    "state_field": "state",
+    "assets": "{prefix}.assets",
+    "likelihoods": {
+     "hazard": {
+      "CHLORINE_OK": 0.2,
+      "CHLORINE_LOW": 5
+     },
+     "only": {
+      "parameter": [
+       "chlorine_mgl"
+      ]
+     },
+     "hazards": [
+      "contamination"
+     ],
+     "witness_field": "sensor_id",
+     "source_type": "sensor"
+    },
+    "append_to": "$official.handle"
+   },
+   "why": "Physical evidence 2: a normal chlorine residual reads against contamination claims, and only against those."
+  },
+  {
+   "tool": "score_sources",
+   "as": "rel",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "sources": "{prefix}.reports",
+    "save_as": "{prefix}.reliability"
+   },
+   "why": "A starting weight per source type (911, crews, callers, social) when there is no track record."
+  },
+  {
+   "tool": "verify_claims",
+   "as": "ver",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "evidence": "$official.handle",
+    "claims": "$loc.handle",
+    "reliability": "$rel.handle",
+    "authoritative": [
+     "sensor"
+    ],
+    "decay": false,
+    "save_as": "{prefix}.verified"
+   },
+   "why": "One evidence score and verdict per claim; life-safety claims are never dismissed and a refuted public-health claim is held for review."
+  },
+  {
+   "tool": "triage",
+   "as": "tri",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "items": "$ver.handle",
+    "policy": "{policy}",
+    "save_as": "{prefix}.tasks"
+   },
+   "why": "Order the work: life safety first, then public-health and water hazards, critical facilities, connections."
+  },
+  {
+   "tool": "decide",
+   "as": "actions",
+   "needs": [
+    "reports"
+   ],
+   "args": {
+    "items": "$ver.handle",
+    "checks": "{checks}",
+    "save_as": "{prefix}.actions"
+   },
+   "why": "Dispatch, check first or rebut publicly, by expected loss; a refuted rumour can be rebutted, a life-safety claim never stood down."
+  },
+  {
+   "tool": "compose_brief",
+   "as": "brief",
+   "needs": [
+    "reports",
+    "official"
+   ],
+   "args": {
+    "findings": "$ver.handle",
+    "audience": "public",
+    "channel": "social",
+    "kind": "correction",
+    "facts": "{prefix}.official",
+    "area": "{area}",
+    "next_update": "{next_update}",
+    "sender": "{sender}"
+   },
+   "why": "Draft the correction: the fact first, the false claim once, the official source. A person approves it before it goes out."
+  }
+ ],
+ "gates": [
+  "A dispatcher approves every crew or tanker move; life-safety reports reach a person whatever their score.",
+  "Only the water utility or health department issues or lifts a boil-water notice; the tools never do.",
+  "A communications officer approves the correction before it is published and signs it with sign_message."
+ ],
+ "kpis": {
+  "reports in": "$sig.total",
+  "distinct claims": "$inc.total",
+  "life-safety claims": "$actions.life_safety",
+  "claims refuted": "$ver.verdicts.refuted",
+  "claims for a person": "$ver.actions.human_review",
+  "rebut publicly": "$actions.rebut",
+  "tasks in tier 0": "$tri.tiers.0",
+  "correction chars": "$brief.chars"
+ },
+ "headline": [
+  "life-safety claims",
+  "claims refuted",
+  "rebut publicly"
+ ],
+ "board": {
+  "claims": "$ver",
+  "assets": "{prefix}.assets",
+  "tasks": "$tri",
+  "area_kind": "dma"
+ }
+}

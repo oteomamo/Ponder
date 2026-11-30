@@ -1,0 +1,251 @@
+{
+ "outages": {
+  "displayFieldName": "region",
+  "fieldAliases": {
+   "OBJECTID": "OBJECTID",
+   "lat": "lat",
+   "lon": "lon",
+   "region": "region",
+   "status": "status",
+   "cause": "cause",
+   "customers": "customers",
+   "off": "off",
+   "etr": "etr",
+   "ticket": "ticket",
+   "outagetype": "outagetype"
+  },
+  "geometryType": "esriGeometryPoint",
+  "spatialReference": {
+   "wkid": 4326,
+   "latestWkid": 4326
+  },
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "type": "esriFieldTypeOID",
+    "alias": "OBJECTID"
+   },
+   {
+    "name": "lat",
+    "type": "esriFieldTypeDouble",
+    "alias": "lat"
+   },
+   {
+    "name": "lon",
+    "type": "esriFieldTypeDouble",
+    "alias": "lon"
+   },
+   {
+    "name": "region",
+    "type": "esriFieldTypeInteger",
+    "alias": "region"
+   },
+   {
+    "name": "status",
+    "type": "esriFieldTypeString",
+    "alias": "status",
+    "length": 8000
+   },
+   {
+    "name": "cause",
+    "type": "esriFieldTypeString",
+    "alias": "cause",
+    "length": 8000
+   },
+   {
+    "name": "customers",
+    "type": "esriFieldTypeInteger",
+    "alias": "customers"
+   },
+   {
+    "name": "off",
+    "type": "esriFieldTypeDate",
+    "alias": "off"
+   },
+   {
+    "name": "etr",
+    "type": "esriFieldTypeDate",
+    "alias": "etr"
+   },
+   {
+    "name": "ticket",
+    "type": "esriFieldTypeInteger",
+    "alias": "ticket"
+   },
+   {
+    "name": "outagetype",
+    "type": "esriFieldTypeString",
+    "alias": "outagetype",
+    "length": 255
+   }
+  ],
+  "features": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "lat": 2035444.08233812,
+     "lon": 525330.020649,
+     "region": 4,
+     "status": "Crew Assigned",
+     "cause": "SIMULATED EXERCISE: Hurricane Kestrel - tree limb on line (outer rain band)",
+     "customers": 35,
+     "off": 1790027957000,
+     "etr": 1790038794000,
+     "ticket": 4809417,
+     "outagetype": "Small"
+    },
+    "geometry": {
+     "x": -84.28756200201,
+     "y": 30.444333167438
+    }
+   }
+  ]
+ },
+ "update": {
+  "displayFieldName": "APS_Banner",
+  "fieldAliases": {
+   "OBJECTID": "OBJECTID",
+   "TIMESTAMP": "TIMESTAMP",
+   "APS_Banner": "APS_Banner",
+   "APS_Message": "APS_Message",
+   "TIMESTAMPINTERVAL": "TIMESTAMPINTERVAL",
+   "APP_MODE": "APP_MODE",
+   "APP_MESSAGE": "APP_MESSAGE",
+   "Ice_Legend": "Ice_Legend",
+   "Significant_Outage_Legend": "Significant_Outage_Legend"
+  },
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "type": "esriFieldTypeOID",
+    "alias": "OBJECTID"
+   },
+   {
+    "name": "TIMESTAMP",
+    "type": "esriFieldTypeDate",
+    "alias": "TIMESTAMP",
+    "length": 8
+   },
+   {
+    "name": "APS_Banner",
+    "type": "esriFieldTypeString",
+    "alias": "APS_Banner",
+    "length": 50
+   },
+   {
+    "name": "APS_Message",
+    "type": "esriFieldTypeString",
+    "alias": "APS_Message",
+    "length": 255
+   },
+   {
+    "name": "TIMESTAMPINTERVAL",
+    "type": "esriFieldTypeSmallInteger",
+    "alias": "TIMESTAMPINTERVAL"
+   },
+   {
+    "name": "APP_MODE",
+    "type": "esriFieldTypeString",
+    "alias": "APP_MODE",
+    "length": 50
+   },
+   {
+    "name": "APP_MESSAGE",
+    "type": "esriFieldTypeString",
+    "alias": "APP_MESSAGE",
+    "length": 50
+   },
+   {
+    "name": "Ice_Legend",
+    "type": "esriFieldTypeString",
+    "alias": "Ice_Legend",
+    "length": 3
+   },
+   {
+    "name": "Significant_Outage_Legend",
+    "type": "esriFieldTypeString",
+    "alias": "Significant_Outage_Legend",
+    "length": 3
+   }
+  ],
+  "features": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "TIMESTAMP": 1790045762000,
+     "APS_Banner": null,
+     "APS_Message": null,
+     "TIMESTAMPINTERVAL": 5,
+     "APP_MODE": null,
+     "APP_MESSAGE": null,
+     "Ice_Legend": null,
+     "Significant_Outage_Legend": null
+    }
+   }
+  ]
+ },
+ "config": {
+  "displayFieldName": "Key",
+  "fieldAliases": {
+   "OBJECTID": "OBJECTID",
+   "Key": "Key",
+   "Value": "Value"
+  },
+  "fields": [
+   {
+    "name": "OBJECTID",
+    "type": "esriFieldTypeOID",
+    "alias": "OBJECTID"
+   },
+   {
+    "name": "Key",
+    "type": "esriFieldTypeString",
+    "alias": "Key",
+    "length": 50
+   },
+   {
+    "name": "Value",
+    "type": "esriFieldTypeString",
+    "alias": "Value",
+    "length": 2000
+   }
+  ],
+  "features": [
+   {
+    "attributes": {
+     "OBJECTID": 1,
+     "Key": "TITLE",
+     "Value": ""
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 2,
+     "Key": "BODY",
+     "Value": ""
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 11,
+     "Key": "FOOTER",
+     "Value": ""
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 12,
+     "Key": "DISMISSIBLE",
+     "Value": ""
+    }
+   },
+   {
+    "attributes": {
+     "OBJECTID": 13,
+     "Key": "MODE",
+     "Value": "normal"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,216 @@
+{
+ "list": [
+  {
+   "draw": 0,
+   "recordsTotal": 163,
+   "recordsFiltered": 2,
+   "data": [
+    {
+     "DT_RowId": "962318",
+     "tooltipUrl": "/tooltip/Incidents/962318?lang=%7Blang%7D&noCss=true",
+     "id": 962318,
+     "type": "Incidents",
+     "layerName": "Incidents",
+     "roadwayName": "S Monroe St",
+     "description": "SIMULATED EXERCISE: Crash in Leon County on S Monroe St North, at E Gaines St. Right lane blocked. Last updated at 10:51 PM.",
+     "sourceId": "1962318",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "2978",
+     "startDate": "9/21/26, 10:33 PM",
+     "endDate": null,
+     "lastUpdated": "9/21/26, 10:51 PM",
+     "isFullClosure": false,
+     "severity": "Minor",
+     "direction": "Northbound",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "Right lane blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    },
+    {
+     "DT_RowId": "937951",
+     "tooltipUrl": "/tooltip/Construction/937951?lang=%7Blang%7D&noCss=true",
+     "id": 937951,
+     "type": "Construction Zones",
+     "layerName": "Construction",
+     "roadwayName": "W Tennessee St",
+     "description": "SIMULATED EXERCISE: Planned construction in Leon County on W Tennessee St East, at N Copeland St. Planned utility work, daytime only. Right lane blocked. Last updated at 07:55 PM.",
+     "sourceId": "1937951",
+     "source": "DIVAS - District 3-CHP",
+     "comment": null,
+     "eventSubType": "95",
+     "startDate": "9/10/26, 8:00 AM",
+     "endDate": null,
+     "lastUpdated": "9/21/26, 7:55 PM",
+     "isFullClosure": false,
+     "severity": "Minor",
+     "direction": "Eastbound",
+     "locationDescription": null,
+     "detourDescription": null,
+     "laneDescription": "Right lane blocked",
+     "recurrenceDescription": null,
+     "widthRestriction": null,
+     "heightRestriction": null,
+     "heightUnderRestriction": null,
+     "lengthRestriction": null,
+     "weightRestriction": null,
+     "majorEvent": null,
+     "county": "Leon",
+     "dotDistrict": "District 3 Jax",
+     "region": "Panhandle",
+     "state": "Florida",
+     "country": "United States",
+     "showOnMap": true,
+     "cameraIds": "",
+     "cameras": []
+    }
+   ]
+  }
+ ],
+ "details": {
+  "962318": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 962318,
+   "sourceId": "1962318",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Crash in Leon County on S Monroe St North, at E Gaines St. Right lane blocked. Last updated at 10:51 PM.",
+   "atisType": "accidentsAndIncidents",
+   "eventType": "Crash",
+   "eventSubType": "2978",
+   "roadway": "S Monroe St",
+   "startDate": "2026-09-22T02:33:26+00:00",
+   "lastUpdated": "2026-09-22T02:51:38+00:00",
+   "isFullClosure": false,
+   "severity": "minor",
+   "language": "en",
+   "linkIds": "",
+   "direction": "n",
+   "latitude": 30.437294,
+   "longitude": -84.280703,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.280703 30.437294)"
+    }
+   },
+   "polyline": "axwxDjalaOQ?",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "Right lane blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  },
+  "937951": {
+   "area": {
+    "areaName": {
+     "translations": [
+      {
+       "language": "en",
+       "text": "Leon"
+      },
+      {
+       "language": "es",
+       "text": "Leon"
+      }
+     ],
+     "id": 601457,
+     "text": "Leon",
+     "translation": "Leon"
+    },
+    "areaId": "LEO",
+    "areaRaw": "EAAAAAAAAAAAABAAAAAAAQ==",
+    "parentArea_AreaId": "FL-D03-JAX",
+    "areaType": 3,
+    "altNames": []
+   },
+   "id": 937951,
+   "sourceId": "1937951",
+   "source": "DIVAS - District 3-CHP",
+   "description": "SIMULATED EXERCISE: Planned construction in Leon County on W Tennessee St East, at N Copeland St. Planned utility work, daytime only. Right lane blocked. Last updated at 07:55 PM.",
+   "atisType": "roadwork",
+   "eventType": "Planned construction",
+   "eventSubType": "95",
+   "roadway": "W Tennessee St",
+   "startDate": "2026-09-10T12:00:37+00:00",
+   "lastUpdated": "2026-09-21T23:55:31+00:00",
+   "isFullClosure": false,
+   "severity": "minor",
+   "language": "en",
+   "linkIds": "",
+   "direction": "e",
+   "latitude": 30.44424,
+   "longitude": -84.294507,
+   "latLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (-84.294507 30.44424)"
+    }
+   },
+   "polyline": "ocyxDtwnaO?kC?iC?kC?iC?iC?kC",
+   "areaId": "LEO",
+   "secondaryLatLng": {
+    "geography": {
+     "coordinateSystemId": 4326,
+     "wellKnownText": "POINT (0 0)"
+    }
+   },
+   "secondaryLatitude": 0.0,
+   "secondaryLongitude": 0.0,
+   "laneDescription": "Right lane blocked",
+   "cameraIds": "",
+   "jsonData": {},
+   "jsonDataSerialized": "{}"
+  }
+ },
+ "weather": {
+  "item2": []
+ },
+ "road_conditions": {
+  "item2": []
+ },
+ "errors": []
+}

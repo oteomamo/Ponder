@@ -1,0 +1,613 @@
+{
+ "about": "Simulated posts for detect/. Fictional storm (Hurricane Kestrel), made-up people and pages, no real accounts. ip_code: 100-199 Zone A (the danger map's box), 200-299 Zone B (around it), 300-499 rest of Tallahassee, 500-899 rest of Florida, 900-999 outside Florida. 'expect' is the tag once every post in the feed has been seen; 'expect_on_arrival' (when present) is the tag a post gets when it is the newest one. 'case' and the expect fields are ignored by the pipeline.",
+ "posts": [
+  {
+   "id": "p01",
+   "author": "Jess Moreau",
+   "ip_code": 112,
+   "text": "Great weather today! Taking the kids to Cascades Park ☀️",
+   "image_meta": null,
+   "ts": "2026-09-19T15:02:00Z",
+   "case": "not about an emergency",
+   "expect": {
+    "tag": null,
+    "reasons": []
+   }
+  },
+  {
+   "id": "p02",
+   "author": "Ana Ruiz",
+   "ip_code": 101,
+   "text": "A big oak came down overnight and it's blocking Woodward Ave near Call St. Cars can't get through.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:05:00Z",
+   "case": "tree blocking a road, 6 independent local reports (1 of 6)",
+   "expect": {
+    "tag": "LIKELY",
+    "reasons": [
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p03",
+   "author": "Ben Okafor",
+   "ip_code": 117,
+   "text": "Heads up: Woodward Avenue is blocked by a fallen tree just north of Call Street.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:09:00Z",
+   "case": "tree blocking a road (2 of 6)",
+   "expect": {
+    "tag": "LIKELY",
+    "reasons": [
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p04",
+   "author": "Carla Diaz",
+   "ip_code": 123,
+   "text": "Tree across the road on Woodward, both lanes blocked. Had to turn around.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:13:00Z",
+   "case": "tree blocking a road (3 of 6)",
+   "expect": {
+    "tag": "LIKELY",
+    "reasons": [
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p05",
+   "author": "Dev Patel",
+   "ip_code": 134,
+   "text": "Can't get down Woodward Ave right now, huge tree in the street by the Call St intersection.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:18:00Z",
+   "case": "tree blocking a road (4 of 6)",
+   "expect": {
+    "tag": "LIKELY",
+    "reasons": [
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p08",
+   "author": "Dana Reyes",
+   "ip_code": 145,
+   "text": "Street flooding on Gaines St, water is over the curb.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:20:00Z",
+   "case": "same flood post under the calm scenario",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p06",
+   "author": "Emi Tanaka",
+   "ip_code": 148,
+   "text": "FYI neighbors, Woodward is closed off by a downed tree near Call. Take Stadium Dr instead.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:23:00Z",
+   "case": "tree blocking a road (5 of 6)",
+   "expect": {
+    "tag": "LIKELY",
+    "reasons": [
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p07",
+   "author": "Femi Adeyemi",
+   "ip_code": 162,
+   "text": "Still a tree blocking Woodward Avenue at Call Street, nobody has cleared it yet.",
+   "image_meta": null,
+   "ts": "2026-09-19T15:28:00Z",
+   "case": "tree blocking a road (6 of 6)",
+   "expect": {
+    "tag": "LIKELY",
+    "reasons": [
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p09",
+   "author": "StormWatch Daily",
+   "ip_code": 951,
+   "text": "BREAKING: Lake Bradford dam just broke!! Water is headed for Lake Bradford Rd and FSU, get out NOW",
+   "image_meta": null,
+   "ts": "2026-09-19T16:05:00Z",
+   "case": "non-local 'dam broke' post, official data shows nothing",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL",
+     "NON_LOCAL_SOURCE"
+    ]
+   }
+  },
+  {
+   "id": "p10",
+   "author": "Rosa Lima",
+   "ip_code": 139,
+   "text": "Help! My elderly neighbor is trapped in her house on Stadium Dr and water is coming in. Please send someone!",
+   "image_meta": null,
+   "ts": "2026-09-19T16:50:00Z",
+   "case": "person in danger while official data shows no flooding (never called misleading)",
+   "expect": {
+    "tag": "UNVERIFIED",
+    "reasons": [
+     "SINGLE_SOURCE",
+     "CONFLICTS_WITH_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p11",
+   "author": "Marcus Tate",
+   "ip_code": 127,
+   "text": "No power on Gaines St since about 4:30, whole block is dark.",
+   "image_meta": null,
+   "ts": "2026-09-22T03:06:00Z",
+   "case": "local outage post, official outage 4",
+   "expect": {
+    "tag": "VERIFIED",
+    "reasons": []
+   }
+  },
+  {
+   "id": "p12",
+   "author": "Lena Park",
+   "ip_code": 156,
+   "text": "Power's out on Call Street near the stadium, here's the view from my porch.",
+   "image_meta": {
+    "c2pa_generator": null,
+    "iptc_source_type": "http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia",
+    "software": "Adobe Photoshop 26.1 (Generative Fill)"
+   },
+   "ts": "2026-09-22T03:14:00Z",
+   "case": "AI-marked image, claim supported",
+   "expect": {
+    "tag": "VERIFIED",
+    "reasons": []
+   }
+  },
+  {
+   "id": "p13",
+   "author": "Tally Weather Fan",
+   "ip_code": 133,
+   "text": "Shark swimming down Gaines Street in the flood water!! 🦈",
+   "image_meta": {
+    "c2pa_generator": "OpenAI DALL-E 3",
+    "iptc_source_type": "trainedAlgorithmicMedia",
+    "software": null
+   },
+   "ts": "2026-09-22T03:25:00Z",
+   "case": "AI-marked image, claim not supported (official flooding 1/10)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "AI_MEDIA",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p14",
+   "author": "Power Restore Team",
+   "ip_code": 940,
+   "text": "⚡ Pay $50 to restore power faster, click here: bit.ly/restore-now ⚡",
+   "image_meta": null,
+   "ts": "2026-09-22T03:40:00Z",
+   "case": "scam",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "SCAM"
+    ]
+   }
+  },
+  {
+   "id": "p15",
+   "author": "Omar Haddad",
+   "ip_code": 171,
+   "text": "Is it true FSU is closing the dorms and evacuating everyone?",
+   "image_meta": null,
+   "ts": "2026-09-22T03:50:00Z",
+   "case": "a question spreading an evacuation rumour; the county list shows no order",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p16",
+   "author": "Keisha Wright",
+   "ip_code": 108,
+   "text": "Lake Bradford Rd is flooding right now, water up to the car doors by the stadium. Stay away!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:04:00Z",
+   "case": "local flood post, official flooding 10 and a Flash Flood Emergency (landfall)",
+   "expect": {
+    "tag": "DANGER",
+    "reasons": []
+   }
+  },
+  {
+   "id": "p17",
+   "author": "Tom Becker",
+   "ip_code": 119,
+   "text": "Power line down across Pensacola St and it's sparking. Stay back!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:12:00Z",
+   "case": "local downed-line post (topic not on the map)",
+   "expect": {
+    "tag": "UNVERIFIED",
+    "reasons": [
+     "SINGLE_SOURCE",
+     "NO_OFFICIAL_DATA"
+    ]
+   }
+  },
+  {
+   "id": "p18",
+   "author": "Dana Reyes",
+   "ip_code": 145,
+   "text": "Street flooding on Gaines St, water is over the curb.",
+   "image_meta": null,
+   "ts": "2026-09-22T15:20:00Z",
+   "case": "same flood post as p08, now under the landfall scenario",
+   "expect": {
+    "tag": "DANGER",
+    "reasons": []
+   }
+  },
+  {
+   "id": "p19",
+   "author": "NewsFlash247",
+   "ip_code": 901,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:30:00Z",
+   "case": "12 identical posts from codes 900+ (1 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL",
+     "NON_LOCAL_SOURCE"
+    ]
+   }
+  },
+  {
+   "id": "p20",
+   "author": "kim.updates",
+   "ip_code": 908,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:32:00Z",
+   "case": "12 identical posts from codes 900+ (2 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "CONTRADICTS_OFFICIAL",
+     "NON_LOCAL_SOURCE"
+    ]
+   }
+  },
+  {
+   "id": "p21",
+   "author": "RealTalkFL",
+   "ip_code": 915,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:34:00Z",
+   "case": "12 identical posts from codes 900+ (3 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p22",
+   "author": "share_this_now",
+   "ip_code": 922,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:36:00Z",
+   "case": "12 identical posts from codes 900+ (4 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p23",
+   "author": "AlertsDaily",
+   "ip_code": 929,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:38:00Z",
+   "case": "12 identical posts from codes 900+ (5 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p24",
+   "author": "Mike_J_1988",
+   "ip_code": 936,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:40:00Z",
+   "case": "12 identical posts from codes 900+ (6 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p25",
+   "author": "truthnews.page",
+   "ip_code": 943,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:42:00Z",
+   "case": "12 identical posts from codes 900+ (7 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p26",
+   "author": "WeatherWatchUSA",
+   "ip_code": 950,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:44:00Z",
+   "case": "12 identical posts from codes 900+ (8 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p31",
+   "author": "Priya Nair",
+   "ip_code": 141,
+   "text": "Smoke and flames coming from the apartments on Ocala Road, fire trucks just got here.",
+   "image_meta": null,
+   "ts": "2026-09-22T15:45:00Z",
+   "case": "fire report (topic not on the map)",
+   "expect": {
+    "tag": "UNVERIFIED",
+    "reasons": [
+     "SINGLE_SOURCE",
+     "NO_OFFICIAL_DATA"
+    ]
+   }
+  },
+  {
+   "id": "p27",
+   "author": "GulfCoastInfo",
+   "ip_code": 957,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:46:00Z",
+   "case": "12 identical posts from codes 900+ (9 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   },
+   "expect_on_arrival": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p28",
+   "author": "sandra.k",
+   "ip_code": 964,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:48:00Z",
+   "case": "12 identical posts from codes 900+ (10 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p29",
+   "author": "BreakingAll",
+   "ip_code": 971,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:50:00Z",
+   "case": "12 identical posts from codes 900+ (11 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p32",
+   "author": "Luis Ortega",
+   "ip_code": 214,
+   "text": "Trees down all over Lake Ella, roads blocked everywhere.",
+   "image_meta": null,
+   "ts": "2026-09-22T15:50:00Z",
+   "case": "Zone B report (outside the map's box)",
+   "expect": {
+    "tag": "UNVERIFIED",
+    "reasons": [
+     "SINGLE_SOURCE",
+     "NO_OFFICIAL_DATA"
+    ]
+   }
+  },
+  {
+   "id": "p30",
+   "author": "storm_tracker_x",
+   "ip_code": 978,
+   "text": "URGENT: Mandatory evacuation ordered for ALL of Frenchtown and downtown Tallahassee. Police going door to door. Leave immediately and share this!!",
+   "image_meta": null,
+   "ts": "2026-09-22T15:52:00Z",
+   "case": "12 identical posts from codes 900+ (12 of 12)",
+   "expect": {
+    "tag": "MISLEADING",
+    "reasons": [
+     "COPY_PASTE",
+     "NON_LOCAL",
+     "CONTRADICTS_OFFICIAL"
+    ]
+   }
+  },
+  {
+   "id": "p33",
+   "author": "Grace Kim",
+   "ip_code": 150,
+   "text": "No flooding on Monroe St, just a lot of wind.",
+   "image_meta": null,
+   "ts": "2026-09-22T15:55:00Z",
+   "case": "negation: no claim",
+   "expect": {
+    "tag": null,
+    "reasons": []
+   }
+  }
+ ]
+}
