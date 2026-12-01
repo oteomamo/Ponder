@@ -9,7 +9,7 @@
 
 </div>
 
-During a hurricane, a flood or a cyberattack, thousands of posts, reports, sensor readings and
+During a hurricane, a flood or a cyberattack, thousands of posts, reports, sensor readings, and
 official statements arrive at once, and some of them are wrong. Ponder checks each claim against
 official data and physical evidence, says how far it can be trusted, and turns the result into
 action: who to send, what to tell the public, and what to ignore.
@@ -22,7 +22,7 @@ Ponder has three parts:
 - **A post filter** that tags each post (DANGER, VERIFIED, LIKELY, UNVERIFIED, MISLEADING or SCAM)
   with the reasons behind the tag and a next step.
 - **An MCP server** with 31 single-purpose tools that a model or agent chains to verify claims,
-  triage reports and draft public messages. It runs locally on the GPU, with no API keys.
+  triage reports, and draft public messages. It runs locally on the GPU, with no API keys.
 
 Life-safety reports are never dismissed automatically, and anything meant for the public is a
 draft that a person approves.
