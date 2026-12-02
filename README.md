@@ -1,7 +1,7 @@
 <div align="center">
 
 # Ponder
-
+# NextEra x IBM Hackathon @FSU - 2nd Place Winners 
 ## Working out what is true during an extreme event
 
 [![][docs-shield]][docs-link]
